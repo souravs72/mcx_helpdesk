@@ -15,26 +15,26 @@ from mcx_helpdesk.setup.install import ensure_agent, ensure_user
 
 # Demo-only supervisor matrix — never used in production after initial desk setup.
 DEMO_ESCALATION_RULES = [
-	{"team": "IT", "l1_user": "mcx.it.supervisor@example.invalid", "l2_user": "mcx.it.head@example.invalid"},
-	{"team": "Trading", "l1_user": "mcx.trading.supervisor@example.invalid", "l2_user": "mcx.trading.head@example.invalid"},
-	{"team": "Clearing", "l1_user": "mcx.clearing.supervisor@example.invalid", "l2_user": "mcx.clearing.head@example.invalid"},
-	{"team": "Compliance", "l1_user": "mcx.compliance.supervisor@example.invalid", "l2_user": "mcx.compliance.head@example.invalid"},
+	{"team": "IT", "l1_user": "mcx.it.supervisor@example.test", "l2_user": "mcx.it.head@example.test"},
+	{"team": "Trading", "l1_user": "mcx.trading.supervisor@example.test", "l2_user": "mcx.trading.head@example.test"},
+	{"team": "Clearing", "l1_user": "mcx.clearing.supervisor@example.test", "l2_user": "mcx.clearing.head@example.test"},
+	{"team": "Compliance", "l1_user": "mcx.compliance.supervisor@example.test", "l2_user": "mcx.compliance.head@example.test"},
 ]
 
-DEMO_COUNTRY_HEAD = "mcx.country.head@example.invalid"
-DEMO_DEPUTY_COUNTRY_HEAD = "mcx.country.head.backup@example.invalid"
+DEMO_COUNTRY_HEAD = "mcx.country.head@example.test"
+DEMO_DEPUTY_COUNTRY_HEAD = "mcx.country.head.backup@example.test"
 
 DEMO_ESCALATION_USERS = [
-	("mcx.it.supervisor@example.invalid", "IT Supervisor"),
-	("mcx.it.head@example.invalid", "IT Department Head"),
-	("mcx.trading.supervisor@example.invalid", "Trading Supervisor"),
-	("mcx.trading.head@example.invalid", "Trading Department Head"),
-	("mcx.clearing.supervisor@example.invalid", "Clearing Supervisor"),
-	("mcx.clearing.head@example.invalid", "Clearing Department Head"),
-	("mcx.compliance.supervisor@example.invalid", "Compliance Supervisor"),
-	("mcx.compliance.head@example.invalid", "Compliance Department Head"),
-	("mcx.country.head@example.invalid", "MCX Country Head"),
-	("mcx.country.head.backup@example.invalid", "MCX Deputy Country Head"),
+	("mcx.it.supervisor@example.test", "IT Supervisor"),
+	("mcx.it.head@example.test", "IT Department Head"),
+	("mcx.trading.supervisor@example.test", "Trading Supervisor"),
+	("mcx.trading.head@example.test", "Trading Department Head"),
+	("mcx.clearing.supervisor@example.test", "Clearing Supervisor"),
+	("mcx.clearing.head@example.test", "Clearing Department Head"),
+	("mcx.compliance.supervisor@example.test", "Compliance Supervisor"),
+	("mcx.compliance.head@example.test", "Compliance Department Head"),
+	("mcx.country.head@example.test", "MCX Country Head"),
+	("mcx.country.head.backup@example.test", "MCX Deputy Country Head"),
 ]
 
 

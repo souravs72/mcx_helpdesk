@@ -1,3 +1,4 @@
 ts	id	event	commit	hash	note	result
 2026-12-17T23:41:29Z	activation-preserves-site	add	f749841	372202cce4196f61	Install and migration preserve existing ticket and mailbox configuration and require explicit demo seeding.	unchecked
 2026-12-17T23:41:30Z	activation-preserves-site	run	f749841	372202cce4196f61	exit 0, 0.3 s	holds
+2026-12-17T23:44:07Z	activation-preserves-site	run	5ff0d8d	372202cce4196f61	exit 0, 0.3 s	holds

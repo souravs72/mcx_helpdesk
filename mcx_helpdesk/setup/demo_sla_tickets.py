@@ -48,8 +48,8 @@ _TICKET_DEFAULTS = {
 	"sub_issue_type": "Login Issue",
 	"agent_group": "IT",
 	"customer": "Alpha Brokers",
-	"contact_email": "priya@alphabrokers.example.invalid",
-	"assign_to": "mcx.it.agent@example.invalid",
+	"contact_email": "priya@alphabrokers.example.test",
+	"assign_to": "mcx.it.agent@example.test",
 }
 
 

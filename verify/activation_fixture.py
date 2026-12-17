@@ -23,13 +23,13 @@ if action == "seed":
 		doctype="HD Ticket",
 		subject=ticket_filters["subject"],
 		description="Synthetic record carrying an ordinary legacy subject.",
-		raised_by="mcx-smoke-member@example.invalid",
+		raised_by="mcx-smoke-member@example.test",
 	)
 	ticket.insert()
 	account = frappe.get_doc(
 		doctype="Email Account",
 		email_account_name=mailbox,
-		email_id="mcx-smoke-mailbox@example.invalid",
+		email_id="mcx-smoke-mailbox@example.test",
 	)
 	account.db_insert()
 	account.db_set({"enable_incoming": 1, "append_to": "Issue"})
@@ -54,7 +54,7 @@ else:
 	assert "mcx_helpdesk" in frappe.get_installed_apps()
 	assert frappe.db.count("HD Ticket", ticket_filters) == 1
 	assert frappe.db.get_value("Email Account", mailbox, "append_to") == "Issue"
-	assert not frappe.db.exists("User", "mcx.trading.agent@example.invalid")
+	assert not frappe.db.exists("User", "mcx.trading.agent@example.test")
 	assert frappe.db.get_single_value("HD Settings", "default_priority") == "Low"
 	article = frappe.db.get_value("HD Article", {"title": article_title}, ["content", "status"])
 	assert article == (article_content, "Draft"), article
