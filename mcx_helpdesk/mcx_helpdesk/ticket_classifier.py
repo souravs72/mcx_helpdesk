@@ -9,26 +9,24 @@ import re
 from email.utils import parseaddr
 
 import frappe
-from frappe.desk.form.assign_to import add as assign
 
-from mcx_helpdesk.mcx_helpdesk.classification_rules import match_customer_rule, match_ticket_routing_rule
-from mcx_helpdesk.setup.escalation import _fallback_team_agent_email
+from mcx_helpdesk.mcx_helpdesk.classification_rules import match_ticket_routing_rule
 
 # Subject/body tags — aliases in parentheses
 TAG_RE = re.compile(
 	r"\[(TEAM|DEPT|TYPE|SUB|CUSTOMER|CUST|ASSIGNEE|ASSIGN):([^\]]+)\]",
-	re.I,
+	re.IGNORECASE,
 )
 
 SYSTEM_SENDER_RE = re.compile(
 	r"mailer-daemon|mail-daemon|postmaster|noreply|no-reply|donotreply",
-	re.I,
+	re.IGNORECASE,
 )
 
 
 def classify_ticket(doc, _method=None):
 	"""Auto-set sidebar fields from email subject/body tags or keyword rules."""
-	if doc.doctype != "HD Ticket":
+	if doc.doctype != "HD Ticket" or not doc.is_new():
 		return
 	if not doc.get("subject") and not doc.get("description"):
 		return
@@ -36,6 +34,7 @@ def classify_ticket(doc, _method=None):
 		return
 
 	if not _has_classification_tags(doc) and _apply_ai_classification(doc):
+		doc.set_sla()
 		return
 
 	subject = doc.subject or ""
@@ -45,8 +44,6 @@ def classify_ticket(doc, _method=None):
 	team = None
 	issue_type = None
 	sub_issue = None
-	customer = None
-	assignee = None
 
 	for tag, value in TAG_RE.findall(tag_source):
 		tag = tag.upper()
@@ -57,10 +54,6 @@ def classify_ticket(doc, _method=None):
 			issue_type = _resolve_issue_type(value) or issue_type
 		elif tag == "SUB":
 			sub_issue = _resolve_sub_issue(value, issue_type) or sub_issue
-		elif tag in ("CUSTOMER", "CUST"):
-			customer = _resolve_customer(value) or customer
-		elif tag in ("ASSIGNEE", "ASSIGN"):
-			assignee = _resolve_assignee(value) or assignee
 
 	if not issue_type or not team or not sub_issue:
 		rule = match_ticket_routing_rule(text)
@@ -86,20 +79,6 @@ def classify_ticket(doc, _method=None):
 		if resolved_sub:
 			doc.sub_issue_type = resolved_sub
 
-	if not customer:
-		customer = (
-			_resolve_customer_from_email(doc.get("raised_by"))
-			or _resolve_customer_from_keywords(text)
-		)
-	if customer:
-		doc.customer = customer
-
-	if assignee:
-		doc.flags.mcx_assignee = assignee
-	elif team and not doc.flags.get("mcx_assignee"):
-		default_agent = _fallback_team_agent_email(team)
-		if default_agent:
-			doc.flags.mcx_assignee = default_agent
 
 	if doc.ticket_type:
 		doc.priority = (
@@ -108,24 +87,14 @@ def classify_ticket(doc, _method=None):
 			or doc.priority
 		)
 
+	if team or issue_type or doc.flags.get("mcx_rule_priority"):
+		doc.set_sla()
+
 	if TAG_RE.search(tag_source):
 		doc.subject = _clean_subject(subject, tag_source)
 
 
-def apply_classified_assignee(doc, _method=None):
-	"""Assign agent after insert (assignment requires a saved ticket)."""
-	assignee = doc.flags.get("mcx_assignee")
-	if assignee and frappe.db.exists("HD Agent", assignee) and not _has_open_assignment(doc.name):
-		assign(
-			{
-				"assign_to": [assignee],
-				"doctype": "HD Ticket",
-				"name": doc.name,
-				"description": "Assigned from email classification",
-			},
-			ignore_permissions=True,
-		)
-
+def maybe_send_portal_acknowledgement(doc, _method=None):
 	# Base helpdesk skips ack for portal tickets; send an SLA-aware one instead.
 	if (
 		doc.via_customer_portal
@@ -205,40 +174,6 @@ def _tag_source_text(subject, description):
 	return " ".join(parts)
 
 
-def _resolve_customer_from_email(raised_by: str | None) -> str | None:
-	if not raised_by:
-		return None
-	email = parseaddr(raised_by)[1] or raised_by
-	if "@" not in email:
-		return None
-	domain = email.split("@", 1)[1].lower()
-	if not domain or SYSTEM_SENDER_RE.search(domain):
-		return None
-
-	customer = frappe.db.get_value("HD Customer", {"domain": domain}, "name")
-	if customer:
-		return customer
-
-	contact = frappe.db.get_value("Contact", {"email_id": email}, "name")
-	if contact:
-		from helpdesk.utils import get_customer
-
-		linked = get_customer(contact)
-		if len(linked) == 1:
-			return linked[0]
-
-	return _resolve_customer(domain.split(".")[0])
-
-
-def _resolve_customer_from_keywords(text: str) -> str | None:
-	rule = match_customer_rule(text)
-	if not rule or not rule.get("customer"):
-		return None
-	if frappe.db.exists("HD Customer", rule["customer"]):
-		return rule["customer"]
-	return None
-
-
 def _default_department_for_issue_type(issue_type: str) -> str | None:
 	return frappe.db.get_value("HD Ticket Type", issue_type, "default_department")
 
@@ -302,70 +237,6 @@ def _resolve_sub_issue(value, issue_type=None):
 		limit=1,
 	)
 	return matches[0] if matches else None
-
-
-def _resolve_customer(value):
-	value = (value or "").strip()
-	if not value:
-		return None
-	if frappe.db.exists("HD Customer", value):
-		return value
-	matches = frappe.get_all(
-		"HD Customer",
-		filters=[
-			["customer_name", "like", f"%{value}%"],
-		],
-		pluck="name",
-		limit=1,
-	)
-	if matches:
-		return matches[0]
-	domain_matches = frappe.get_all(
-		"HD Customer",
-		filters={"domain": value},
-		pluck="name",
-		limit=1,
-	)
-	return domain_matches[0] if domain_matches else None
-
-
-def _resolve_assignee(value):
-	value = (value or "").strip()
-	if not value:
-		return None
-	if "@" in value and frappe.db.exists("HD Agent", value):
-		return value
-	if frappe.db.exists("HD Agent", value):
-		return value
-	email_matches = frappe.get_all(
-		"HD Agent",
-		filters={"user": ["like", f"%{value}%"]},
-		pluck="user",
-		limit=1,
-	)
-	if email_matches:
-		return email_matches[0]
-	name_matches = frappe.get_all(
-		"HD Agent",
-		filters={"agent_name": ["like", f"%{value}%"]},
-		pluck="user",
-		limit=1,
-	)
-	return name_matches[0] if name_matches else None
-
-
-def _has_open_assignment(ticket_name: str) -> bool:
-	return bool(
-		frappe.get_all(
-			"ToDo",
-			filters={
-				"reference_type": "HD Ticket",
-				"reference_name": ticket_name,
-				"status": "Open",
-			},
-			limit=1,
-		)
-	)
 
 
 def _clean_subject(subject, tag_source):

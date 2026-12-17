@@ -115,7 +115,7 @@ doc_events = {
 	"HD Ticket": {
 		"before_validate": "mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
 		"after_insert": [
-			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.apply_classified_assignee",
+			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.maybe_send_portal_acknowledgement",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
 		],
 		"on_update": [

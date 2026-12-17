@@ -59,3 +59,7 @@ Expected pass for each report is reconciliation against known seeded records, in
 ## Infrastructure and service commitments
 
 Phase 8 demonstrates the DC/DR story, backup and restore, recovery drill, local-only inference, monitoring, SOC integration points, RBAC/MFA, release hardening and the 24/7 support and hypercare process with synthetic evidence. RPO of 15 minutes and RTO of four hours are SOW targets requiring timed drill evidence on target infrastructure. SEBI, CERT-In, CII and DPDP references are SOW obligations and scenarios for policy-owner review. The five-year AMC and Section 8 provisions need commercial and operational evidence.
+
+## Live installed app checks
+
+MCX HRMS reports 65 of 65 checks passing. MCX Learning AI reports enabled recommendations, path curation and assistant features, with no model provider configured. These are HR/LMS checks separate from service-desk SOW coverage.

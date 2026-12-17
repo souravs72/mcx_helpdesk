@@ -1,0 +1,7 @@
+# Phase 2 authenticated API and phone intake
+
+Use the same Frappe Helpdesk ticket lifecycle as native email and member portal. An authenticated Agent Manager service principal can submit a plain-text event for an existing Contact. This narrow API does not allow clients to set internal ticket fields or name an arbitrary reply recipient. Standard Helpdesk maintains acknowledgement policy and the portal's session-derived identity. Frappe writes the acknowledgement to its Email Queue before committing and makes immediate transport an after-commit callback.
+
+Persist a source receipt under a SHA-256 key derived from service principal, channel and source event ID. A unique primary key reserves the event before ticket creation. The request transaction contains the receipt, ticket and link. Returning the same ticket number on an identical replay does not run ticket creation or its acknowledgement again. A changed payload under an existing key is rejected. Store a payload digest and the ticket link, not duplicate message text. A Phone event represents input from a CTI adapter. Actual provider integration requires connector testing.
+
+Acceptance requires valid API and Phone events, safe replay, changed-payload rejection, disabled access for an ordinary Agent/member, existing ticket linkage and role-based read gates. Native portal and email acknowledgements, source channel visibility and commodity-tier mapping remain gates for the full phase.

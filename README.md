@@ -69,7 +69,7 @@ Put **classification tags in the subject** (recommended) or on the **first line 
 ### Full format (sets all fields)
 
 ```
-[DEPT:IT][TYPE:Portal Access][SUB:Password Reset][CUSTOMER:MCX Member Corp][ASSIGN:agent@yourcompany.com] Unable to login to portal
+[DEPT:IT][TYPE:Portal Access][SUB:Password Reset] Unable to login to portal
 ```
 
 ### Tag reference
@@ -79,8 +79,6 @@ Put **classification tags in the subject** (recommended) or on the **first line 
 | `[DEPT:…]` or `[TEAM:…]` | Department | `IT`, `Trading`, `Clearing`, `Compliance` | Must match an **HD Team** name on your site |
 | `[TYPE:…]` | Issue Type | `Portal Access` | Partial match OK → e.g. `IT - Portal Access` |
 | `[SUB:…]` | Sub Issue Type | `Password Reset` | Partial match; filtered by Issue Type |
-| `[CUSTOMER:…]` or `[CUST:…]` | Customer | `MCX Member Corp` | Matches **HD Customer** name or domain |
-| `[ASSIGN:…]` or `[ASSIGNEE:…]` | Assignee | `agent@yourcompany.com` | Must be an **HD Agent** user email or name |
 
 ### Ready-to-send examples
 
@@ -95,9 +93,9 @@ Regards,
 Member
 ```
 
-**Trading order rejection with customer and assignee:**
+**Trading order rejection with a department and issue:**
 ```
-Subject: [DEPT:Trading][TYPE:Order Entry][SUB:Order Rejection][CUSTOMER:ABC Brokers][ASSIGN:trading.agent@demo.com] Order rejected on MCX
+Subject: [DEPT:Trading][TYPE:Order Entry][SUB:Order Rejection] Order rejected on MCX
 
 Body:
 My order ORD-9921 was rejected. Please investigate.
@@ -131,9 +129,17 @@ If you omit tags, the system matches keywords in subject + body:
 ### Prerequisites on your site
 
 1. **Departments** — create HD Teams (Trading, Clearing, IT, Compliance) with agents
-2. **Customers** — create **HD Customer** records for `[CUSTOMER:…]` tags
-3. **Agents** — assignee email must exist as **HD Agent**
+2. **Customers** — link authenticated member contacts through native Helpdesk customer membership.
+3. **Agents** — configure a native assignment rule for each participating team.
 4. **Email account** — incoming mail appended to **HD Ticket** (IMAP INBOX)
+
+## API and phone receipt adapter
+
+Authenticated Helpdesk Agent Managers can send a POST to `/api/method/mcx_helpdesk.api.intake.create_ticket` with `channel` (`API` or `Phone`), `event_id`, `contact` (the existing Frappe Contact name), `subject`, and `message`. The operator requires Helpdesk ticket creation and read access to the selected Contact. Configure acknowledgement sending through the Helpdesk email queue.
+
+Keep the same service user, channel and source event ID on retries. The adapter returns the ticket number and whether it created a new ticket. A changed request using the same event identity reports a validation error. A CTI connector can use this endpoint with a provider call ID once it verifies the source event and resolves the caller to an authorized Contact.
+
+Workflow messages can use the standard ticket fields exposed by the app, such as `doc.name`, `doc.agent_group`, `doc.priority`, and `doc.mcx_sla_risk_pct`. Use those values in inline templates.
 
 ## Development
 

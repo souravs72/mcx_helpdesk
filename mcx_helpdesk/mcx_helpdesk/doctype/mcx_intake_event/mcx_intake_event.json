@@ -1,0 +1,16 @@
+{
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["event_key", "channel", "payload_digest", "ticket"],
+ "fields": [
+  {"fieldname": "event_key", "fieldtype": "Data", "label": "Event key", "read_only": 1, "reqd": 1},
+  {"fieldname": "channel", "fieldtype": "Select", "label": "Channel", "options": "API\nPhone", "read_only": 1, "reqd": 1, "in_list_view": 1},
+  {"fieldname": "payload_digest", "fieldtype": "Data", "label": "Payload digest", "read_only": 1, "reqd": 1},
+  {"fieldname": "ticket", "fieldtype": "Link", "label": "Ticket", "options": "HD Ticket", "read_only": 1, "in_list_view": 1}
+ ],
+ "module": "MCX Helpdesk",
+ "name": "MCX Intake Event",
+ "permissions": [{"role": "System Manager", "read": 1}],
+ "sort_field": "creation",
+ "sort_order": "DESC"
+}

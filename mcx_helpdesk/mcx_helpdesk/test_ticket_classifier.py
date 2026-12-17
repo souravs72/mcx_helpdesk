@@ -7,7 +7,6 @@ from frappe.tests.utils import FrappeTestCase
 from mcx_helpdesk.mcx_helpdesk.ticket_classifier import (
 	TAG_RE,
 	_clean_subject,
-	_resolve_customer_from_email,
 	_tag_source_text,
 	classify_ticket,
 )
@@ -75,12 +74,29 @@ class TestTicketClassifier(FrappeTestCase):
 		self.assertEqual(doc.sub_issue_type, "Login Issue")
 		self.assertEqual(doc.priority, "High")
 
-	def test_classify_customer_from_sender_domain(self):
-		if not frappe.db.exists("HD Customer", "Alpha Brokers"):
-			self.skipTest("Demo customers not seeded")
+	def test_classification_preserves_existing_customer(self):
+		doc = frappe.get_doc(
+			{
+				"doctype": "HD Ticket",
+				"subject": "Order rejected",
+				"description": "An example involving another member.",
+				"customer": "Original customer",
+			}
+		)
+		classify_ticket(doc)
+		self.assertEqual(doc.customer, "Original customer")
 
-		customer = _resolve_customer_from_email("Priya Sharma <priya@alphabrokers.com>")
-		self.assertEqual(customer, "Alpha Brokers")
+	def test_routing_does_not_override_existing_ticket_fields(self):
+		doc = frappe.get_doc(
+			{
+				"doctype": "HD Ticket",
+				"name": "existing-ticket-test",
+				"subject": "Unable to login to portal",
+				"agent_group": "Trading",
+			}
+		)
+		classify_ticket(doc)
+		self.assertEqual(doc.agent_group, "Trading")
 
 	def test_classify_trading_order_keywords(self):
 		if not frappe.db.exists("HD Ticket Type", "Trading - Order Entry"):
@@ -98,7 +114,7 @@ class TestTicketClassifier(FrappeTestCase):
 		self.assertEqual(doc.agent_group, "Trading")
 		self.assertEqual(doc.ticket_type, "Trading - Order Entry")
 		self.assertEqual(doc.sub_issue_type, "Order Rejection")
-		self.assertEqual(doc.customer, "Silver Trading Co")
+		self.assertFalse(doc.customer)
 		self.assertEqual(doc.priority, "Medium")
 
 	def test_skip_mailer_daemon_without_tags(self):

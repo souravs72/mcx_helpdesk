@@ -9,9 +9,27 @@ import frappe
 from frappe.desk.form.assign_to import add as assign_to
 from frappe.desk.form.assign_to import clear as clear_assignments
 from frappe.utils import now_datetime
+from jinja2 import StrictUndefined
+from jinja2.sandbox import SandboxedEnvironment
 
 from mcx_helpdesk.mcx_helpdesk.escalation_settings import get_l1_supervisor
 from mcx_helpdesk.mcx_helpdesk.escalation import _bump_priority, apply_escalation
+
+
+WORKFLOW_MESSAGE_FIELDS = (
+	"name",
+	"subject",
+	"status",
+	"priority",
+	"agent_group",
+	"ticket_type",
+	"sub_issue_type",
+	"response_by",
+	"resolution_by",
+	"mcx_sla_risk_pct",
+	"mcx_sla_risk_target",
+)
+message_templates = SandboxedEnvironment(autoescape=True, undefined=StrictUndefined)
 
 
 def on_ticket_created(doc, method=None):
@@ -58,15 +76,15 @@ def _run_workflows(ticket_name: str, event: str, context: dict):
 	eval_context = {"doc": doc, **context}
 
 	for row in workflows:
+		frappe.db.savepoint("mcx_workflow_action")
 		try:
 			workflow = frappe.get_doc("MCX Service Workflow", row.name)
 			if not _matches_condition(workflow, eval_context):
 				continue
 			for action in workflow.actions:
 				_execute_action(doc, action, eval_context)
-			frappe.db.commit()
 		except Exception:
-			frappe.db.rollback()
+			frappe.db.rollback(save_point="mcx_workflow_action")
 			frappe.log_error(
 				title=f"MCX Workflow Failed: {row.name}",
 				message=frappe.get_traceback(),
@@ -87,9 +105,7 @@ def _execute_action(doc, action, context: dict):
 		frappe.db.set_value("HD Ticket", doc.name, "agent_group", action.value, update_modified=False)
 	elif action_type == "Set Field":
 		if action.field_name:
-			frappe.db.set_value(
-				"HD Ticket", doc.name, action.field_name, action.value, update_modified=False
-			)
+			frappe.db.set_value("HD Ticket", doc.name, action.field_name, action.value, update_modified=False)
 	elif action_type == "Bump Priority":
 		new_priority = _bump_priority(doc.priority)
 		frappe.db.set_value("HD Ticket", doc.name, "priority", new_priority, update_modified=False)
@@ -152,28 +168,29 @@ def _resolve_recipients(doc, action) -> list[str]:
 
 
 def _get_assignees(ticket_name: str) -> list[str]:
-	return frappe.get_all(
-		"ToDo",
-		filters={
-			"reference_type": "HD Ticket",
-			"reference_name": ticket_name,
-			"status": "Open",
-		},
-		pluck="allocated_to",
-	) or []
+	return (
+		frappe.get_all(
+			"ToDo",
+			filters={
+				"reference_type": "HD Ticket",
+				"reference_name": ticket_name,
+				"status": "Open",
+			},
+			pluck="allocated_to",
+		)
+		or []
+	)
 
 
 def _render_template(template: str | None, doc) -> str:
 	if not template:
 		return ""
-	return frappe.render_template(
-		template,
-		{
-			"doc": doc,
-			"ticket": doc,
-			"now": now_datetime(),
-		},
-	)
+	# Only scalar ticket fields are available. This environment has no site hooks or template loader.
+	fields = {
+		field: str(value) if (value := doc.get(field)) is not None else ""
+		for field in WORKFLOW_MESSAGE_FIELDS
+	}
+	return message_templates.from_string(template).render(doc=fields, ticket=fields, now=str(now_datetime()))
 
 
 def _send_workflow_email(doc, recipient: str, action):
