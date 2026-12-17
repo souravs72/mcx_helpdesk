@@ -26,22 +26,22 @@ bench --site your.site migrate
 
 ### Production vs demo
 
-| Behaviour | Production (default after upgrade) | Demo (fresh install default) |
+| Behaviour | Production (default after upgrade) | Demo (explicit opt-in) |
 |-----------|-----------------------------------|------------------------------|
 | Custom fields, labels, masters | Yes — every install/migrate | Yes |
 | Demo users / passwords | No | Yes (on `install-app` only) |
-| Email account → HD Ticket | No | Yes |
+| Incoming mailbox routing | Configured per mailbox | Configured per mailbox |
 | HD Teams with demo agents | No — create your own | Yes |
 
-Disable demo seed on install by adding to `site_config.json`:
+Enable automatic demo seed on a disposable demo site by adding to `site_config.json` before installation:
 
 ```json
 {
-  "mcx_helpdesk_demo_mode": false
+  "mcx_helpdesk_demo_mode": true
 }
 ```
 
-Re-enable demo seed manually:
+Re-run demo seeding manually on a site with this setting enabled:
 
 ```bash
 bench --site your.site execute mcx_helpdesk.setup.demo.setup_demo_site

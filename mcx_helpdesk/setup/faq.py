@@ -394,9 +394,6 @@ def _ensure_category(category_name: str) -> str:
 def _ensure_article(category_id: str, title: str, content: str):
 	existing = frappe.db.get_value("HD Article", {"title": title, "category": category_id})
 	if existing:
-		current_content = frappe.db.get_value("HD Article", existing, "content")
-		if (current_content or "").strip() != content.strip():
-			frappe.db.set_value("HD Article", existing, {"content": content.strip(), "status": "Published"})
 		return
 
 	author = frappe.session.user if frappe.session.user != "Guest" else "Administrator"

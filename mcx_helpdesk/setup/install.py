@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from secrets import token_urlsafe
+
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
@@ -182,7 +184,7 @@ def disable_legacy_teams():
 			frappe.db.set_value("HD Team", team, "disabled", 1)
 
 
-def ensure_user(email: str, full_name: str, password: str = "demo@123"):
+def ensure_user(email: str, full_name: str):
 	if frappe.db.exists("User", email):
 		return
 	parts = full_name.split(None, 1)
@@ -199,7 +201,7 @@ def ensure_user(email: str, full_name: str, password: str = "demo@123"):
 			"user_type": "System User",
 		}
 	)
-	user.new_password = password
+	user.new_password = token_urlsafe(32)
 	user.insert(ignore_permissions=True)
 	user.add_roles("Agent", "Desk User")
 

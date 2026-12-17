@@ -15,26 +15,26 @@ from mcx_helpdesk.setup.install import ensure_agent, ensure_user
 
 # Demo-only supervisor matrix — never used in production after initial desk setup.
 DEMO_ESCALATION_RULES = [
-	{"team": "IT", "l1_user": "souravsingh2609@gmail.com", "l2_user": "mcx.it.head@demo.com"},
-	{"team": "Trading", "l1_user": "mcx.trading.supervisor@demo.com", "l2_user": "mcx.trading.head@demo.com"},
-	{"team": "Clearing", "l1_user": "mcx.clearing.supervisor@demo.com", "l2_user": "mcx.clearing.head@demo.com"},
-	{"team": "Compliance", "l1_user": "mcx.compliance.supervisor@demo.com", "l2_user": "mcx.compliance.head@demo.com"},
+	{"team": "IT", "l1_user": "mcx.it.supervisor@example.invalid", "l2_user": "mcx.it.head@example.invalid"},
+	{"team": "Trading", "l1_user": "mcx.trading.supervisor@example.invalid", "l2_user": "mcx.trading.head@example.invalid"},
+	{"team": "Clearing", "l1_user": "mcx.clearing.supervisor@example.invalid", "l2_user": "mcx.clearing.head@example.invalid"},
+	{"team": "Compliance", "l1_user": "mcx.compliance.supervisor@example.invalid", "l2_user": "mcx.compliance.head@example.invalid"},
 ]
 
-DEMO_COUNTRY_HEAD = "mcx.country.head@demo.com"
-DEMO_DEPUTY_COUNTRY_HEAD = "mcx.country.head.backup@demo.com"
+DEMO_COUNTRY_HEAD = "mcx.country.head@example.invalid"
+DEMO_DEPUTY_COUNTRY_HEAD = "mcx.country.head.backup@example.invalid"
 
 DEMO_ESCALATION_USERS = [
-	("souravsingh2609@gmail.com", "IT Supervisor"),
-	("mcx.it.head@demo.com", "IT Department Head"),
-	("mcx.trading.supervisor@demo.com", "Trading Supervisor"),
-	("mcx.trading.head@demo.com", "Trading Department Head"),
-	("mcx.clearing.supervisor@demo.com", "Clearing Supervisor"),
-	("mcx.clearing.head@demo.com", "Clearing Department Head"),
-	("mcx.compliance.supervisor@demo.com", "Compliance Supervisor"),
-	("mcx.compliance.head@demo.com", "Compliance Department Head"),
-	("mcx.country.head@demo.com", "MCX Country Head"),
-	("mcx.country.head.backup@demo.com", "MCX Deputy Country Head"),
+	("mcx.it.supervisor@example.invalid", "IT Supervisor"),
+	("mcx.it.head@example.invalid", "IT Department Head"),
+	("mcx.trading.supervisor@example.invalid", "Trading Supervisor"),
+	("mcx.trading.head@example.invalid", "Trading Department Head"),
+	("mcx.clearing.supervisor@example.invalid", "Clearing Supervisor"),
+	("mcx.clearing.head@example.invalid", "Clearing Department Head"),
+	("mcx.compliance.supervisor@example.invalid", "Compliance Supervisor"),
+	("mcx.compliance.head@example.invalid", "Compliance Department Head"),
+	("mcx.country.head@example.invalid", "MCX Country Head"),
+	("mcx.country.head.backup@example.invalid", "MCX Deputy Country Head"),
 ]
 
 
@@ -210,5 +210,6 @@ def ensure_escalation_setup():
 		return
 	ensure_escalation_custom_fields()
 	ensure_escalation_settings_doc()
-	ensure_escalation_users()
-	ensure_hd_escalation_rules()
+	if is_demo_mode_enabled():
+		ensure_escalation_users()
+		ensure_hd_escalation_rules()

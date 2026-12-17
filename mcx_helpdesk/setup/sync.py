@@ -8,16 +8,13 @@ from __future__ import annotations
 import frappe
 
 from mcx_helpdesk.setup.dashboard_labels import ensure_dashboard_labels
-from mcx_helpdesk.setup.data_cleanup import cleanup_helpdesk_data
-from mcx_helpdesk.setup.demo import setup_demo_site
+from mcx_helpdesk.setup.demo import is_demo_mode_enabled, setup_demo_site
 from mcx_helpdesk.setup.classification import ensure_classification_setup
 from mcx_helpdesk.setup.faq import ensure_faq_setup
 from mcx_helpdesk.setup.automation import ensure_automation_setup
 from mcx_helpdesk.setup.escalation import ensure_escalation_setup
 from mcx_helpdesk.setup.install import (
-	configure_email_account,
 	configure_hd_settings,
-	disable_legacy_teams,
 	ensure_custom_field_metadata,
 	ensure_custom_fields,
 	ensure_default_sla,
@@ -27,10 +24,7 @@ from mcx_helpdesk.setup.install import (
 	ensure_sub_issue_types,
 	ensure_ticket_template_field,
 )
-from mcx_helpdesk.setup.permissions import (
-	ensure_hd_notification_permissions,
-	ensure_helpdesk_report_roles,
-)
+from mcx_helpdesk.setup.permissions import ensure_hd_notification_permissions
 
 
 def sync_mcx_helpdesk():
@@ -45,28 +39,22 @@ def sync_mcx_helpdesk():
 	ensure_sub_issue_types()
 	ensure_ticket_template_field()
 	ensure_sub_issue_field_dependency()
-	disable_legacy_teams()
 	ensure_dashboard_labels()
 	ensure_hd_notification_permissions()
-	ensure_helpdesk_report_roles()
-	cleanup_helpdesk_data()
-	ensure_default_sla()
-	configure_hd_settings()
-	configure_email_account()
 	ensure_escalation_setup()
 	ensure_automation_setup()
 	ensure_classification_setup()
-	ensure_faq_setup()
+	if is_demo_mode_enabled():
+		ensure_default_sla()
+		configure_hd_settings()
+		ensure_faq_setup()
 
-	frappe.db.commit()
 	_clear_caches()
 
 
 def after_install():
 	sync_mcx_helpdesk()
 	setup_demo_site()
-	frappe.db.commit()
-	_clear_caches()
 
 
 def after_migrate():

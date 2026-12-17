@@ -35,10 +35,10 @@ SUB_ISSUE_TYPE_NAMES = [row[0] for row in SUB_ISSUE_TYPES]
 ISSUE_TYPE_NAMES = [row[0] for row in ISSUE_TYPES]
 
 DEMO_AGENTS = [
-	{"email": "souravsingh2609@gmail.com", "full_name": "Sourav Singh", "team": "IT"},
-	{"email": "mcx.trading.agent@demo.com", "full_name": "MCX Trading Agent", "team": "Trading"},
-	{"email": "mcx.clearing.agent@demo.com", "full_name": "MCX Clearing Agent", "team": "Clearing"},
-	{"email": "mcx.compliance.agent@demo.com", "full_name": "MCX Compliance Agent", "team": "Compliance"},
+	{"email": "mcx.it.agent@example.invalid", "full_name": "MCX IT Agent", "team": "IT"},
+	{"email": "mcx.trading.agent@example.invalid", "full_name": "MCX Trading Agent", "team": "Trading"},
+	{"email": "mcx.clearing.agent@example.invalid", "full_name": "MCX Clearing Agent", "team": "Clearing"},
+	{"email": "mcx.compliance.agent@example.invalid", "full_name": "MCX Compliance Agent", "team": "Compliance"},
 ]
 
 PRIORITY_LADDER = ["Low", "Medium", "High", "Urgent"]

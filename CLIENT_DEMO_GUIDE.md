@@ -30,10 +30,10 @@ Run through this the day before (or morning of). Nothing kills a demo faster tha
 
 ### Demo data
 
-If this is a fresh install with demo mode on (default), you already have:
+If this is a fresh install with demo mode explicitly enabled, you already have:
 
 - Departments: **Trading, Clearing, IT, Compliance**
-- Demo agents like `mcx.trading.agent@demo.com`, `mcx.clearing.agent@demo.com`, etc. (password: `demo@123`)
+- Demo agents like `mcx.trading.agent@example.invalid`, `mcx.clearing.agent@example.invalid`, etc.. Set a unique password for each account you will use in Desk before the walkthrough
 - Escalation chain users (supervisors, dept heads, country head) seeded automatically
 - ~25 FAQ articles across 6 categories
 - 13 classification rules (password reset → IT, payout pending → Clearing, order rejection → Trading, etc.)
@@ -264,11 +264,11 @@ Subject: [DEPT:Clearing][TYPE:Payout][SUB:Payout Pending] CPO settlement not rec
 
 | Role | Example email | Password |
 |------|---------------|----------|
-| Trading Agent | `mcx.trading.agent@demo.com` | `demo@123` |
-| Clearing Agent | `mcx.clearing.agent@demo.com` | `demo@123` |
-| Trading Supervisor (L1) | `mcx.trading.supervisor@demo.com` | `demo@123` |
-| Trading Dept Head (L2) | `mcx.trading.head@demo.com` | `demo@123` |
-| Country Head (L3) | `mcx.country.head@demo.com` | `demo@123` |
+| Trading Agent | `mcx.trading.agent@example.invalid` | `demo@123` |
+| Clearing Agent | `mcx.clearing.agent@example.invalid` | `demo@123` |
+| Trading Supervisor (L1) | `mcx.trading.supervisor@example.invalid` | `demo@123` |
+| Trading Dept Head (L2) | `mcx.trading.head@example.invalid` | `demo@123` |
+| Country Head (L3) | `mcx.country.head@example.invalid` | `demo@123` |
 
 Create a customer user linked to an HD Customer record for the portal demo.
 

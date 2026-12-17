@@ -10,47 +10,46 @@ from frappe.desk.form.assign_to import add as assign_to
 from frappe.utils import add_to_date, now_datetime
 
 from mcx_helpdesk.constants import TEAMS
-from mcx_helpdesk.setup.data_cleanup import cleanup_helpdesk_data
+from mcx_helpdesk.setup.demo import require_demo_mode
 from mcx_helpdesk.setup.install import ensure_agent, ensure_team, ensure_user
 
 AGENTS = [
-	{"email": "souravsingh2609@gmail.com", "full_name": "Sourav Singh", "team": "IT"},
-	{"email": "mcx.it.agent@demo.com", "full_name": "MCX IT Agent", "team": "IT"},
-	{"email": "mcx.trading.agent@demo.com", "full_name": "MCX Trading Agent", "team": "Trading"},
-	{"email": "mcx.clearing.agent@demo.com", "full_name": "MCX Clearing Agent", "team": "Clearing"},
-	{"email": "mcx.compliance.agent@demo.com", "full_name": "MCX Compliance Agent", "team": "Compliance"},
+	{"email": "mcx.it.agent@example.invalid", "full_name": "MCX IT Agent", "team": "IT"},
+	{"email": "mcx.trading.agent@example.invalid", "full_name": "MCX Trading Agent", "team": "Trading"},
+	{"email": "mcx.clearing.agent@example.invalid", "full_name": "MCX Clearing Agent", "team": "Clearing"},
+	{"email": "mcx.compliance.agent@example.invalid", "full_name": "MCX Compliance Agent", "team": "Compliance"},
 ]
 
 CUSTOMERS = [
 	{"customer_name": "Ascra Technologies", "domain": "ascra.com"},
-	{"customer_name": "Alpha Brokers", "domain": "alphabrokers.com"},
-	{"customer_name": "Silver Trading Co", "domain": "silvertrading.com"},
-	{"customer_name": "Golden Commodities Ltd", "domain": "goldencommodities.com"},
+	{"customer_name": "Alpha Brokers", "domain": "alphabrokers.example.invalid"},
+	{"customer_name": "Silver Trading Co", "domain": "silvertrading.example.invalid"},
+	{"customer_name": "Golden Commodities Ltd", "domain": "goldencommodities.example.invalid"},
 ]
 
 CONTACTS = [
 	{
 		"first_name": "Ahmad",
 		"last_name": "Rehan",
-		"email": "ahmadrehan610@gmail.com",
+		"email": "mcx.member@example.invalid",
 		"customer": "Ascra Technologies",
 	},
 	{
 		"first_name": "Priya",
 		"last_name": "Sharma",
-		"email": "priya@alphabrokers.com",
+		"email": "priya@alphabrokers.example.invalid",
 		"customer": "Alpha Brokers",
 	},
 	{
 		"first_name": "Rajesh",
 		"last_name": "Mehta",
-		"email": "rajesh@silvertrading.com",
+		"email": "rajesh@silvertrading.example.invalid",
 		"customer": "Silver Trading Co",
 	},
 	{
 		"first_name": "Fatima",
 		"last_name": "Khan",
-		"email": "fatima@goldencommodities.com",
+		"email": "fatima@goldencommodities.example.invalid",
 		"customer": "Golden Commodities Ltd",
 	},
 ]
@@ -133,9 +132,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "Login Issue",
 		"agent_group": "IT",
 		"customer": "Alpha Brokers",
-		"contact_email": "priya@alphabrokers.com",
+		"contact_email": "priya@alphabrokers.example.invalid",
 		"status": "Open",
-		"assign_to": "mcx.it.agent@demo.com",
+		"assign_to": "mcx.it.agent@example.invalid",
 	},
 	{
 		"subject": "Order rejected — insufficient margin for GOLDM contract",
@@ -145,9 +144,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "Order Rejection",
 		"agent_group": "Trading",
 		"customer": "Silver Trading Co",
-		"contact_email": "rajesh@silvertrading.com",
+		"contact_email": "rajesh@silvertrading.example.invalid",
 		"status": "Open",
-		"assign_to": "mcx.trading.agent@demo.com",
+		"assign_to": "mcx.trading.agent@example.invalid",
 	},
 	{
 		"subject": "T+1 settlement not reflected for 10-Jun trades",
@@ -157,9 +156,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "Settlement Delay",
 		"agent_group": "Clearing",
 		"customer": "Golden Commodities Ltd",
-		"contact_email": "fatima@goldencommodities.com",
+		"contact_email": "fatima@goldencommodities.example.invalid",
 		"status": "Replied",
-		"assign_to": "mcx.clearing.agent@demo.com",
+		"assign_to": "mcx.clearing.agent@example.invalid",
 		"first_responded_hours_ago": 2,
 	},
 	{
@@ -170,9 +169,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "KYC Update",
 		"agent_group": "Compliance",
 		"customer": "Ascra Technologies",
-		"contact_email": "ahmadrehan610@gmail.com",
+		"contact_email": "mcx.member@example.invalid",
 		"status": "Open",
-		"assign_to": "mcx.compliance.agent@demo.com",
+		"assign_to": "mcx.compliance.agent@example.invalid",
 	},
 	{
 		"subject": "Trading terminal disconnect during market hours",
@@ -182,9 +181,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "System Outage",
 		"agent_group": "IT",
 		"customer": "Alpha Brokers",
-		"contact_email": "priya@alphabrokers.com",
+		"contact_email": "priya@alphabrokers.example.invalid",
 		"status": "Open",
-		"assign_to": "souravsingh2609@gmail.com",
+		"assign_to": "mcx.it.agent@example.invalid",
 	},
 	{
 		"subject": "Payout pending for MCX-CPO settlement cycle",
@@ -194,9 +193,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "Payout Pending",
 		"agent_group": "Clearing",
 		"customer": "Silver Trading Co",
-		"contact_email": "rajesh@silvertrading.com",
+		"contact_email": "rajesh@silvertrading.example.invalid",
 		"status": "Resolved",
-		"assign_to": "mcx.clearing.agent@demo.com",
+		"assign_to": "mcx.clearing.agent@example.invalid",
 		"first_responded_hours_ago": 26,
 		"resolved_hours_ago": 4,
 	},
@@ -208,9 +207,9 @@ DEMO_TICKETS = [
 		"sub_issue_type": "Regulatory Filing",
 		"agent_group": "Compliance",
 		"customer": "Golden Commodities Ltd",
-		"contact_email": "fatima@goldencommodities.com",
+		"contact_email": "fatima@goldencommodities.example.invalid",
 		"status": "Open",
-		"assign_to": "mcx.compliance.agent@demo.com",
+		"assign_to": "mcx.compliance.agent@example.invalid",
 	},
 	{
 		"subject": "Margin query — peak margin vs available balance",
@@ -220,31 +219,23 @@ DEMO_TICKETS = [
 		"sub_issue_type": "Price Mismatch",
 		"agent_group": "Trading",
 		"customer": "Silver Trading Co",
-		"contact_email": "rajesh@silvertrading.com",
+		"contact_email": "rajesh@silvertrading.example.invalid",
 		"status": "Closed",
-		"assign_to": "mcx.trading.agent@demo.com",
+		"assign_to": "mcx.trading.agent@example.invalid",
 		"first_responded_hours_ago": 72,
 		"resolved_hours_ago": 48,
 	},
 ]
 
-DEMO_TICKET_SENTINEL_SUBJECT = DEMO_TICKETS[0]["subject"]
-
-
 def seed_mcx_demo_data():
 	"""Create teams, agents, customers, contacts, knowledge base, and sample tickets."""
-	if "helpdesk" not in frappe.get_installed_apps():
-		frappe.throw("Helpdesk app is not installed on this site")
-
-	cleanup_helpdesk_data()
-	_reset_tickets_for_demo_seed()
+	require_demo_mode()
 	seed_teams_and_agents()
 	seed_customers()
 	seed_contacts()
 	seed_knowledge_base()
 	ticket_count = seed_demo_tickets()
 
-	frappe.db.commit()
 	frappe.clear_cache()
 	return {
 		"teams": len(TEAMS),
@@ -349,23 +340,12 @@ def seed_knowledge_base():
 		).insert(ignore_permissions=True)
 
 
-def _reset_tickets_for_demo_seed():
-	"""Remove all tickets when seeding curated demo data for the first time."""
-	from mcx_helpdesk.setup.data_cleanup import _delete_ticket
-
-	if frappe.db.exists("HD Ticket", {"subject": DEMO_TICKET_SENTINEL_SUBJECT}):
-		return
-	for name in frappe.get_all("HD Ticket", pluck="name"):
-		_delete_ticket(name)
-
-
 def seed_demo_tickets() -> int:
-	"""Seed realistic MCX support tickets (skipped if sentinel ticket already exists)."""
-	if frappe.db.exists("HD Ticket", {"subject": DEMO_TICKET_SENTINEL_SUBJECT}):
-		return len(DEMO_TICKETS)
-
+	"""Create any missing synthetic tickets and leave existing records in place."""
 	created = 0
 	for row in DEMO_TICKETS:
+		if frappe.db.exists("HD Ticket", {"subject": row["subject"], "raised_by": row["contact_email"]}):
+			continue
 		contact = frappe.db.get_value("Contact", {"email_id": row["contact_email"]}, "name")
 		ticket = frappe.get_doc(
 			{

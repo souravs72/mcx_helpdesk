@@ -1,23 +1,31 @@
 # Copyright (c) 2026, Ascra Technologies LLP and contributors
 # For license information, please see license.txt
 
-"""Demo-site seed data. Not run on migrate unless demo mode is enabled."""
+"""Seed sample users and teams when demo mode is explicitly enabled."""
 
 from __future__ import annotations
 
 import frappe
+from frappe import _
 
 from mcx_helpdesk.constants import DEMO_AGENTS, TEAMS
 from mcx_helpdesk.setup.install import ensure_agent, ensure_team, ensure_user
 
 
 def is_demo_mode_enabled() -> bool:
-	"""Demo seed runs on install by default; disable via site_config.json."""
-	return bool(frappe.local.conf.get("mcx_helpdesk_demo_mode", True))
+	"""Only the JSON boolean true enables automatic demo seeding."""
+	return frappe.local.conf.get("mcx_helpdesk_demo_mode") is True
+
+
+def require_demo_mode():
+	if "helpdesk" not in frappe.get_installed_apps():
+		frappe.throw(_("Helpdesk app is not installed on this site"))
+	if not is_demo_mode_enabled():
+		frappe.throw(_("Enable MCX Helpdesk demo mode on a disposable site before seeding samples."))
 
 
 def setup_demo_site():
-	"""Seed demo users, departments, email, and HD Settings (install / demo sites only)."""
+	"""Seed demo users and departments on a site opted into demo mode."""
 	if not is_demo_mode_enabled():
 		return
 

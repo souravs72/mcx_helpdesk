@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import frappe
+from frappe import _
 from frappe.desk.form.assign_to import add as assign_to
 from frappe.desk.form.assign_to import clear as clear_assignments
 from frappe.utils import add_to_date, now_datetime
@@ -13,6 +14,7 @@ from frappe.utils import add_to_date, now_datetime
 from mcx_helpdesk.mcx_helpdesk.escalation import apply_escalation
 from mcx_helpdesk.mcx_helpdesk.sla_alerts import _evaluate_ticket, process_proactive_sla_alerts
 from mcx_helpdesk.mcx_helpdesk.sla_settings import get_sla_alert_settings
+from mcx_helpdesk.setup.demo import require_demo_mode
 from mcx_helpdesk.setup.escalation import _ensure_existing_supervisor_agents, ensure_escalation_users
 
 DEMO_SLA_PREFIX = "[DEMO SLA]"
@@ -46,19 +48,18 @@ _TICKET_DEFAULTS = {
 	"sub_issue_type": "Login Issue",
 	"agent_group": "IT",
 	"customer": "Alpha Brokers",
-	"contact_email": "priya@alphabrokers.com",
-	"assign_to": "mcx.it.agent@demo.com",
+	"contact_email": "priya@alphabrokers.example.invalid",
+	"assign_to": "mcx.it.agent@example.invalid",
 }
 
 
 def setup_demo_sla_tickets() -> dict:
 	"""Create or refresh the three SLA demo tickets. Safe to re-run before a client demo."""
-	if "helpdesk" not in frappe.get_installed_apps():
-		frappe.throw("Helpdesk app is not installed on this site")
+	require_demo_mode()
 
 	ensure_escalation_users()
 	_ensure_existing_supervisor_agents()
-	_remove_existing_demo_sla_tickets()
+
 	created = []
 
 	for spec in DEMO_SLA_TICKETS:
@@ -72,7 +73,6 @@ def setup_demo_sla_tickets() -> dict:
 		)
 
 	process_proactive_sla_alerts()
-	frappe.db.commit()
 	frappe.clear_cache()
 
 	summary = []
@@ -94,12 +94,26 @@ def setup_demo_sla_tickets() -> dict:
 	return {"tickets": summary}
 
 
-def _remove_existing_demo_sla_tickets():
-	for name in frappe.get_all("HD Ticket", filters={"subject": ["like", f"{DEMO_SLA_PREFIX}%"]}, pluck="name"):
-		frappe.delete_doc("HD Ticket", name, force=True, ignore_permissions=True)
-
-
 def _create_demo_ticket(spec: dict) -> str:
+	existing = frappe.db.get_value(
+		"HD Ticket", {"subject": spec["subject"], "raised_by": _TICKET_DEFAULTS["contact_email"]}, "name"
+	)
+	ticket_name = existing or _insert_demo_ticket(spec)
+
+	scenario = spec["scenario"]
+	if scenario in ("warning", "critical"):
+		_apply_proactive_sla_state(ticket_name, spec["target_pct"])
+	elif scenario == "breached_l2":
+		_apply_breached_l2_state(ticket_name)
+	else:
+		frappe.throw(_("Unknown SLA demo scenario: {0}").format(scenario))
+
+	if scenario != "breached_l2":
+		_ensure_initial_assignee(ticket_name)
+	return ticket_name
+
+
+def _insert_demo_ticket(spec: dict) -> str:
 	contact = frappe.db.get_value("Contact", {"email_id": _TICKET_DEFAULTS["contact_email"]}, "name")
 	ticket = frappe.get_doc(
 		{
@@ -117,17 +131,6 @@ def _create_demo_ticket(spec: dict) -> str:
 		}
 	)
 	ticket.insert(ignore_permissions=True)
-
-	scenario = spec["scenario"]
-	if scenario in ("warning", "critical"):
-		_apply_proactive_sla_state(ticket.name, spec["target_pct"])
-	elif scenario == "breached_l2":
-		_apply_breached_l2_state(ticket.name)
-	else:
-		frappe.throw(f"Unknown SLA demo scenario: {scenario}")
-
-	if scenario != "breached_l2":
-		_ensure_initial_assignee(ticket.name)
 	return ticket.name
 
 
