@@ -1,0 +1,48 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Problem Incident",
+ "module": "MCX Helpdesk",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "incident",
+  "sla",
+  "sla_status",
+  "resolution_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "incident",
+   "label": "Incident Ticket",
+   "fieldtype": "Link",
+   "options": "HD Ticket",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sla",
+   "label": "SLA",
+   "fieldtype": "Link",
+   "options": "HD Service Level Agreement",
+   "fetch_from": "incident.sla",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sla_status",
+   "label": "SLA Status",
+   "fieldtype": "Data",
+   "fetch_from": "incident.agreement_status",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "resolution_by",
+   "label": "Resolution Due",
+   "fieldtype": "Datetime",
+   "fetch_from": "incident.resolution_by",
+   "read_only": 1
+  }
+ ],
+ "permissions": []
+}

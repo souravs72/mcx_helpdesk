@@ -1,0 +1,1 @@
+FAIL seeded defect: reintroduced frappe.db.commit() after every processed ticket in a disposable /tmp copy. The SLA acceptance failed its scheduler-boundary assertion because commit.call_count was nonzero.

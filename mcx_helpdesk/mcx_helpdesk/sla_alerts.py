@@ -18,11 +18,12 @@ SLA_RISK_CRITICAL = "Critical"
 SLA_RISK_LEVELS = (SLA_RISK_NONE, SLA_RISK_WARNING, SLA_RISK_CRITICAL)
 
 
-def process_proactive_sla_alerts():
+def process_proactive_sla_alerts(now=None):
 	"""Scheduled job: evaluate open tickets and fire warning/critical alerts."""
 	settings = get_sla_alert_settings()
 	if not settings.get("enabled"):
 		return
+	now = get_datetime(now or now_datetime())
 
 	tickets = frappe.get_all(
 		"HD Ticket",
@@ -42,25 +43,27 @@ def process_proactive_sla_alerts():
 			"mcx_sla_risk_notified_level",
 		],
 	)
-	for row in tickets:
+	for index, row in enumerate(tickets):
+		savepoint = f"mcx_sla_alert_{index}"
+		frappe.db.savepoint(savepoint)
 		try:
-			_evaluate_ticket(row, settings)
-			frappe.db.commit()
+			_evaluate_ticket(row, settings, now=now)
 		except Exception:
-			frappe.db.rollback()
+			frappe.db.rollback(save_point=savepoint)
 			frappe.log_error(title="MCX Proactive SLA Alert Failed", message=frappe.get_traceback())
 
 
-def _evaluate_ticket(row: dict, settings: dict | None = None):
+def _evaluate_ticket(row: dict, settings: dict | None = None, now=None):
 	settings = settings or get_sla_alert_settings()
-	target = _active_sla_target(row)
+	now = get_datetime(now or now_datetime())
+	target = _active_sla_target(row, now=now)
 	if not target:
 		if row.get("mcx_sla_risk_level") and row.get("mcx_sla_risk_level") != SLA_RISK_NONE:
 			_reset_risk(row["name"])
 		return
 
 	target_name, deadline, window_start = target
-	pct = _elapsed_pct(window_start, deadline)
+	pct = _elapsed_pct(window_start, deadline, now=now)
 	new_level = _risk_level_for_pct(pct, settings)
 	prev_level = row.get("mcx_sla_risk_level") or SLA_RISK_NONE
 	notified_level = row.get("mcx_sla_risk_notified_level") or SLA_RISK_NONE
@@ -93,12 +96,12 @@ def _evaluate_ticket(row: dict, settings: dict | None = None):
 		new_level,
 		update_modified=False,
 	)
-	_notify_risk(row["name"], new_level, target_name, deadline, pct, settings)
+	_notify_risk(row["name"], new_level, target_name, deadline, pct, settings, now=now)
 	_dispatch_workflow(row["name"], new_level)
 
 
-def _active_sla_target(row: dict) -> tuple[str, object, object] | None:
-	now = now_datetime()
+def _active_sla_target(row: dict, now=None) -> tuple[str, object, object] | None:
+	now = get_datetime(now or now_datetime())
 	sla_start = get_datetime(row.get("service_level_agreement_creation") or row.get("creation"))
 
 	if row.get("agreement_status") == "First Response Due" and row.get("response_by"):
@@ -116,11 +119,12 @@ def _active_sla_target(row: dict) -> tuple[str, object, object] | None:
 	return None
 
 
-def _elapsed_pct(window_start, deadline) -> float:
+def _elapsed_pct(window_start, deadline, now=None) -> float:
+	now = get_datetime(now or now_datetime())
 	total = time_diff_in_seconds(deadline, window_start)
 	if total <= 0:
 		return 100.0
-	elapsed = time_diff_in_seconds(now_datetime(), window_start)
+	elapsed = time_diff_in_seconds(now, window_start)
 	return min(max((elapsed / total) * 100, 0), 100)
 
 
@@ -166,6 +170,7 @@ def _notify_risk(
 	deadline,
 	pct: float,
 	settings: dict | None = None,
+	now=None,
 ):
 	settings = settings or get_sla_alert_settings()
 	doc = frappe.get_doc("HD Ticket", ticket_name)
@@ -173,7 +178,9 @@ def _notify_risk(
 	if not recipients:
 		return
 
-	remaining_mins = max(int(time_diff_in_seconds(deadline, now_datetime()) / 60), 0)
+	remaining_mins = max(
+		int(time_diff_in_seconds(deadline, get_datetime(now or now_datetime())) / 60), 0
+	)
 	level_label = "approaching breach" if level == SLA_RISK_WARNING else "imminent breach"
 	subject = f"[SLA {level}] Ticket #{doc.name} — {target_name} {level_label}"
 	message = f"""

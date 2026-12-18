@@ -235,6 +235,7 @@ def seed_mcx_demo_data():
 	seed_contacts()
 	seed_knowledge_base()
 	ticket_count = seed_demo_tickets()
+	problem_count, change_count = seed_itil_demo_records()
 
 	frappe.clear_cache()
 	return {
@@ -244,7 +245,101 @@ def seed_mcx_demo_data():
 		"contacts": len(CONTACTS),
 		"articles": len(ARTICLES),
 		"tickets": ticket_count,
+		"problems": problem_count,
+		"changes": change_count,
 	}
+
+
+def seed_itil_demo_records() -> tuple[int, int]:
+	"""Create one linked Problem and independently approved Change for the demo."""
+	require_demo_mode()
+	from mcx_helpdesk.mcx_helpdesk.itil import decide_change_request, request_change_approval
+
+	incident_names = [
+		frappe.db.get_value(
+			"HD Ticket", {"subject": subject, "raised_by": email}, "name"
+		)
+		for subject, email in (
+			("Trading terminal disconnect during market hours", "priya@alphabrokers.example.test"),
+			("Order rejected — insufficient margin for GOLDM contract", "rajesh@silvertrading.example.test"),
+		)
+	]
+	incident_names = [name for name in incident_names if name]
+	if not incident_names:
+		return 0, 0
+	for incident_name in incident_names:
+		ticket = frappe.get_doc("HD Ticket", incident_name)
+		if ticket.mcx_work_record_type != "Incident":
+			ticket.mcx_work_record_type = "Incident"
+			ticket.save(ignore_permissions=True)
+	service_request = frappe.db.get_value(
+		"HD Ticket",
+		{"subject": "KYC update pending — PAN document re-upload", "raised_by": "mcx.member@example.test"},
+		"name",
+	)
+	if service_request:
+		ticket = frappe.get_doc("HD Ticket", service_request)
+		if ticket.mcx_work_record_type != "Service Request":
+			ticket.mcx_work_record_type = "Service Request"
+			ticket.save(ignore_permissions=True)
+
+	problem_title = "MCX trading gateway reliability"
+	problem_name = frappe.db.get_value("MCX Problem", {"title": problem_title}, "name")
+	problem_created = 0
+	if problem_name:
+		problem = frappe.get_doc("MCX Problem", problem_name)
+		linked = {row.incident for row in problem.linked_incidents}
+		changed = False
+		for incident_name in incident_names:
+			if incident_name not in linked:
+				problem.append("linked_incidents", {"incident": incident_name})
+				changed = True
+		if changed:
+			problem.save(ignore_permissions=True)
+	else:
+		problem = frappe.get_doc(
+			{
+				"doctype": "MCX Problem",
+				"title": problem_title,
+				"description": "Related order-entry interruptions require a common gateway root-cause investigation.",
+				"status": "Investigation",
+				"priority": "High",
+				"linked_incidents": [{"incident": name} for name in incident_names],
+			}
+		).insert(ignore_permissions=True)
+		problem_created = 1
+
+	change_title = "MCX trading gateway standby failover"
+	change_name = frappe.db.get_value("MCX Change Request", {"title": change_title}, "name")
+	change_created = 0
+	if not change_name:
+		change = frappe.get_doc(
+			{
+				"doctype": "MCX Change Request",
+				"title": change_title,
+				"change_type": "Normal",
+				"risk": "Medium",
+				"description": "Exercise a controlled standby route for the synthetic trading gateway.",
+				"implementation_plan": "Switch the route in the demo adapter and verify order acknowledgement.",
+				"rollback_plan": "Restore the original route and verify order acknowledgement.",
+				"affected_problem": problem.name,
+				"affected_tickets": [{"ticket": name} for name in incident_names],
+			}
+		).insert(ignore_permissions=True)
+		change_name = change.name
+		change_created = 1
+	change = frappe.get_doc("MCX Change Request", change_name)
+	if change.status == "Draft":
+		previous_user = frappe.session.user
+		try:
+			frappe.set_user("mcx.trading.agent@example.test")
+			request_change_approval(change.name, "Demo risk and rollback plans are ready for review.")
+		finally:
+			frappe.set_user(previous_user)
+		change.reload()
+	if change.status == "Pending Approval":
+		decide_change_request(change.name, "Approved", "Demo failover plan and impact were reviewed.")
+	return problem_created, change_created
 
 
 def seed_teams_and_agents():
@@ -359,7 +454,9 @@ def seed_demo_tickets() -> int:
 				"customer": row["customer"],
 				"contact": contact,
 				"raised_by": row["contact_email"],
-				"status": row["status"],
+				# Keep creation and assignment in the native Open lifecycle, then
+				# seed historical terminal states after all related updates.
+				"status": "Open",
 			}
 		)
 		ticket.insert(ignore_permissions=True)

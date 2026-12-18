@@ -1,0 +1,196 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Change Request",
+ "module": "MCX Helpdesk",
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": [
+  "naming_series",
+  "section_request",
+  "title",
+  "change_type",
+  "status",
+  "risk",
+  "description",
+  "implementation_plan",
+  "rollback_plan",
+  "affected_problem",
+  "affected_tickets",
+  "approval_section",
+  "requested_by",
+  "requested_on",
+  "request_reason",
+  "decided_by",
+  "decided_on",
+  "decision_reason",
+  "implemented_on",
+  "implementation_outcome"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "label": "Series",
+   "fieldtype": "Select",
+   "options": "MCX-CHG-.#####",
+   "default": "MCX-CHG-.#####",
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_request",
+   "label": "Change Request",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "title",
+   "label": "Title",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "change_type",
+   "label": "Change Type",
+   "fieldtype": "Select",
+   "options": "Standard\nNormal\nEmergency",
+   "default": "Normal",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Select",
+   "options": "Draft\nPending Approval\nApproved\nRejected\nImplemented\nCancelled",
+   "default": "Draft",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "risk",
+   "label": "Risk",
+   "fieldtype": "Select",
+   "options": "Low\nMedium\nHigh\nCritical",
+   "default": "Medium",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "label": "Description",
+   "fieldtype": "Text Editor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "implementation_plan",
+   "label": "Implementation Plan",
+   "fieldtype": "Text Editor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rollback_plan",
+   "label": "Rollback Plan",
+   "fieldtype": "Text Editor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "affected_problem",
+   "label": "Related Problem",
+   "fieldtype": "Link",
+   "options": "MCX Problem"
+  },
+  {
+   "fieldname": "affected_tickets",
+   "label": "Affected Tickets",
+   "fieldtype": "Table",
+   "options": "MCX Change Ticket"
+  },
+  {
+   "fieldname": "approval_section",
+   "label": "Approval",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "requested_by",
+   "label": "Requested By",
+   "fieldtype": "Link",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_on",
+   "label": "Requested On",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "request_reason",
+   "label": "Request Reason",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_by",
+   "label": "Decided By",
+   "fieldtype": "Link",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_on",
+   "label": "Decided On",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision_reason",
+   "label": "Decision Reason",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "implemented_on",
+   "label": "Implemented On",
+   "fieldtype": "Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "implementation_outcome",
+   "label": "Implementation Outcome",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Agent",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1
+  },
+  {
+   "role": "Agent Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

@@ -1,0 +1,114 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Problem",
+ "module": "MCX Helpdesk",
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": [
+  "naming_series",
+  "section_details",
+  "title",
+  "status",
+  "priority",
+  "description",
+  "root_cause",
+  "workaround",
+  "linked_incidents"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "label": "Series",
+   "fieldtype": "Select",
+   "options": "MCX-PRB-.#####",
+   "default": "MCX-PRB-.#####",
+   "hidden": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_details",
+   "label": "Problem Details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "title",
+   "label": "Title",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Select",
+   "options": "Open\nInvestigation\nKnown Error\nResolved\nClosed",
+   "default": "Open",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "priority",
+   "label": "Priority",
+   "fieldtype": "Select",
+   "options": "Low\nMedium\nHigh\nCritical",
+   "default": "Medium",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "label": "Description",
+   "fieldtype": "Text Editor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "root_cause",
+   "label": "Root Cause",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "workaround",
+   "label": "Workaround",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "linked_incidents",
+   "label": "Related Incidents",
+   "fieldtype": "Table",
+   "options": "MCX Problem Incident",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Agent",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1
+  },
+  {
+   "role": "Agent Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

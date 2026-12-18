@@ -1,0 +1,46 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Change Ticket",
+ "module": "MCX Helpdesk",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "ticket",
+  "impact_note",
+  "sla",
+  "sla_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "ticket",
+   "label": "Affected Ticket",
+   "fieldtype": "Link",
+   "options": "HD Ticket",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "impact_note",
+   "label": "Impact",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "sla",
+   "label": "SLA",
+   "fieldtype": "Link",
+   "options": "HD Service Level Agreement",
+   "fetch_from": "ticket.sla",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sla_status",
+   "label": "SLA Status",
+   "fieldtype": "Data",
+   "fetch_from": "ticket.agreement_status",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "permissions": []
+}

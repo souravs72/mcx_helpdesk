@@ -44,6 +44,16 @@ def ensure_custom_fields():
 					"permlevel": 8,
 					"read_only": 1,
 				},
+				{
+					"fieldname": "mcx_work_record_type",
+					"label": "MCX Work Record Type",
+					"fieldtype": "Select",
+					"options": "Incident\nService Request",
+					"default": "Incident",
+					"insert_after": "ticket_type",
+					"in_list_view": 1,
+					"in_standard_filter": 1,
+				},
 			]
 		},
 		ignore_validate=True,
@@ -51,19 +61,24 @@ def ensure_custom_fields():
 
 
 def ensure_custom_field_metadata():
-	"""Ensure Custom Field row exists with correct depends_on (fixtures may omit it)."""
-	if not frappe.db.exists("Custom Field", "HD Ticket-sub_issue_type"):
-		return
-	frappe.db.set_value(
-		"Custom Field",
-		"HD Ticket-sub_issue_type",
-		{
+	"""Keep Custom Field rows consistent when older fixtures omit properties."""
+	metadata = {
+		"HD Ticket-sub_issue_type": {
 			"depends_on": "eval:doc.ticket_type",
 			"link_filters": "[]",
 			"in_list_view": 1,
 			"in_standard_filter": 1,
 		},
-	)
+		"HD Ticket-mcx_work_record_type": {
+			"options": "Incident\nService Request",
+			"default": "Incident",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+		},
+	}
+	for name, values in metadata.items():
+		if frappe.db.exists("Custom Field", name):
+			frappe.db.set_value("Custom Field", name, values, update_modified=False)
 
 
 def ensure_labels():

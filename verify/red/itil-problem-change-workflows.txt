@@ -1,0 +1,1 @@
+FAIL seeded defect: removed the MCX Change Request controller's approval-state guard in a disposable /tmp copy. The isolated ITIL acceptance reached a direct status edit and failed because it expected PermissionError but the bypass succeeded.

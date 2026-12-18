@@ -24,3 +24,13 @@ ts	id	event	commit	hash	note	result
 2026-12-18T02:13:46Z	lifecycle-escalation	sync	abbe626	d07938d8578a2ac8	Reviewed changed smoke sequencing and lifecycle hooks; clean fresh isolated lifecycle suite passed intake, approval actions, child tickets and L1-L5 escalation.	holds
 2026-12-18T02:15:46Z	approval-gates-terminal-actions	run	abbe626	6a964646c67e7659	exit 0, 45.1 s	holds
 2026-12-18T02:16:31Z	approval-gates-terminal-actions	sync	abbe626	6a964646c67e7659	Approval list permission query now limits agents to their own requests while configured approvers see the queue; the fresh isolated lifecycle suite including approval roles passed.	holds
+2026-12-18T02:32:50Z	itil-problem-change-workflows	add	287f438	26d53e365bb7ca26	Incident and service-request tickets remain distinct under native routing/SLA; Problems link only readable incidents and expose their SLA milestones; a Change cannot be approved or implemented without an independent manager decision.	unchecked
+2026-12-18T02:34:13Z	itil-problem-change-workflows	run	287f438	26d53e365bb7ca26	exit 0, 48.6 s	holds
+2026-12-18T02:35:14Z	itil-problem-change-workflows	sync	287f438	26d53e365bb7ca26	Fresh isolated lifecycle acceptance passed including repeated demo seeding, direct change bypass denial, independent approval, implementation outcome and linked-ticket SLA evidence.	holds
+2026-12-18T02:35:28Z	lifecycle-escalation	run	287f438	40af65e9bf77db5e	exit 0, 47.7 s	holds
+2026-12-18T02:36:16Z	lifecycle-escalation	sync	287f438	40af65e9bf77db5e	Added and executed the ITIL acceptance phase before escalation; current fresh full lifecycle acceptance passed all flows including L1-L5 and recovery.	holds
+2026-12-18T02:44:21Z	proactive-sla-boundaries	add	287f438	5b57ef4bbbea9a60	The SLA alert worker emits one Warning at the configured approach threshold and one Critical at the imminent threshold, deduplicates repeated levels, resets at expiry, and leaves commit/rollback ownership to Frappe.	unchecked
+2026-12-18T02:45:39Z	proactive-sla-boundaries	run	287f438	5b57ef4bbbea9a60	exit 0, 59.1 s	holds
+2026-12-18T02:47:01Z	proactive-sla-boundaries	sync	287f438	5b57ef4bbbea9a60	Fresh isolated suite verified exact Warning/Critical thresholds, repeat suppression, expired deadline reset and no scheduler-owned commits; seeded commit mutation failed as expected.	holds
+2026-12-18T02:47:01Z	lifecycle-escalation	run	287f438	e97c17c8e5d955e2	exit 0, 60.7 s	holds
+2026-12-18T02:48:02Z	lifecycle-escalation	sync	287f438	e97c17c8e5d955e2	Updated smoke flow now includes controlled-clock proactive alerts and ITIL records; all lifecycle/escalation acceptance passes on the current code.	holds

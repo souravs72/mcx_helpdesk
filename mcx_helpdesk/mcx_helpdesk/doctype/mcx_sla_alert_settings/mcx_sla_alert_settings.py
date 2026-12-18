@@ -4,5 +4,5 @@
 from frappe.model.document import Document
 
 
-class MCXSlaAlertSettings(Document):
+class MCXSLAAlertSettings(Document):
 	pass
