@@ -93,6 +93,8 @@ def main(site, base_url, output):
                         page.screenshot(path=str(output/(role.replace(' ', '-')+'-reports.png')), full_page=True)
                         if role == 'Agent':
                             page.set_viewport_size({'width': 390, 'height': 844})
+                            page.reload(wait_until='networkidle')
+                            page.get_by_text('Ticket Volume and Trend', exact=True).wait_for()
                             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Mobile overflow'
                             page.screenshot(path=str(output/'agent-mobile-reports.png'), full_page=True)
                     elif external:
