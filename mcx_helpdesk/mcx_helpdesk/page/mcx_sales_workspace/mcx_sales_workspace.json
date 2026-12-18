@@ -1,0 +1,9 @@
+{
+ "doctype": "Page",
+ "name": "mcx-sales-workspace",
+ "page_name": "mcx-sales-workspace",
+ "title": "MCX Sales Workspace",
+ "module": "MCX Helpdesk",
+ "standard": "Yes",
+ "roles": [{"role": "Sales User"}, {"role": "Sales Manager"}]
+}

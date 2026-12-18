@@ -1,0 +1,20 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Daily Agenda",
+ "module": "MCX Helpdesk",
+ "autoname": "field:agenda_key",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": ["agenda_key", "agenda_date", "sales_owner", "items"],
+ "fields": [
+  {"fieldname": "agenda_key", "label": "Agenda Key", "fieldtype": "Data", "reqd": 1, "unique": 1, "hidden": 1},
+  {"fieldname": "agenda_date", "label": "Agenda Date", "fieldtype": "Date", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "sales_owner", "label": "Sales Owner", "fieldtype": "Link", "options": "User", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1, "read_only": 1, "search_index": 1},
+  {"fieldname": "items", "label": "Agenda", "fieldtype": "Table", "options": "MCX Daily Agenda Item"}
+ ],
+ "permissions": [
+  {"role": "Agent Manager", "read": 1, "select": 1, "report": 1}
+ ],
+ "sort_field": "agenda_date",
+ "sort_order": "DESC"
+}

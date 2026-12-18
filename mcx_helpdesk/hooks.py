@@ -10,7 +10,18 @@ required_apps = ["helpdesk"]
 fixtures = [
 	{
 		"dt": "Custom Field",
-		"filters": [["name", "in", ["HD Ticket-sub_issue_type"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"HD Ticket-sub_issue_type",
+					"HD Customer-mcx_sales_owner",
+					"HD Customer-mcx_crm_organization",
+					"HD Customer-mcx_source_crm_lead",
+				],
+			]
+		],
 	},
 	{
 		"dt": "Property Setter",
@@ -142,16 +153,25 @@ doc_events = {
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_updated",
 			"mcx_helpdesk.mcx_helpdesk.sla_alerts.reset_risk_on_ticket_close",
 		],
-	}
+	},
+	"HD Customer": {
+		"before_validate": "mcx_helpdesk.mcx_helpdesk.sales_workspace.validate_customer_sales_owner",
+	},
 }
 
 has_permission = {
 	"HD Ticket": "mcx_helpdesk.mcx_helpdesk.child_tickets.has_permission",
 	"MCX Ticket Approval": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.approval_has_permission",
+	"MCX Sales Ticket Note": "mcx_helpdesk.mcx_helpdesk.sales_workspace.note_has_permission",
+	"MCX Sales Conversion": "mcx_helpdesk.mcx_helpdesk.sales_workspace.conversion_has_permission",
+	"MCX Daily Agenda": "mcx_helpdesk.mcx_helpdesk.daily_agenda.agenda_has_permission",
 }
 
 permission_query_conditions = {
 	"MCX Ticket Approval": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.approval_query_conditions",
+	"MCX Sales Ticket Note": "mcx_helpdesk.mcx_helpdesk.sales_workspace.note_query_conditions",
+	"MCX Sales Conversion": "mcx_helpdesk.mcx_helpdesk.sales_workspace.conversion_query_conditions",
+	"MCX Daily Agenda": "mcx_helpdesk.mcx_helpdesk.daily_agenda.agenda_query_conditions",
 }
 
 scheduler_events = {

@@ -12,6 +12,39 @@ from mcx_helpdesk.constants import ISSUE_TYPES, LEGACY_TEAMS, OFFICE_TIERS, SUB_
 
 
 def ensure_custom_fields():
+	customer_fields = [
+		{
+			"fieldname": "mcx_sales_owner",
+			"label": "MCX Sales Owner",
+			"fieldtype": "Link",
+			"options": "User",
+			"insert_after": "customer_name",
+			"in_list_view": 1,
+			"in_standard_filter": 1,
+			"search_index": 1,
+		},
+	]
+	if "crm" in frappe.get_installed_apps():
+		customer_fields.extend(
+			[
+				{
+					"fieldname": "mcx_crm_organization",
+					"label": "CRM Organization",
+					"fieldtype": "Link",
+					"options": "CRM Organization",
+					"insert_after": "mcx_sales_owner",
+					"search_index": 1,
+				},
+				{
+					"fieldname": "mcx_source_crm_lead",
+					"label": "Source CRM Lead",
+					"fieldtype": "Link",
+					"options": "CRM Lead",
+					"insert_after": "mcx_crm_organization",
+					"search_index": 1,
+				},
+			]
+		)
 	create_custom_fields(
 		{
 			"HD Ticket": [
@@ -54,7 +87,8 @@ def ensure_custom_fields():
 					"in_list_view": 1,
 					"in_standard_filter": 1,
 				},
-			]
+			],
+			"HD Customer": customer_fields,
 		},
 		ignore_validate=True,
 	)
@@ -75,6 +109,7 @@ def ensure_custom_field_metadata():
 			"in_list_view": 1,
 			"in_standard_filter": 1,
 		},
+		"HD Customer-mcx_sales_owner": {"in_list_view": 1, "in_standard_filter": 1},
 	}
 	for name, values in metadata.items():
 		if frappe.db.exists("Custom Field", name):

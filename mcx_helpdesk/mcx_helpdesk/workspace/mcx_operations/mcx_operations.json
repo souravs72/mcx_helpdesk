@@ -1,0 +1,36 @@
+{
+ "charts": [],
+ "content": "[{\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\">MCX demo operations</span>\",\"col\":12}},{\"type\":\"paragraph\",\"data\":{\"text\":\"Open the role hub to see the workflows available to your signed-in role.\",\"col\":12}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MCX Role Hub\",\"col\":4}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MCX MIS Catalogue\",\"col\":4}},{\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MCX Sales Workspace\",\"col\":4}}]",
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "shield-check",
+ "label": "MCX Operations",
+ "links": [
+  {"label":"Role Hub","link_to":"mcx-role-hub","link_type":"Page","type":"Link","hidden":0},
+  {"label":"MIS Catalogue","link_to":"mcx-mis-catalogue","link_type":"Page","type":"Link","hidden":0},
+  {"label":"Sales Workspace","link_to":"mcx-sales-workspace","link_type":"Page","type":"Link","hidden":0},
+  {"label":"Ticket Queue","link_to":"HD Ticket","link_type":"DocType","type":"Link","hidden":0},
+  {"label":"Problems","link_to":"MCX Problem","link_type":"DocType","type":"Link","hidden":0},
+  {"label":"Change Requests","link_to":"MCX Change Request","link_type":"DocType","type":"Link","hidden":0},
+  {"label":"Ticket Approvals","link_to":"MCX Ticket Approval","link_type":"DocType","type":"Link","hidden":0}
+ ],
+ "module": "MCX Helpdesk",
+ "name": "MCX Operations",
+ "public": 0,
+ "roles": [
+  {"role":"Agent"},
+  {"role":"Agent Manager"},
+  {"role":"Sales User"},
+  {"role":"Sales Manager"},
+  {"role":"Report Manager"},
+  {"role":"System Manager"}
+ ],
+ "shortcuts": [
+  {"label":"MCX Role Hub","link_to":"mcx-role-hub","type":"Page"},
+  {"label":"MCX MIS Catalogue","link_to":"mcx-mis-catalogue","type":"Page"},
+  {"label":"MCX Sales Workspace","link_to":"mcx-sales-workspace","type":"Page"}
+ ],
+ "standard": 1,
+ "title": "MCX Operations"
+}

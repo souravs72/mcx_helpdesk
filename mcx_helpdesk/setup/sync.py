@@ -27,6 +27,7 @@ from mcx_helpdesk.setup.install import (
 	ensure_ticket_template_field,
 )
 from mcx_helpdesk.setup.permissions import ensure_hd_notification_permissions
+from mcx_helpdesk.setup.sales_workspace import ensure_sales_note_permissions
 
 
 def sync_mcx_helpdesk():
@@ -44,6 +45,7 @@ def sync_mcx_helpdesk():
 	ensure_sub_issue_field_dependency()
 	ensure_dashboard_labels()
 	ensure_hd_notification_permissions()
+	ensure_sales_note_permissions()
 	ensure_escalation_setup()
 	ensure_lifecycle_settings()
 	ensure_automation_setup()

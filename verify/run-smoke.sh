@@ -3,13 +3,13 @@ set -euo pipefail
 umask 077
 
 if [[ $# -ne 2 || ! -x "$1/env/bin/python" || ! -f "$1/sites/assets/assets.json" ]]; then
-    printf 'Usage: %s /absolute/path/to/built-frappe-bench activation|intake|lifecycle\n' "$0" >&2
+    printf 'Usage: %s /absolute/path/to/built-frappe-bench activation|intake|lifecycle|sales\n' "$0" >&2
     exit 2
 fi
 source_bench="$(cd "$1" && pwd)"
 phase="$2"
-if [[ "$phase" != activation && "$phase" != intake && "$phase" != lifecycle ]]; then
-    printf 'Choose activation, intake, or lifecycle.\n' >&2
+if [[ "$phase" != activation && "$phase" != intake && "$phase" != lifecycle && "$phase" != sales ]]; then
+    printf 'Choose activation, intake, lifecycle, or sales.\n' >&2
     exit 2
 fi
 
@@ -30,7 +30,7 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$test_root/apps" "$test_root/sites/assets" "$test_root/logs" "$test_root/database"
-for app in frappe telephony helpdesk; do
+for app in frappe telephony helpdesk crm; do
     ln -s "$source_bench/apps/$app" "$test_root/apps/$app"
 done
 for asset in assets.json frappe helpdesk; do
@@ -38,7 +38,7 @@ for asset in assets.json frappe helpdesk; do
 done
 ln -s "$candidate" "$test_root/apps/mcx_helpdesk"
 ln -s "$source_bench/env" "$test_root/env"
-printf '%s\n' frappe telephony helpdesk mcx_helpdesk > "$test_root/sites/apps.txt"
+printf '%s\n' frappe telephony helpdesk crm mcx_helpdesk > "$test_root/sites/apps.txt"
 
 redis_port="$("$python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
 printf '{"redis_cache":"redis://127.0.0.1:%s/0","redis_queue":"redis://127.0.0.1:%s/1","mute_emails":1,"pause_scheduler":1,"disable_telemetry":1}\n' "$redis_port" "$redis_port" > "$test_root/sites/common_site_config.json"
@@ -76,6 +76,9 @@ run_logged() {
 admin_password="$("$python" -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
 run_logged site-setup.log frappe new-site "$site" --db-socket "$db_socket" --db-root-username "$os_user" \
     --db-root-password unused-with-socket-authentication --admin-password "$admin_password" --install-app helpdesk
+if [[ "$phase" == sales ]]; then
+    run_logged crm-install.log frappe --site "$site" install-app crm
+fi
 "$python" "$candidate/verify/activation_fixture.py" "$site" seed
 run_logged install.log frappe --site "$site" install-app mcx_helpdesk
 "$python" "$candidate/verify/activation_fixture.py" "$site" check
@@ -96,4 +99,8 @@ if [[ "$phase" == lifecycle ]]; then
     "$python" "$candidate/verify/sla_alert_flow.py" "$site"
     "$python" "$candidate/verify/child_ticket_flow.py" "$site"
     "$python" "$candidate/verify/escalation_flow.py" "$site"
+fi
+
+if [[ "$phase" == sales ]]; then
+    "$python" "$candidate/verify/sales_workspace_flow.py" "$site"
 fi

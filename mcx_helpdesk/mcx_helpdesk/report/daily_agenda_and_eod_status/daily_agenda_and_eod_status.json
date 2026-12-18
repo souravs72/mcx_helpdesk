@@ -1,0 +1,11 @@
+{
+ "doctype": "Report",
+ "name": "Daily Agenda and EOD Status",
+ "report_name": "Daily Agenda and EOD Status",
+ "report_type": "Script Report",
+	"ref_doctype": "MCX Daily Agenda",
+ "module": "MCX Helpdesk",
+ "is_standard": "Yes",
+ "disabled": 0,
+ "roles": [{"role": "Sales Manager"}, {"role": "Agent Manager"}]
+}

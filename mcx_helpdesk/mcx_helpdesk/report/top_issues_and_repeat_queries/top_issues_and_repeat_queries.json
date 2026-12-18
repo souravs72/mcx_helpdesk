@@ -1,0 +1,21 @@
+{
+	"add_total_row": 0,
+	"columns": [],
+	"disabled": 0,
+	"doctype": "Report",
+	"filters": [],
+	"is_standard": "Yes",
+	"module": "MCX Helpdesk",
+	"name": "Top Issues and Repeat Queries",
+	"ref_doctype": "HD Ticket",
+	"report_name": "Top Issues and Repeat Queries",
+	"report_type": "Script Report",
+	"roles": [
+		{
+			"role": "Agent Manager"
+		},
+		{
+			"role": "Agent"
+		}
+	]
+}

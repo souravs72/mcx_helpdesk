@@ -1,0 +1,16 @@
+{
+ "doctype": "Page",
+ "name": "mcx-role-hub",
+ "page_name": "mcx-role-hub",
+ "title": "MCX Role Hub",
+ "module": "MCX Helpdesk",
+ "standard": "Yes",
+ "roles": [
+  {"role": "Agent"},
+  {"role": "Agent Manager"},
+  {"role": "Sales User"},
+  {"role": "Sales Manager"},
+  {"role": "Report Manager"},
+  {"role": "System Manager"}
+ ]
+}

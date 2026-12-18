@@ -1,0 +1,21 @@
+{
+	"add_total_row": 1,
+	"columns": [],
+	"disabled": 0,
+	"doctype": "Report",
+	"filters": [],
+	"is_standard": "Yes",
+	"module": "MCX Helpdesk",
+	"name": "Team Workload",
+	"ref_doctype": "HD Ticket",
+	"report_name": "Team Workload",
+	"report_type": "Script Report",
+	"roles": [
+		{
+			"role": "Agent Manager"
+		},
+		{
+			"role": "Agent"
+		}
+	]
+}

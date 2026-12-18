@@ -1,0 +1,21 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Daily Agenda Item",
+ "module": "MCX Helpdesk",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": ["source_doctype", "source_name", "title", "due_at", "priority", "outcome", "outcome_note", "outcome_by", "outcome_at", "is_active"],
+ "fields": [
+  {"fieldname": "source_doctype", "label": "Source", "fieldtype": "Select", "options": "HD Ticket\nCRM Task\nEvent", "reqd": 1, "in_list_view": 1, "read_only": 1},
+  {"fieldname": "source_name", "label": "Source Record", "fieldtype": "Data", "reqd": 1, "in_list_view": 1, "read_only": 1, "search_index": 1},
+  {"fieldname": "title", "label": "Agenda Item", "fieldtype": "Data", "reqd": 1, "in_list_view": 1, "read_only": 1},
+  {"fieldname": "due_at", "label": "Due", "fieldtype": "Datetime", "in_list_view": 1, "read_only": 1},
+  {"fieldname": "priority", "label": "Priority", "fieldtype": "Select", "options": "Low\nMedium\nHigh\nCritical", "read_only": 1},
+  {"fieldname": "outcome", "label": "End-of-day Outcome", "fieldtype": "Select", "options": "Pending\nDone\nDeferred\nFollow-up Required", "default": "Pending", "reqd": 1, "in_list_view": 1},
+  {"fieldname": "outcome_note", "label": "Outcome Notes", "fieldtype": "Small Text"},
+  {"fieldname": "outcome_by", "label": "Recorded By", "fieldtype": "Link", "options": "User", "read_only": 1},
+  {"fieldname": "outcome_at", "label": "Recorded At", "fieldtype": "Datetime", "read_only": 1},
+  {"fieldname": "is_active", "label": "Current Source", "fieldtype": "Check", "default": 1, "read_only": 1}
+ ],
+ "permissions": []
+}

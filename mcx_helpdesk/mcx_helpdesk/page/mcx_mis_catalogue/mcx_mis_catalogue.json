@@ -1,0 +1,15 @@
+{
+ "doctype": "Page",
+ "name": "mcx-mis-catalogue",
+ "page_name": "mcx-mis-catalogue",
+ "title": "MCX MIS Catalogue",
+ "module": "MCX Helpdesk",
+ "standard": "Yes",
+ "roles": [
+  {"role": "Agent"},
+  {"role": "Agent Manager"},
+  {"role": "Sales User"},
+  {"role": "Sales Manager"},
+  {"role": "System Manager"}
+ ]
+}

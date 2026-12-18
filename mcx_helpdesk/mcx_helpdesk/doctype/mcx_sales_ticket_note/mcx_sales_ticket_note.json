@@ -1,0 +1,20 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Sales Ticket Note",
+ "module": "MCX Helpdesk",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": ["ticket", "sales_owner", "content"],
+ "fields": [
+  {"fieldname": "ticket", "label": "Ticket", "fieldtype": "Link", "options": "HD Ticket", "reqd": 1, "in_list_view": 1, "search_index": 1},
+  {"fieldname": "sales_owner", "label": "Sales Owner", "fieldtype": "Link", "options": "User", "reqd": 1, "read_only": 1, "in_list_view": 1, "search_index": 1},
+  {"fieldname": "content", "label": "Note", "fieldtype": "Small Text", "reqd": 1}
+ ],
+ "permissions": [
+  {"role": "Agent", "read": 1, "report": 1},
+  {"role": "Agent Manager", "read": 1, "report": 1}
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC"
+}
