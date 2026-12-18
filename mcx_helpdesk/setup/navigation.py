@@ -256,13 +256,24 @@ def _ensure_governance_links():
 
 
 def ensure_helpdesk_shortcuts():
-	"""Seed editable shortcuts in Helpdesk's native Desk workspace."""
+	"""Add shortcuts through Frappe's site customization layer."""
 	import json
 
-	key = "mcx_helpdesk_workspace_shortcuts_v1"
+	from frappe.desk.doctype.custom_workspace.custom_workspace import (
+		apply_customization,
+		get_customization,
+		upsert_content_customization,
+	)
+
+	key = "mcx_helpdesk_workspace_overlay_v1"
 	if frappe.db.get_default(key) or not frappe.db.exists("Workspace", "Helpdesk"):
 		return
 	workspace = frappe.get_doc("Workspace", "Helpdesk")
+	if not workspace.standard:
+		return
+	customization = get_customization(workspace.name)
+	if customization:
+		apply_customization(workspace, customization)
 	content = json.loads(workspace.content or "[]")
 	shortcuts = [
 		{"label": "Operations", "type": "URL", "url": "/helpdesk/operations"},
@@ -271,13 +282,9 @@ def ensure_helpdesk_shortcuts():
 	if frappe.local.site == "mcx.site":
 		shortcuts.append({"label": "Demo Walkthrough", "type": "Page", "link_to": "mcx-demo-walkthrough"})
 	existing = {row.label for row in workspace.shortcuts}
-	for shortcut in reversed(shortcuts):
-		if shortcut["label"] in existing:
-			continue
-		workspace.append("shortcuts", shortcut)
+	additions = [shortcut for shortcut in shortcuts if shortcut["label"] not in existing]
+	for shortcut in reversed(additions):
 		content.insert(1, {"type": "shortcut", "data": {"shortcut_name": shortcut["label"], "col": 4}})
-	workspace.content = json.dumps(content)
-	if not workspace.type:
-		workspace.type = "Workspace"
-	workspace.save(ignore_permissions=True)
+	if additions:
+		upsert_content_customization(workspace.name, content, {"shortcut": additions})
 	frappe.db.set_default(key, "1")
