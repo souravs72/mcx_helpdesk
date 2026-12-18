@@ -48,6 +48,8 @@ System Managers can open **MCX Role Hub → Configure launch links** or the Desk
 ## Role combinations and report filters
 
 - For a supervisor who handles tickets and maintains articles, use the native HD Agent setup and assign Agent Manager. An isolated Agent Manager role may lack HD Article access. Check effective permissions in Role Permission Manager.
-- For Member 360 History, select a Member and date range. This report covers ticket history and current status. It does not include a complete conversation timeline.
+- For Member 360 History, select a Member and date range. This report shows ticket openings, saved communications, comments and tracked status changes visible to your role.
 - Agent and Agent Manager have support reports 1–8 plus Meetings Calendar when allowed. Sales User has Sales Relationship Report and Meetings Calendar. Sales Manager also has Daily Agenda and EOD Status. Report Manager manages report definitions and schedules. Grant underlying report and reference access separately.
 - System Managers configure links in MCX Navigation Item. A disabled or deleted link stays hidden on sync. A link cannot grant data access.
+
+System Managers can use MCX Reporting Evidence to record review outcomes, retention observations and external operational evidence. These reports do not enforce archiving or legal holds.

@@ -11,9 +11,10 @@ Desk MCX Operations Workspace and Role Hub. Portal users remain on the native cu
 
 The SOW branch supplies permission-scoped reports, sales workspace, agendas, approvals,
 ITIL records, and intake. Ticket closure, revocation and reassignment use the approval
-service. Report screens display unavailable SOW items explicitly; this release does
-not claim to implement the remaining Audit/Retention, AI Effectiveness, and
-Incident/RCA/Channel Health reports.
+service. Three additional reports use the MCX Reporting Evidence register together with
+recorded Frappe audit and operational data where available. AI outcomes, retention observations
+and external channel failures require evidence from the client process or integration.
+Member 360 shows saved activity visible to the current role.
 
 Navigation labels and destinations can be edited without changing document identity.
 A versioned seed marker preserves disabled and deleted entries on later migrations.
