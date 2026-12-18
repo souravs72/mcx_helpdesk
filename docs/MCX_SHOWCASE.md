@@ -1,8 +1,8 @@
 # MCX showcase on mcx.site
 
-Start in **MCX Demo Walkthrough** from the Role Hub. It links the active approval, archive and hold records. The ticket IDs in this guide refer to the original showcase fixtures. As Administrator, open the relevant
-User record and choose **Impersonate**. Give a reason such as “MCX demo walkthrough.”
-The banner shows the current identity. End impersonation before switching roles.
+Start in **MCX Demo Walkthrough** from the Role Hub. It links the active approval, archive and hold records. The ticket IDs in this guide refer to the original showcase fixtures. In a presenter session with native User impersonation permission, choose a role and click
+**Switch to** that role. Enter a reason such as “MCX demo walkthrough.” Frappe replaces
+the browser session with the demo identity. Sign out and back in as the presenter to choose another role.
 Demo accounts have random passwords and use the reserved domain
 `mcx-showcase.example.test`. They follow the site's existing role and team policies.
 

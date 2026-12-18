@@ -265,7 +265,7 @@ def ensure_helpdesk_shortcuts():
 		upsert_content_customization,
 	)
 
-	key = "mcx_helpdesk_workspace_overlay_v1"
+	key = "mcx_helpdesk_workspace_overlay_v2"
 	if frappe.db.get_default(key) or not frappe.db.exists("Workspace", "Helpdesk"):
 		return
 	workspace = frappe.get_doc("Workspace", "Helpdesk")
@@ -278,6 +278,7 @@ def ensure_helpdesk_shortcuts():
 	shortcuts = [
 		{"label": "Operations", "type": "URL", "url": "/helpdesk/operations"},
 		{"label": "Reports", "type": "URL", "url": "/helpdesk/reports"},
+		{"label": "Sales Workspace", "type": "Page", "link_to": "mcx-sales-workspace"},
 	]
 	if frappe.local.site == "mcx.site":
 		shortcuts.append({"label": "Demo Walkthrough", "type": "Page", "link_to": "mcx-demo-walkthrough"})
