@@ -85,8 +85,7 @@ def main(site: str):
         catalogue = get_mis_catalogue()
         mis_items = {row["sow_no"]: row for row in catalogue if row["section"] == "mis"}
         assert len(mis_items) == 14
-        assert all(mis_items[number]["available"] for number in range(1, 12))
-        assert all(not mis_items[number]["available"] for number in range(12, 15))
+        assert all(mis_items[number]["available"] for number in range(1, 15))
         assert frappe.db.exists(
             "Custom DocPerm", {"parent": "MCX Sales Ticket Note", "role": "Sales User", "create": 1}
         )

@@ -52,6 +52,8 @@ def get_mis_catalogue() -> list[dict]:
 			item["available"] = item["available"] and bool(
 				roles.intersection({"Sales User", "Sales Manager", "Agent", "Agent Manager", "System Manager"})
 			)
+		if item["sow_no"] >= 12:
+			item["available"] = item["available"] and (is_admin or "System Manager" in roles)
 		out.append(_with_url(item, "mis"))
 	if is_agent:
 		out.extend(_with_url(row, "helpdesk") for row in get_helpdesk_catalogue())

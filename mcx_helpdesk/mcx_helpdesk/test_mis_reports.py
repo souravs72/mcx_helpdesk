@@ -25,12 +25,12 @@ class TestMisReports(FrappeTestCase):
 	def tearDown(self):
 		frappe.set_user("Administrator")
 
-	def test_catalogue_lists_fourteen_and_eleven_ready(self):
+	def test_catalogue_lists_fourteen_and_fourteen_ready(self):
 		rows = get_mis_catalogue()
 		mis = [r for r in rows if r.get("section") != "helpdesk"]
 		helpdesk = [r for r in rows if r.get("section") == "helpdesk"]
 		self.assertEqual(len(mis), 14)
-		self.assertEqual(sum(1 for r in mis if r["available"]), 11)
+		self.assertEqual(sum(1 for r in mis if r["available"]), 14)
 		self.assertEqual(len(helpdesk), 5)
 		self.assertTrue(all(r["available"] and r["url"] for r in helpdesk))
 		self.assertIn("Ticket%20Volume%20and%20Trend", mis[0]["url"])

@@ -105,21 +105,21 @@ def get_catalogue() -> list[dict]:
 		"name": "Audit, Access and Retention",
 		"content": _("Who viewed, exported or changed what; retention and legal hold"),
 		"users": _("Compliance, InfoSec"),
-		"available": False,
+		"available": True,
 	},
 	{
 		"sow_no": 13,
 		"name": "AI Effectiveness",
 		"content": _("Classification accuracy and reply-suggestion acceptance rate"),
 		"users": _("Product owner"),
-		"available": False,
+		"available": True,
 	},
 	{
 		"sow_no": 14,
 		"name": "Incident, RCA and Channel Health",
 		"content": _("System incidents, RCA timelines and ingestion health by channel"),
 		"users": _("IT management, IT operations"),
-		"available": False,
+		"available": True,
 	},
 ]
 
@@ -670,7 +670,13 @@ def run_member_360(filters=None):
 	if not filters.customer:
 		frappe.throw(_("Select a Member (Customer) to run this report."), frappe.ValidationError)
 	ticket = DocType("HD Ticket")
-	cond = period_cond(ticket, filters) & (ticket.customer == filters.customer)
+	if not frappe.has_permission("HD Customer", "read", doc=filters.customer):
+		frappe.throw(_("You cannot read this member."), frappe.PermissionError)
+	member_filters = {"customer": filters.customer, "creation": ["<", add_days(filters.to_date, 1)]}
+	if filters.department:
+		member_filters["agent_group"] = filters.department
+	names = [row.name for row in _visible_ticket_rows(member_filters, ["name"])]
+	cond = ticket.name.isin(names) if names else ticket.name == "__no_visible_ticket__"
 	query = (
 		frappe.qb.from_(ticket)
 		.select(
@@ -687,8 +693,6 @@ def run_member_360(filters=None):
 		.orderby(ticket.creation, order=Order.desc)
 		.limit(DETAIL_LIMIT + 1)
 	)
-	if _has("parent_ticket"):
-		query = query.select(ticket.parent_ticket)
 	rows = enforce_detail_limit(query.run(as_dict=True), _("Member 360 History"))
 	for row in rows:
 		row["department"] = dept_label(row.get("department"))
@@ -702,9 +706,15 @@ def run_member_360(filters=None):
 		col("Created", "creation", "Datetime", 160),
 		col("Resolved On", "resolution_date", "Datetime", 160),
 	]
-	if _has("parent_ticket"):
-		columns.append(col("Parent Ticket", "parent_ticket", "Link", 120, "HD Ticket"))
-	return columns, rows, None, None
+	from mcx_helpdesk.mcx_helpdesk.report.evidence import member_activity
+
+	columns.extend([
+		col("Activity Time", "event_time", "Datetime", 160),
+		col("Activity", "event_type"),
+		col("Recorded By", "event_actor"),
+		col("Conversation or Status Change", "event_content", width=420),
+	])
+	return columns, member_activity(rows, filters), _("Shows activity recorded in the selected dates and visible to your role."), None
 
 
 def run_top_issues(filters=None):
