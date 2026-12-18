@@ -15,7 +15,6 @@ from mcx_helpdesk.mcx_helpdesk.ticket_deletion import can_delete_ticket, require
 def get_one(name: str, is_customer_portal: bool = False) -> dict:
 	"""Delegate ticket access to Helpdesk and expose child links only to agents."""
 	ticket = get_helpdesk_ticket(name=name)
-	ticket["mcx_can_delete"] = can_delete_ticket(name)
 	if not (is_admin() or is_agent()):
 		ticket.pop("parent_ticket", None)
 		ticket.pop("children", None)
@@ -24,6 +23,12 @@ def get_one(name: str, is_customer_portal: bool = False) -> dict:
 		return ticket
 	ticket["children"] = get_children(name)
 	return ticket
+
+
+@frappe.whitelist(methods=["GET"])
+def get_delete_access(name: str) -> dict:
+	frappe.has_permission("HD Ticket", "read", doc=name, throw=True)
+	return {"ticket": name, "allowed": can_delete_ticket(name)}
 
 
 @frappe.whitelist(methods=["POST"])

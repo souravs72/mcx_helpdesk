@@ -343,8 +343,19 @@ const defaultActions = computed(() => {
   ];
 });
 
+const deleteAccess = createResource({
+  url: "mcx_helpdesk.api.ticket.get_delete_access",
+  method: "GET",
+});
+
+watchEffect(() => {
+  const name = ticket.value?.doc?.name;
+  if (name) deleteAccess.fetch({ name }).catch(() => {});
+});
+
 const deleteAction = computed(() => {
-  if (!ticket.value?.doc?.mcx_can_delete) return [];
+  const access = deleteAccess.data;
+  if (!access?.allowed || access.ticket !== ticket.value?.doc?.name) return [];
   return [
     {
       group: __("Default actions"),
