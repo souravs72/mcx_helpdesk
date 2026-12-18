@@ -56,34 +56,34 @@ onMounted(() => {
 
 <style>
 html.mcx-helpdesk {
-  --mcx-sidebar: #eaece2;
-  --mcx-sidebar-rule: #cbd2c5;
+  --mcx-sidebar: #edeaf5;
+  --mcx-sidebar-rule: #d4cde5;
 }
 html.mcx-helpdesk[data-theme="dark"] {
-  --mcx-sidebar: #18282a;
-  --mcx-sidebar-rule: #415859;
+  --mcx-sidebar: #201b32;
+  --mcx-sidebar-rule: #4c4164;
 }
 .mcx-helpdesk .bg-surface-sidebar {
   background-color: var(--mcx-sidebar);
   border-color: var(--mcx-sidebar-rule);
 }
 .mcx-client-page {
-  --mcx-canvas: #f6f3ec;
-  --mcx-panel: #fffdf8;
-  --mcx-rule: #dbd5c8;
-  --mcx-link: #13484c;
-  --mcx-hero: #123237;
-  --mcx-hero-end: #1e4749;
+  --mcx-canvas: #f6f3fa;
+  --mcx-panel: #fffcff;
+  --mcx-rule: #dcd5e8;
+  --mcx-link: #44317e;
+  --mcx-hero: #1b142e;
+  --mcx-hero-end: #352650;
   --mcx-on-hero: #fffcf3;
-  --mcx-on-hero-muted: #d4e6e2;
-  --mcx-accent: #f6d59a;
+  --mcx-on-hero-muted: #e5dbf2;
+  --mcx-accent: #f0d5a3;
   background: var(--mcx-canvas);
 }
 [data-theme="dark"] .mcx-client-page {
-  --mcx-canvas: #141e22;
-  --mcx-panel: #1c2a2e;
-  --mcx-rule: #465b60;
-  --mcx-link: #a9e4dc;
+  --mcx-canvas: #171322;
+  --mcx-panel: #242032;
+  --mcx-rule: #514668;
+  --mcx-link: #d7c8ff;
 }
 .mcx-client-hero {
   background: linear-gradient(120deg, var(--mcx-hero), var(--mcx-hero-end));
@@ -124,18 +124,18 @@ html.mcx-helpdesk[data-theme="dark"] {
 
 <style>
 html.mcx-tickets {
-  --mcx-ticket-canvas: #f6f3ec;
-  --mcx-ticket-panel: #fffdf8;
-  --mcx-ticket-line: #d8d5c8;
-  --mcx-ticket-accent: #13484c;
-  --mcx-ticket-hover: #e8efe8;
+  --mcx-ticket-canvas: #f6f3fa;
+  --mcx-ticket-panel: #fffcff;
+  --mcx-ticket-line: #dcd5e8;
+  --mcx-ticket-accent: #44317e;
+  --mcx-ticket-hover: #ece6f5;
 }
 html.mcx-tickets[data-theme="dark"] {
-  --mcx-ticket-canvas: #141e22;
-  --mcx-ticket-panel: #1c2a2e;
-  --mcx-ticket-line: #465b60;
-  --mcx-ticket-accent: #a9e4dc;
-  --mcx-ticket-hover: #25383b;
+  --mcx-ticket-canvas: #171322;
+  --mcx-ticket-panel: #242032;
+  --mcx-ticket-line: #514668;
+  --mcx-ticket-accent: #d7c8ff;
+  --mcx-ticket-hover: #342b47;
 }
 .mcx-tickets #app {
   --surface-base: var(--mcx-ticket-panel);
@@ -164,4 +164,18 @@ html.mcx-tickets[data-theme="dark"] {
 .mcx-ticket-tools { background-color: var(--mcx-ticket-panel); }
 .mcx-ticket-tools, .mcx-ticket-tabs { border-color: var(--mcx-ticket-line); }
 .mcx-ticket-tabs { background-color: var(--mcx-ticket-panel); }
+</style>
+
+<style>
+.mcx-performance,
+.mcx-client-page:has(.list-rows) {
+  --surface-gray-2: color-mix(in srgb, var(--mcx-link) 9%, var(--mcx-panel));
+  --outline-gray-1: var(--mcx-rule);
+}
+.mcx-performance .mcx-client-hero,
+.mcx-client-page > .mcx-client-hero { flex-shrink: 0; }
+.mcx-client-page .list-rows a:focus-visible {
+  outline: 2px solid var(--mcx-link);
+  outline-offset: -2px;
+}
 </style>

@@ -87,7 +87,9 @@ const portalRoutes = [
   {
     path: "/customers",
     name: "CustomerList",
-    component: () => import("@/pages/customer/Customers.vue"),
+    component: () => window.apps?.includes("mcx_helpdesk")
+      ? import("@/pages/customer/MCXCustomers.vue")
+      : import("@/pages/customer/Customers.vue"),
   },
   {
     path: "/customers/:id",

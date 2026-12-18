@@ -1,17 +1,17 @@
 /* Loaded only for the Helpdesk Studio member app. Retain semantic UI tokens. */
 :root {
-	--mcx-portal-canvas: #f6f3ec;
-	--mcx-portal-panel: #fffdf8;
-	--mcx-portal-tint: #e8efe8;
-	--mcx-portal-line: #d8d5c8;
-	--mcx-portal-accent: #13484c;
+	--mcx-portal-canvas: #f6f3fa;
+	--mcx-portal-panel: #fffcff;
+	--mcx-portal-tint: #ece6f5;
+	--mcx-portal-line: #dcd5e8;
+	--mcx-portal-accent: #44317e;
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-	--mcx-portal-canvas: #141e22;
-	--mcx-portal-panel: #1c2a2e;
-	--mcx-portal-tint: #25383b;
-	--mcx-portal-line: #465b60;
-	--mcx-portal-accent: #a9e4dc;
+	--mcx-portal-canvas: #171322;
+	--mcx-portal-panel: #242032;
+	--mcx-portal-tint: #342b47;
+	--mcx-portal-line: #514668;
+	--mcx-portal-accent: #d7c8ff;
 }
 #app {
 	background-color: var(--mcx-portal-canvas);

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col h-full">
+  <div class="mcx-client-page mcx-performance flex flex-col h-full">
     <LayoutHeader>
       <template #left-header>
         <div class="text-base font-semibold text-ink-gray-9 flex items-center gap-2">
@@ -7,9 +7,14 @@
         </div>
       </template>
       <template #right-header>
-        <TabButtons v-if="isManager" v-model="activeTab" :buttons="tabButtons" />
+        <TabButtons v-if="isManager" v-model="activeTab" :options="tabButtons" />
       </template>
     </LayoutHeader>
+
+    <header class="mcx-client-hero mx-4 my-4 sm:mx-6">
+      <h1>{{ __(pageTitle) }}</h1>
+      <p>{{ __("Track workload, response times, and SLA performance for the selected period.") }}</p>
+    </header>
 
     <div class="px-5 pt-4 pb-1 border-b border-outline-gray-1 flex flex-wrap items-center gap-2">
       <!-- Date preset -->
@@ -60,7 +65,7 @@
       </button>
     </div>
 
-    <div class="p-5 flex-1 overflow-y-auto bg-surface-gray-1">
+    <div class="p-5 flex-1 overflow-y-auto">
 
       <!-- AGENT SELF-VIEW -->
       <template v-if="!isManager">
@@ -271,13 +276,13 @@ const { isMobileView } = useScreenSize();
 const { isManager, userId } = useAuthStore();
 const router = useRouter();
 
-const COLORS = ["#318AD8","#48BB74","#F683AE","#FACF7A","#F56B6B","#44427B","#5FD8C4","#F8814F","#15CCEF","#A6B1B9"];
+const COLORS = ["#318AD8","#7552B3","#F683AE","#FACF7A","#F56B6B","#44427B","#9273BE","#F8814F","#9474AF","#A6B1B9"];
 const DEFAULT_PAGE_LENGTH = 20;
 const PAGE_LENGTH_OPTIONS = [20, 50, 100];
 
 const AVATAR_COLORS = [
-  ["#EFF6FF","#1D4ED8"], ["#F5F3FF","#6D28D9"], ["#ECFDF5","#047857"],
-  ["#FFF7ED","#C2410C"], ["#FDF2F8","#9D174D"], ["#F0FDFA","#0F766E"],
+  ["#EFF6FF","#1D4ED8"], ["#F5F3FF","#6D28D9"], ["#F1EBFB","#674494"],
+  ["#FFF7ED","#C2410C"], ["#FDF2F8","#9D174D"], ["#F2EBF8","#674494"],
   ["#EEF2FF","#4338CA"], ["#FEF2F2","#B91C1C"],
 ];
 
@@ -764,7 +769,7 @@ const KpiStrip = defineComponent({
       const accentStyle = (a: string) => ({
         red:   { wrapper: "background:#FEF2F2;border-color:#FECACA;", icon: "background:#FEE2E2;color:#DC2626;", val: "color:#B91C1C;" },
         amber: { wrapper: "background:#FFFBEB;border-color:#FDE68A;", icon: "background:#FEF3C7;color:#D97706;", val: "color:#92400E;" },
-        green: { wrapper: "background:#F0FDF4;border-color:#BBF7D0;", icon: "background:#DCFCE7;color:#16A34A;", val: "color:#15803D;" },
+        green: { wrapper: "background:#F1EBFB;border-color:#DCD0EF;", icon: "background:#E8DDF6;color:#674494;", val: "color:#684392;" },
         default: { wrapper: "", icon: "background:#F3F4F6;color:#6B7280;", val: "" },
       })[a || "default"] || { wrapper: "", icon: "background:#F3F4F6;color:#6B7280;", val: "" };
       const s = accentStyle(c.accent);
@@ -776,7 +781,7 @@ const KpiStrip = defineComponent({
             props.compact ? "p-3" : "p-4",
             canClick ? "cursor-pointer hover:shadow-md" : "cursor-default",
           ],
-          style: s.wrapper || "background:white;border-color:#E5E7EB;",
+          style: s.wrapper || "background:var(--mcx-panel);border-color:var(--mcx-rule);",
           onClick: canClick ? () => emit("card-click", c) : undefined,
         }, [
           h("div", { class: "flex items-center justify-between" }, [
@@ -785,7 +790,7 @@ const KpiStrip = defineComponent({
             ),
           ]),
           h("div", [
-            h("div", { class: "text-2xl font-bold leading-none", style: s.val || "color:#111827;" }, [
+            h("div", { class: "text-2xl font-bold leading-none", style: s.val || "color:var(--mcx-link);" }, [
               kpiDisplayValue(c.value),
               c.suffix && c.value != null && c.value !== ""
                 ? h("span", { class: "text-sm font-normal ml-0.5", style: "color:#9CA3AF;" }, c.suffix)
@@ -809,7 +814,7 @@ function kpiDeltaLine(card: any) {
   const deltaNum = Number(card.delta);
   const improved = negativeIsBetter ? deltaNum < 0 : deltaNum > 0;
   const worsened = negativeIsBetter ? deltaNum > 0 : deltaNum < 0;
-  const color = improved ? "#15803D" : worsened ? "#B91C1C" : "#6B7280";
+  const color = improved ? "#684392" : worsened ? "#B91C1C" : "#6B7280";
   const sign = deltaNum > 0 ? "+" : "";
   const suffix = card.deltaSuffix || "";
   const caption = card.deltaCaption ? ` ${card.deltaCaption}` : "";
@@ -830,8 +835,8 @@ function slaBar(pct: number | null | undefined) {
   if (pct == null) {
     return h("span", { style: "color:#D1D5DB;" }, "—");
   }
-  const color = pct >= 80 ? "#22C55E" : pct >= 60 ? "#F59E0B" : "#EF4444";
-  const textColor = pct >= 80 ? "#15803D" : pct >= 60 ? "#92400E" : "#B91C1C";
+  const color = pct >= 80 ? "#8052B4" : pct >= 60 ? "#F59E0B" : "#EF4444";
+  const textColor = pct >= 80 ? "#684392" : pct >= 60 ? "#92400E" : "#B91C1C";
   return h("div", { class: "flex items-center gap-2" }, [
     h("div", { class: "flex-1 rounded-full overflow-hidden", style: "height:5px;background:#E5E7EB;min-width:40px;" }, [
       h("div", { style: `height:100%;border-radius:999px;background:${color};width:${Math.min(100, pct)}%;transition:width .4s ease;` }),
@@ -868,10 +873,10 @@ const PRIORITY_STYLE: Record<string, string> = {
   Urgent: "background:#FEF2F2;color:#DC2626;border-color:#FECACA;",
   High:   "background:#FFF7ED;color:#EA580C;border-color:#FED7AA;",
   Medium: "background:#FFFBEB;color:#D97706;border-color:#FDE68A;",
-  Low:    "background:#F0FDF4;color:#16A34A;border-color:#BBF7D0;",
+  Low:    "background:#F1EBFB;color:#674494;border-color:#DCD0EF;",
 };
 const PRIORITY_DOT: Record<string, string> = {
-  Urgent: "#DC2626", High: "#EA580C", Medium: "#F59E0B", Low: "#22C55E",
+  Urgent: "#DC2626", High: "#EA580C", Medium: "#F59E0B", Low: "#8052B4",
 };
 
 const ActionTicketsPanel = defineComponent({
@@ -949,8 +954,8 @@ const ActionTicketsPanel = defineComponent({
           ? h("div", { class: "px-4 py-4" }, [h(SkeletonLoader, { variants: ["bar-chart"], barChartCount: 1, loading: true })])
           : tickets.length === 0
           ? h("div", { class: "px-4 py-8 flex flex-col items-center gap-2 text-ink-gray-4" }, [
-              h("div", { class: "size-10 rounded-full flex items-center justify-center", style: "background:#F0FDF4;" },
-                h(LucideCheckCircle, { style: "width:20px;height:20px;color:#22C55E;" })
+              h("div", { class: "size-10 rounded-full flex items-center justify-center", style: "background:#F1EBFB;" },
+                h(LucideCheckCircle, { style: "width:20px;height:20px;color:#8052B4;" })
               ),
               h("span", { class: "text-sm font-medium", style: "color:#6B7280;" }, __("All clear — no tickets in this list")),
             ])
@@ -970,7 +975,7 @@ const ActionTicketsPanel = defineComponent({
                   return h("tr", {
                     key: t.name,
                     class: "border-b border-outline-gray-1 last:border-0 cursor-pointer transition-colors group",
-                    style: i % 2 === 1 ? "background:#FAFAFA;" : "",
+                    style: i % 2 === 1 ? "background:var(--mcx-canvas);" : "",
                     onMouseenter: (e: Event) => { (e.currentTarget as HTMLElement).style.background = "#EFF6FF"; },
                     onMouseleave: (e: Event) => { (e.currentTarget as HTMLElement).style.background = i % 2 === 1 ? "#FAFAFA" : ""; },
                     onClick: () => goToTicket(t),
@@ -1136,7 +1141,7 @@ const LeaderboardTable = defineComponent({
       if (props.loading) {
         return h("div", { class: "bg-surface-white rounded-xl border border-outline-gray-1 overflow-hidden animate-pulse" }, [
           h("div", { class: "h-12 border-b", style: "background:#F9FAFB;" }),
-          ...Array(4).fill(0).map((_, i) => h("div", { key: i, class: "h-14 border-b", style: "background:white;" })),
+          ...Array(4).fill(0).map((_, i) => h("div", { key: i, class: "h-14 border-b", style: "background:var(--mcx-panel);" })),
         ]);
       }
 
@@ -1189,7 +1194,7 @@ const LeaderboardTable = defineComponent({
               h("tr", {
                 key: row.agent_email,
                 class: ["border-b border-outline-gray-1 last:border-0 transition-colors", props.clickable ? "cursor-pointer" : ""],
-                style: idx % 2 === 1 ? "background:#FAFAFA;" : "background:white;",
+                style: idx % 2 === 1 ? "background:var(--mcx-canvas);" : "background:var(--mcx-panel);",
                 onMouseenter: props.clickable ? (e: Event) => { (e.currentTarget as HTMLElement).style.background = "#EFF6FF"; } : undefined,
                 onMouseleave: props.clickable ? (e: Event) => { (e.currentTarget as HTMLElement).style.background = idx % 2 === 1 ? "#FAFAFA" : "white"; } : undefined,
                 onClick: props.clickable ? () => emit("select-agent", row.agent_email) : undefined,
@@ -1213,7 +1218,7 @@ const LeaderboardTable = defineComponent({
                     : h("span", { style: "color:#D1D5DB;" }, "—"),
                 ]),
                 h("td", { class: "px-4 py-3.5 text-right text-sm", style: "color:#374151;" }, row.total),
-                h("td", { class: "px-4 py-3.5 text-right text-sm font-medium", style: "color:#059669;" }, row.resolved),
+                h("td", { class: "px-4 py-3.5 text-right text-sm font-medium", style: "color:var(--mcx-link);" }, row.resolved),
                 h("td", { class: "px-5 py-3.5" }, slaBar(row.sla_rate_pct)),
                 h("td", { class: "px-4 py-3.5 text-right" }, [
                   (row.breached_open ?? 0) > 0
@@ -1255,7 +1260,7 @@ const DeptTable = defineComponent({
       if (props.loading) {
         return h("div", { class: "bg-surface-white rounded-xl border border-outline-gray-1 animate-pulse overflow-hidden" }, [
           h("div", { class: "h-12 border-b", style: "background:#F9FAFB;" }),
-          ...Array(4).fill(0).map((_, i) => h("div", { key: i, class: "h-12 border-b", style: "background:white;" })),
+          ...Array(4).fill(0).map((_, i) => h("div", { key: i, class: "h-12 border-b", style: "background:var(--mcx-panel);" })),
         ]);
       }
 
@@ -1288,7 +1293,7 @@ const DeptTable = defineComponent({
               h("tr", {
                 key: row.dept,
                 class: "border-b border-outline-gray-1 last:border-0 transition-colors hover:bg-blue-50",
-                style: idx % 2 === 1 ? "background:#FAFAFA;" : "background:white;",
+                style: idx % 2 === 1 ? "background:var(--mcx-canvas);" : "background:var(--mcx-panel);",
               }, [
                 h("td", { class: "px-5 py-3.5" }, [
                   h("div", { class: "flex items-center gap-2.5" }, [
@@ -1304,7 +1309,7 @@ const DeptTable = defineComponent({
                     ? h("span", { class: "text-xs font-bold px-2 py-0.5 rounded-full", style: "background:#FEF3C7;color:#92400E;" }, row.open)
                     : h("span", { style: "color:#D1D5DB;" }, "—"),
                 ]),
-                h("td", { class: "px-4 py-3.5 text-right text-sm font-medium", style: "color:#059669;" }, row.resolved),
+                h("td", { class: "px-4 py-3.5 text-right text-sm font-medium", style: "color:var(--mcx-link);" }, row.resolved),
                 h("td", { class: "px-5 py-3.5" }, slaBar(row.sla_rate_pct)),
                 h("td", { class: "px-4 py-3.5 text-right text-sm", style: "color:#6B7280;" }, row.avg_resolution_days != null ? `${row.avg_resolution_days}d` : "—"),
                 h("td", { class: "px-4 py-3.5 text-right" }, [
