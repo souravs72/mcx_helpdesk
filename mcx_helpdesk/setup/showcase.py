@@ -83,7 +83,7 @@ def _ticket(label, description, customer, contact, *, live_ai=False):
 
 def setup_showcase():
 	if frappe.local.site != "mcx.site":
-		frappe.throw("The showcase seed targets mcx.site.")
+		frappe.throw(frappe._("The showcase seed targets mcx.site."))
 	frappe.only_for("System Manager")
 	frappe.flags.initial_sync = True
 	frappe.flags.mute_emails = True
