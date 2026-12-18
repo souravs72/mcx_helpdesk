@@ -132,6 +132,7 @@ import {
   PropType,
   ref,
   useTemplateRef,
+  watch,
   watchEffect,
 } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -348,10 +349,13 @@ const deleteAccess = createResource({
   method: "GET",
 });
 
-watchEffect(() => {
-  const name = ticket.value?.doc?.name;
-  if (name) deleteAccess.fetch({ name }).catch(() => {});
-});
+watch(
+  () => ticket.value?.doc?.name,
+  (name) => {
+    if (name) deleteAccess.fetch({ name }).catch(() => {});
+  },
+  { immediate: true }
+);
 
 const deleteAction = computed(() => {
   const access = deleteAccess.data;
