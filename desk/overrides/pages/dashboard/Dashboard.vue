@@ -11,11 +11,6 @@
       </template>
     </LayoutHeader>
 
-    <header class="mcx-client-hero mx-4 my-4 sm:mx-6">
-      <h1>{{ __(pageTitle) }}</h1>
-      <p>{{ __("Track workload, response times, and SLA performance for the selected period.") }}</p>
-    </header>
-
     <div class="px-5 pt-4 pb-1 border-b border-outline-gray-1 flex flex-wrap items-center gap-2">
       <!-- Date preset -->
       <Dropdown v-if="!showDatePicker" :options="dateOptions" class="!form-control !w-44">

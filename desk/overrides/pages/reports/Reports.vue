@@ -101,6 +101,6 @@ const helpdeskItems = computed(() =>
 
 function openReport(item: CatalogueItem) {
   if (!item.available || !item.url) return;
-  window.open(item.url, "_blank", "noopener");
+  window.location.assign(item.url);
 }
 </script>

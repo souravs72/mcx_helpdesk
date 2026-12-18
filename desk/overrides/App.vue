@@ -25,7 +25,6 @@ useFavicon(favicon);
 const route = useRoute();
 if (window.apps?.includes("mcx_helpdesk")) {
   const root = document.documentElement;
-  root.classList.add("mcx-helpdesk");
   watch(() => route.name, (name) => {
     root.classList.toggle("mcx-tickets", name === "TicketsAgent" || name === "TicketAgent");
     root.classList.toggle("mcx-ticket-list", name === "TicketsAgent");
@@ -55,53 +54,34 @@ onMounted(() => {
 </script>
 
 <style>
-html.mcx-helpdesk {
-  --mcx-sidebar: #edeaf5;
-  --mcx-sidebar-rule: #d4cde5;
-}
-html.mcx-helpdesk[data-theme="dark"] {
-  --mcx-sidebar: #201b32;
-  --mcx-sidebar-rule: #4c4164;
-}
-.mcx-helpdesk .bg-surface-sidebar {
-  background-color: var(--mcx-sidebar);
-  border-color: var(--mcx-sidebar-rule);
-}
 .mcx-client-page {
-  --mcx-canvas: #f6f3fa;
-  --mcx-panel: #fffcff;
-  --mcx-rule: #dcd5e8;
+  --mcx-canvas: var(--surface-gray-1);
+  --mcx-panel: var(--surface-base);
+  --mcx-rule: var(--outline-gray-2);
   --mcx-link: #44317e;
   --mcx-hero: #1b142e;
-  --mcx-hero-end: #352650;
-  --mcx-on-hero: #fffcf3;
-  --mcx-on-hero-muted: #e5dbf2;
   --mcx-accent: #f0d5a3;
   background: var(--mcx-canvas);
 }
 [data-theme="dark"] .mcx-client-page {
-  --mcx-canvas: #171322;
-  --mcx-panel: #242032;
-  --mcx-rule: #514668;
   --mcx-link: #d7c8ff;
 }
 .mcx-client-hero {
-  background: linear-gradient(120deg, var(--mcx-hero), var(--mcx-hero-end));
-  color: var(--mcx-on-hero);
-  padding: clamp(1.25rem, 4vw, 2.75rem);
-  border-radius: 1.125rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--mcx-rule);
+  color: var(--ink-gray-9);
 }
 .mcx-client-hero h1 {
-  margin: .35rem 0 .65rem;
-  font: 500 clamp(1.9rem, 4vw, 3.25rem)/1.1 Georgia, serif;
-  letter-spacing: -.025em;
+  margin: .25rem 0 .4rem;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
 }
 .mcx-client-hero p {
-  color: var(--mcx-on-hero-muted);
-  max-width: 60ch;
-  line-height: 1.55;
+  color: var(--ink-gray-7);
+  max-width: 65ch;
 }
-.mcx-client-hero .mcx-client-role { color: var(--mcx-accent); font-weight: 600; }
+.mcx-client-hero .mcx-client-role { color: var(--mcx-link); font-weight: 600; }
 .mcx-client-card, .mcx-client-tools a {
   border: 1px solid var(--mcx-rule);
   border-radius: .75rem;
@@ -124,25 +104,18 @@ html.mcx-helpdesk[data-theme="dark"] {
 
 <style>
 html.mcx-tickets {
-  --mcx-ticket-canvas: #f6f3fa;
-  --mcx-ticket-panel: #fffcff;
-  --mcx-ticket-line: #dcd5e8;
+  --mcx-ticket-canvas: var(--surface-gray-1);
+  --mcx-ticket-panel: var(--surface-base);
+  --mcx-ticket-line: var(--outline-gray-2);
   --mcx-ticket-accent: #44317e;
-  --mcx-ticket-hover: #ece6f5;
+  --mcx-ticket-hover: var(--surface-gray-2);
 }
 html.mcx-tickets[data-theme="dark"] {
-  --mcx-ticket-canvas: #171322;
-  --mcx-ticket-panel: #242032;
-  --mcx-ticket-line: #514668;
+  --mcx-ticket-canvas: var(--surface-gray-1);
+  --mcx-ticket-panel: var(--surface-base);
+  --mcx-ticket-line: var(--outline-gray-2);
   --mcx-ticket-accent: #d7c8ff;
-  --mcx-ticket-hover: #342b47;
-}
-.mcx-tickets #app {
-  --surface-base: var(--mcx-ticket-panel);
-  --surface-gray-1: var(--mcx-ticket-canvas);
-}
-.mcx-ticket-list #app {
-  --surface-gray-2: var(--mcx-ticket-hover);
+  --mcx-ticket-hover: var(--surface-gray-2);
 }
 .mcx-tickets #app-header {
   background-color: var(--mcx-ticket-panel);
@@ -164,24 +137,4 @@ html.mcx-tickets[data-theme="dark"] {
 .mcx-ticket-tools { background-color: var(--mcx-ticket-panel); }
 .mcx-ticket-tools, .mcx-ticket-tabs { border-color: var(--mcx-ticket-line); }
 .mcx-ticket-tabs { background-color: var(--mcx-ticket-panel); }
-</style>
-
-<style>
-.mcx-performance,
-.mcx-client-page:has(.list-rows) {
-  --surface-gray-2: color-mix(in srgb, var(--mcx-link) 9%, var(--mcx-panel));
-  --outline-gray-1: var(--mcx-rule);
-}
-.mcx-performance .mcx-client-hero,
-.mcx-client-page > .mcx-client-hero { flex-shrink: 0; }
-.mcx-client-page .list-rows a:focus-visible {
-  outline: 2px solid var(--mcx-link);
-  outline-offset: -2px;
-}
-</style>
-
-<style>
-.mcx-workspace-hero {
-  border-block-start: .2rem solid var(--mcx-accent);
-}
 </style>
