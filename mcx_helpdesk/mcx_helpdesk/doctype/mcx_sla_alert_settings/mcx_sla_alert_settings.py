@@ -6,3 +6,6 @@ from frappe.model.document import Document
 
 class MCXSLAAlertSettings(Document):
 	pass
+
+
+MCXSlaAlertSettings = MCXSLAAlertSettings

@@ -2,30 +2,129 @@
  "doctype": "DocType",
  "name": "MCX Navigation Item",
  "module": "MCX Helpdesk",
- "autoname": "field:label",
+ "autoname": "hash",
  "engine": "InnoDB",
  "track_changes": 1,
- "field_order": ["enabled", "label", "section", "description", "activity", "target_type", "target", "action_label", "sequence", "roles"],
+ "field_order": [
+  "enabled",
+  "label",
+  "section",
+  "description",
+  "activity",
+  "target_type",
+  "target",
+  "action_label",
+  "sequence",
+  "roles"
+ ],
  "fields": [
-  {"fieldname": "enabled", "label": "Enabled", "fieldtype": "Check", "default": "1", "in_list_view": 1, "in_standard_filter": 1},
-  {"fieldname": "label", "label": "Label", "fieldtype": "Data", "reqd": 1, "in_list_view": 1},
-  {"fieldname": "section", "label": "Section", "fieldtype": "Data", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
-  {"fieldname": "description", "label": "Description", "fieldtype": "Small Text", "reqd": 1},
-  {"fieldname": "activity", "label": "Activity", "fieldtype": "Small Text", "reqd": 1},
-  {"fieldname": "target_type", "label": "Target Type", "fieldtype": "Select", "options": "Desk Page\nHelpdesk Route\nQuery Report\nDocType List", "reqd": 1, "in_list_view": 1},
-  {"fieldname": "target", "label": "Target", "fieldtype": "Data", "reqd": 1, "description": "Use a Desk page name, Helpdesk route name, query report name, or DocType name according to Target Type."},
-  {"fieldname": "action_label", "label": "Action Label", "fieldtype": "Data", "default": "Open", "reqd": 1},
-  {"fieldname": "sequence", "label": "Sequence", "fieldtype": "Int", "default": "10", "in_list_view": 1},
-  {"fieldname": "roles", "label": "Visible to Roles", "fieldtype": "Table", "options": "MCX Navigation Role", "reqd": 1}
+  {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check",
+   "default": "1",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "label",
+   "label": "Label",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section",
+   "label": "Section",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "description",
+   "label": "Description",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "activity",
+   "label": "Activity",
+   "fieldtype": "Small Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_type",
+   "label": "Target Type",
+   "fieldtype": "Select",
+   "options": "Desk Page\nHelpdesk Route\nQuery Report\nDocType List",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "target",
+   "label": "Target",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "description": "Use a Desk page name, Helpdesk route name, query report name, or DocType name according to Target Type."
+  },
+  {
+   "fieldname": "action_label",
+   "label": "Action Label",
+   "fieldtype": "Data",
+   "default": "Open",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sequence",
+   "label": "Sequence",
+   "fieldtype": "Int",
+   "default": "10",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "roles",
+   "label": "Visible to Roles",
+   "fieldtype": "Table",
+   "options": "MCX Navigation Role",
+   "reqd": 1
+  }
  ],
  "permissions": [
-  {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "report": 1, "export": 1},
-  {"role": "Agent Manager", "read": 1, "report": 1},
-  {"role": "Agent", "read": 1},
-  {"role": "Sales Manager", "read": 1},
-  {"role": "Sales User", "read": 1},
-  {"role": "Report Manager", "read": 1, "report": 1}
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Agent Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Agent",
+   "read": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1
+  },
+  {
+   "role": "Report Manager",
+   "read": 1,
+   "report": 1
+  }
  ],
  "sort_field": "sequence",
- "sort_order": "ASC"
+ "sort_order": "ASC",
+ "title_field": "label",
+ "show_title_field_in_link": 1
 }

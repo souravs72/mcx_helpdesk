@@ -16,10 +16,19 @@
       <template #right-header>
         <div class="flex items-center gap-2">
           <div class="w-44">
-            <Autocomplete
+            <Combobox
               :options="teamOptions"
               :placeholder="__('All Departments')"
+              :aria-label="__('Department')"
               v-model="selectedTeamOption"
+            />
+          </div>
+          <div class="w-44">
+            <Combobox
+              :options="officeOptions"
+              :placeholder="__('All Offices')"
+              :aria-label="__('Office')"
+              v-model="selectedOfficeOption"
             />
           </div>
           <Button
@@ -66,6 +75,7 @@
               <th class="px-4 py-3 font-medium">{{ __("Countdown") }}</th>
               <th class="px-4 py-3 font-medium">{{ __("Ticket") }}</th>
               <th class="px-4 py-3 font-medium">{{ __("Department") }}</th>
+              <th class="px-4 py-3 font-medium">{{ __("Office") }}</th>
               <th class="px-4 py-3 font-medium">{{ __("Priority") }}</th>
               <th class="px-4 py-3 font-medium">{{ __("SLA") }}</th>
               <th class="px-4 py-3 font-medium">{{ __("Risk") }}</th>
@@ -91,6 +101,15 @@
               </td>
               <td class="px-4 py-3 text-ink-gray-7">{{ row.department || "—" }}</td>
               <td class="px-4 py-3">
+                <Badge
+                  v-if="row.office_tier"
+                  :label="__(row.office_tier)"
+                  :theme="officeTheme(row.office_tier)"
+                  variant="subtle"
+                />
+                <span v-else class="text-ink-gray-5">—</span>
+              </td>
+              <td class="px-4 py-3">
                 <Badge :label="row.priority || '—'" theme="gray" variant="subtle" />
               </td>
               <td class="px-4 py-3 text-ink-gray-7">{{ row.sla_target }}</td>
@@ -113,9 +132,9 @@ import LayoutHeader from "@/components/LayoutHeader.vue";
 import { globalStore } from "@/stores/globalStore";
 import { __ } from "@/translation";
 import {
-  Autocomplete,
   Badge,
   Button,
+  Combobox,
   createResource,
   LoadingIndicator,
 } from "frappe-ui";
@@ -128,6 +147,7 @@ type QueueRow = {
   subject: string;
   priority: string;
   department: string;
+  office_tier?: string;
   sla_target: string;
   deadline: string;
   elapsed_pct: number;
@@ -138,12 +158,14 @@ type QueueRow = {
 const router = useRouter();
 const { $socket } = globalStore();
 const now = ref(Date.now());
-const selectedTeamOption = ref<{ label: string; value: string } | null>(null);
+const selectedTeamOption = ref<string | null>(null);
+const selectedOfficeOption = ref<string | null>(null);
 
 const queue = createResource({
   url: "mcx_helpdesk.api.supervisor.get_supervisor_queue",
   makeParams: () => ({
-    team: selectedTeamOption.value?.value || null,
+    team: selectedTeamOption.value || null,
+    office_tier: selectedOfficeOption.value || null,
   }),
   auto: true,
 });
@@ -156,6 +178,13 @@ const settings = computed(
       supervisor_board_refresh_seconds: 30,
     }
 );
+
+const officeOptions = [
+  { label: __("All Offices"), value: "" },
+  { label: __("Front Office"), value: "Front Office" },
+  { label: __("Middle Office"), value: "Middle Office" },
+  { label: __("Back Office"), value: "Back Office" },
+];
 
 const teamOptions = computed(() => {
   const teams = new Set<string>();
@@ -222,6 +251,13 @@ function countdownClass(row: QueueRow) {
   return "text-ink-gray-8";
 }
 
+function officeTheme(tier: string) {
+  if (tier === "Front Office") return "blue";
+  if (tier === "Middle Office") return "amber";
+  if (tier === "Back Office") return "gray";
+  return "gray";
+}
+
 function riskTheme(risk: string) {
   if (risk === "Breached" || risk === "Critical") return "red";
   if (risk === "Warning") return "orange";
@@ -233,6 +269,7 @@ function openTicket(name: string) {
 }
 
 watch(selectedTeamOption, () => queue.reload());
+watch(selectedOfficeOption, () => queue.reload());
 
 watch(
   () => queue.data?.settings?.supervisor_board_refresh_seconds,

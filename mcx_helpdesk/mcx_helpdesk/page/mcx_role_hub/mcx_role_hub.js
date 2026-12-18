@@ -14,6 +14,7 @@ frappe.pages["mcx-role-hub"].on_page_load = function (wrapper) {
 	function loadHub() {
 		body.html(`<p class="text-muted" role="status">${__("Loading your role workspace…")}</p>`);
 		frappe.call({
+			type: "GET",
 			method: "mcx_helpdesk.api.role_hub.get_role_hub",
 			callback: (response) => renderHub(response.message),
 			error: () => renderError(),

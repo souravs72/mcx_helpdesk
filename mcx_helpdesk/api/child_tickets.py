@@ -22,7 +22,7 @@ def create_child(
 	return create_child_ticket(parent_ticket, subject, description, agent_group)
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["GET", "POST"])
 @agent_only
 def list_children(parent_ticket: str) -> list[dict]:
 	return get_children(parent_ticket)

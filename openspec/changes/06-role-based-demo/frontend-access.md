@@ -33,3 +33,13 @@ Every MCX demo workflow must be discoverable from a role-appropriate frontend en
 - `verify/run-smoke.sh /home/ascra/Projects/frappe-bench sales` passes on an isolated site.
 - Page and Workspace metadata sync successfully through install and repeated migrate.
 - Ruff, JavaScript syntax, Python AST, JSON validation and Frappe Semgrep pass for the role hub/API changes.
+
+## Reconciliation and activation gate
+
+- Preserve the installed Helpdesk native shell and updated relative-import build resolver.
+- Serve Reports and Operations within Helpdesk, with Frappe Desk links for permitted workflows.
+- Retain candidate server-side lifecycle approval and sales ownership checks.
+- Preserve client navigation edits, disabled state and deletion through repeated sync.
+- Verify both fresh optional-CRM installation and an upgrade of mcx.site with a backup.
+- Exercise temporary role-isolated accounts through actual browser pages and direct RPC.
+- Record unsupported SOW reports as unavailable, never as working navigation.

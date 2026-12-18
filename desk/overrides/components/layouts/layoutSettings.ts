@@ -1,14 +1,28 @@
+import { ref } from "vue";
 import LucideBookOpen from "~icons/lucide/book-open";
-import LucideContact2 from "~icons/lucide/contact-2";
+import LucideUsers from "~icons/lucide/users";
 import LucideTicket from "~icons/lucide/ticket";
 import LucideLayoutDashboard from "~icons/lucide/layout-dashboard";
-import LucideRadio from "~icons/lucide/radio";
+import LucideHome from "~icons/lucide/home";
+
+import LucideClipboardList from "~icons/lucide/clipboard-list";
 import { OrganizationsIcon } from "@/components/icons";
 import PhoneIcon from "@/components/icons/PhoneIcon.vue";
 import { __ } from "@/translation";
 
-/** MCX agent sidebar — Dashboard is the landing page; Home widget grid removed. */
+/**
+ * Shared rather than local to Sidebar.vue: the command palette opens it too, and
+ * the palette is the discovery surface for the shortcut system.
+ */
+export const showShortcutsModal = ref(false);
+
+/** MCX agent sidebar — Helpdesk order (Home first) plus Live Queue and Reports. */
 export const agentPortalSidebarOptions = [
+  {
+    label: __("Home"),
+    icon: LucideHome,
+    to: "Home",
+  },
   {
     label: __("Dashboard"),
     icon: LucideLayoutDashboard,
@@ -18,6 +32,16 @@ export const agentPortalSidebarOptions = [
     label: __("Tickets"),
     icon: LucideTicket,
     to: "TicketsAgent",
+  },
+  {
+    label: __("Operations"),
+    icon: LucideClipboardList,
+    to: "MCXOperations",
+  },
+  {
+    label: __("Reports"),
+    icon: LucideClipboardList,
+    to: "Reports",
   },
   {
     label: __("Knowledge Base"),
@@ -31,34 +55,12 @@ export const agentPortalSidebarOptions = [
   },
   {
     label: __("Contacts"),
-    icon: LucideContact2,
+    icon: LucideUsers,
     to: "ContactList",
   },
   {
     label: __("Call Logs"),
     icon: PhoneIcon,
     to: "CallLogs",
-  },
-];
-
-/** Manager-only sidebar entries */
-export const managerPortalSidebarOptions = [
-  {
-    label: __("Live Queue"),
-    icon: LucideRadio,
-    to: "SupervisorBoard",
-  },
-];
-
-export const customerPortalSidebarOptions = [
-  {
-    label: __("Tickets"),
-    icon: LucideTicket,
-    to: "TicketsCustomer",
-  },
-  {
-    label: __("Knowledge Base"),
-    icon: LucideBookOpen,
-    to: "CustomerKnowledgeBase",
   },
 ];

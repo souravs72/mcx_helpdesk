@@ -15,6 +15,7 @@ frappe.pages["mcx-mis-catalogue"].on_page_load = function (wrapper) {
 	function loadCatalogue() {
 		body.html(`<p class="text-muted" role="status">${__("Loading report catalogue…")}</p>`);
 		frappe.call({
+			type: "GET",
 			method: "mcx_helpdesk.api.reports.get_mis_catalogue",
 			callback: (response) => renderCatalogue(response.message || []),
 			error: () => {

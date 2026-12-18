@@ -6,26 +6,40 @@
 from __future__ import annotations
 
 import frappe
+from frappe import _
 from frappe.utils import get_datetime, now_datetime, time_diff_in_seconds
 
-from helpdesk.utils import agent_only
+from helpdesk.utils import agent_only, is_agent_manager
+from mcx_helpdesk.constants import OFFICE_TIERS
 from mcx_helpdesk.mcx_helpdesk.sla_settings import get_sla_alert_settings
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 @agent_only
-def get_supervisor_queue(team: str | None = None, limit: int = 100) -> dict:
+def get_supervisor_queue(
+	team: str | None = None, limit: int = 100, office_tier: str | None = None
+) -> dict:
 	"""Live queue for supervisors — open tickets sorted by nearest SLA deadline."""
-	if "Agent Manager" not in frappe.get_roles():
-		frappe.throw("Only managers can view the supervisor board.", frappe.PermissionError)
+	if not is_agent_manager():
+		frappe.throw(_("Only managers can view the supervisor board."), frappe.PermissionError)
 
 	limit = min(max(frappe.utils.cint(limit) or 100, 1), 200)
 	filters = {
 		"status_category": "Open",
 		"agreement_status": ["in", ["First Response Due", "Resolution Due", "Failed"]],
 	}
+	if frappe.db.has_column("HD Ticket", "parent_ticket"):
+		filters["parent_ticket"] = ["is", "not set"]
 	if team:
 		filters["agent_group"] = team
+	if office_tier:
+		if not isinstance(office_tier, str) or office_tier not in OFFICE_TIERS:
+			frappe.throw(
+				_("office_tier must be Front Office, Middle Office, or Back Office."),
+				frappe.ValidationError,
+			)
+		if frappe.db.has_column("HD Ticket", "mcx_office_tier"):
+			filters["mcx_office_tier"] = office_tier
 
 	fields = [
 		"name",
@@ -44,6 +58,8 @@ def get_supervisor_queue(team: str | None = None, limit: int = 100) -> dict:
 		"mcx_sla_breach_escalated",
 		"_assign",
 	]
+	if frappe.db.has_column("HD Ticket", "mcx_office_tier"):
+		fields.append("mcx_office_tier")
 
 	tickets = frappe.get_all("HD Ticket", filters=filters, fields=fields, limit=limit * 3)
 	rows = []
@@ -92,6 +108,7 @@ def _build_queue_row(ticket: dict, now) -> dict | None:
 		"subject": ticket.subject,
 		"priority": ticket.priority,
 		"department": ticket.agent_group,
+		"office_tier": ticket.get("mcx_office_tier") or "",
 		"agreement_status": ticket.agreement_status,
 		"sla_target": target_name,
 		"deadline": get_datetime(deadline).isoformat(),

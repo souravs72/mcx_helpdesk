@@ -45,6 +45,8 @@ def classify_ticket(doc, _method=None):
 			_apply_ticket_tier(doc)
 			doc.set_sla()
 		return
+	if doc.get("parent_ticket"):
+		return
 	if not doc.get("subject") and not doc.get("description"):
 		return
 	if _is_system_sender(doc.get("raised_by")) and not _has_classification_tags(doc):

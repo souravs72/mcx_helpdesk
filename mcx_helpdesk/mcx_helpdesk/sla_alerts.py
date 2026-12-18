@@ -25,12 +25,15 @@ def process_proactive_sla_alerts(now=None):
 		return
 	now = get_datetime(now or now_datetime())
 
+	filters = {
+		"status_category": "Open",
+		"agreement_status": ["in", ["First Response Due", "Resolution Due"]],
+	}
+	if frappe.db.has_column("HD Ticket", "parent_ticket"):
+		filters["parent_ticket"] = ["is", "not set"]
 	tickets = frappe.get_all(
 		"HD Ticket",
-		filters={
-			"status_category": "Open",
-			"agreement_status": ["in", ["First Response Due", "Resolution Due"]],
-		},
+		filters=filters,
 		fields=[
 			"name",
 			"agreement_status",
@@ -267,12 +270,15 @@ def _send_desk_notification(recipient: str, subject: str, ticket_name: str):
 
 
 def _log_activity(ticket_name: str, level: str, target_name: str, pct: float, remaining_mins: int):
-	from helpdesk.helpdesk.doctype.hd_ticket_activity.hd_ticket_activity import log_ticket_activity
-
-	log_ticket_activity(
-		ticket_name,
-		f"Proactive SLA alert ({level}): {target_name} at {pct:.0f}% — ~{remaining_mins} min remaining",
+	# HD Ticket Activity is deprecated in Helpdesk 16.3; the feed is Info comments.
+	content = (
+		f"Proactive SLA alert ({level}): {target_name} at {pct:.0f}%"
+		f" — ~{remaining_mins} min remaining"
 	)
+	try:
+		frappe.get_doc("HD Ticket", ticket_name).add_comment("Info", content)
+	except Exception:
+		frappe.log_error(title="MCX SLA Activity Log Failed", message=frappe.get_traceback())
 
 
 def _dispatch_workflow(ticket_name: str, level: str):

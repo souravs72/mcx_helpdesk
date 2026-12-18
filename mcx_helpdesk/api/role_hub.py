@@ -25,7 +25,8 @@ def _href(target_type: str, target: str) -> str:
 			"Dashboard": "/helpdesk/dashboard",
 			"TicketsAgent": "/helpdesk/tickets",
 			"AgentKnowledgeBase": "/helpdesk/kb",
-			"Agents": "/helpdesk/agents",
+			"SupervisorBoard": "/helpdesk/supervisor-board",
+			"Home": "/helpdesk/home",
 		}.get(target, "")
 	if target_type == "Query Report":
 		return f"/app/query-report/{quote(target, safe='')}"
@@ -74,6 +75,10 @@ def _visible_items(roles: set[str]) -> list[dict]:
 			continue
 		href = _href(row.target_type, row.target)
 		if not href:
+			continue
+		if row.target_type == "DocType List" and not frappe.has_permission(row.target, "read"):
+			continue
+		if row.target_type == "Query Report" and not frappe.get_doc("Report", row.target).is_permitted():
 			continue
 		items.append(
 			{

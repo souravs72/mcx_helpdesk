@@ -117,7 +117,7 @@
 <script setup lang="ts">
 import { LayoutHeader } from "@/components";
 import TicketCustomerSidebar from "@/components/ticket/TicketCustomerSidebar.vue";
-import { setupCustomizations } from "@/composables/formCustomisation";
+import { setupCustomizations } from "@helpdesk/shared/formScripts";
 import { useActiveViewers } from "@/composables/realtime";
 import { useScreenSize } from "@/composables/screen";
 

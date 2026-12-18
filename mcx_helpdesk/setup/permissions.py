@@ -50,12 +50,13 @@ HELPDESK_REPORT_ROLES = ("Agent", "Agent Manager")
 
 
 def ensure_helpdesk_report_roles():
-	"""Grant desk agents access to standard Helpdesk query reports."""
-	for report_name in frappe.get_all(
-		"Report", filters={"module": "Helpdesk", "disabled": 0}, pluck="name"
-	):
-		for role in HELPDESK_REPORT_ROLES:
-			_ensure_report_role(report_name, role)
+	"""Grant desk agents access to Helpdesk and MCX Helpdesk query reports."""
+	for module in ("Helpdesk", "MCX Helpdesk"):
+		for report_name in frappe.get_all(
+			"Report", filters={"module": module, "disabled": 0}, pluck="name"
+		):
+			for role in HELPDESK_REPORT_ROLES:
+				_ensure_report_role(report_name, role)
 
 
 def _ensure_report_role(report_name: str, role: str):

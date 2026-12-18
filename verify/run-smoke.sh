@@ -103,4 +103,5 @@ fi
 
 if [[ "$phase" == sales ]]; then
     "$python" "$candidate/verify/sales_workspace_flow.py" "$site"
+    "$python" "$candidate/verify/navigation_flow.py" "$site"
 fi

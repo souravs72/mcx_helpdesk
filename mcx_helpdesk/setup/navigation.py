@@ -8,6 +8,14 @@ import frappe
 
 
 _DEFAULTS = [
+    {
+        "label": "Live Queue", "section": "Management controls",
+        "description": "Monitor active tickets and approaching SLA deadlines.",
+        "activity": "Review queue priorities and team workload.",
+        "target_type": "Helpdesk Route", "target": "SupervisorBoard",
+        "action_label": "Open live queue", "sequence": 55,
+        "roles": ["Agent Manager", "System Manager"],
+    },
 	{
 		"label": "Ticket queue",
 		"section": "Support operations",
@@ -68,8 +76,8 @@ _DEFAULTS = [
 		"section": "Management controls",
 		"description": "Manage agents, teams, assignment and Helpdesk configuration.",
 		"activity": "Balance queues, review team performance and maintain service settings.",
-		"target_type": "Helpdesk Route",
-		"target": "Agents",
+		"target_type": "DocType List",
+		"target": "HD Agent",
 		"action_label": "Open agents",
 		"sequence": 60,
 		"roles": ["Agent Manager", "System Manager"],
@@ -145,8 +153,8 @@ _DEFAULTS = [
 		"section": "Reporting and delivery",
 		"description": "Create no-code reports using Frappe's native builder.",
 		"activity": "Design reusable views where the referenced DocType permissions allow it.",
-		"target_type": "Desk Page",
-		"target": "report",
+		"target_type": "DocType List",
+		"target": "Report",
 		"action_label": "Open report builder",
 		"sequence": 120,
 		"roles": ["Report Manager", "System Manager"],
@@ -176,13 +184,37 @@ _DEFAULTS = [
 ]
 
 
+
+_CONFIGURATION_DEFAULTS = [
+    {
+        "label": label, "section": "Configuration", "description": description,
+        "activity": "Manage the configured service process using standard Frappe forms.",
+        "target_type": "DocType List", "target": target, "action_label": "Configure",
+        "sequence": 200 + index, "roles": roles,
+    }
+    for index, (label, target, description, roles) in enumerate([
+        ("Navigation", "MCX Navigation Item", "Choose launch links, sections, roles and ordering.", ["System Manager"]),
+        ("Lifecycle settings", "MCX Lifecycle Settings", "Configure approval requirements for ticket actions.", ["System Manager", "Agent Manager"]),
+        ("Escalation settings", "MCX Escalation Settings", "Configure escalation timing and recipients.", ["System Manager", "Agent Manager"]),
+        ("Classification rules", "MCX Classification Rule", "Maintain classification and routing rules.", ["System Manager", "Agent Manager"]),
+        ("Service workflows", "MCX Service Workflow", "Maintain service automation conditions and actions.", ["System Manager", "Agent Manager"]),
+        ("Issue categories", "HD Ticket Type", "Maintain the issue types used by your support teams.", ["System Manager", "Agent Manager"]),
+        ("Sub issue categories", "HD Sub Issue Type", "Maintain dependent sub issue choices.", ["System Manager", "Agent Manager"]),
+    ])
+]
+
+
 def ensure_navigation_defaults() -> None:
 	"""Seed defaults once; subsequent client edits are preserved."""
-	for item in _DEFAULTS:
+	if frappe.db.get_default("mcx_navigation_defaults_v1"):
+		return
+	for item in _DEFAULTS + _CONFIGURATION_DEFAULTS:
 		if item["target_type"] == "DocType List" and not frappe.db.exists("DocType", item["target"]):
 			continue
 		if frappe.db.exists("MCX Navigation Item", item["label"]):
 			continue
 		doc = frappe.get_doc({"doctype": "MCX Navigation Item", **{k: v for k, v in item.items() if k != "roles"}})
 		doc.extend("roles", [{"role": role} for role in item["roles"]])
-		doc.insert(ignore_permissions=True)
+		doc.insert(ignore_permissions=True, set_name=item["label"])
+
+	frappe.db.set_default("mcx_navigation_defaults_v1", "1")

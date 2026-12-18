@@ -8,10 +8,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const HELPDESK_DESK = path.resolve(__dirname, "../../helpdesk/desk");
+const HELPDESK_DESK = path.resolve(process.env.MCX_HELPDESK_DESK || path.resolve(__dirname, "../../helpdesk/desk"));
 const STAGING_DIR = path.join(HELPDESK_DESK, ".mcx-ui-staging");
 const VITE_CONFIG = path.resolve(__dirname, "vite.config.cjs");
-const DESK_ASSETS = path.resolve(__dirname, "../../helpdesk/helpdesk/public/desk/assets");
+const DESK_ASSETS = path.resolve(HELPDESK_DESK, "../helpdesk/public/desk/assets");
 
 if (!fs.existsSync(HELPDESK_DESK)) {
 	console.error("Helpdesk app not found alongside mcx_helpdesk in bench apps/");
@@ -39,21 +39,20 @@ try {
 
 function verifyDeskBuild() {
 	const assets = fs.readdirSync(DESK_ASSETS);
-	const chatbotBundle = assets.find(
-		(name) =>
-			name.endsWith(".js") &&
-			!name.endsWith(".map") &&
-			fs.readFileSync(path.join(DESK_ASSETS, name), "utf8").includes("FAQ Assistant")
+	const jsAssets = assets.filter(
+		(name) => name.endsWith(".js") && !name.endsWith(".map")
 	);
-	if (!chatbotBundle) {
-		throw new Error("MCX desk build verification failed: FAQ Assistant UI not found in desk assets.");
-	}
-	const cssFile = assets.find((name) => name.startsWith("index-") && name.endsWith(".css"));
-	if (cssFile) {
-		const css = fs.readFileSync(path.join(DESK_ASSETS, cssFile), "utf8");
-		if (!css.includes("bg-violet-500")) {
-			throw new Error("MCX desk build verification failed: chatbot Tailwind styles missing from CSS.");
+	const jsText = jsAssets
+		.map((name) => fs.readFileSync(path.join(DESK_ASSETS, name), "utf8"))
+		.join("\n");
+	const required = [
+		["Child tickets", "child tickets panel"],
+		["Live Queue", "supervisor board"],
+	];
+	for (const [needle, label] of required) {
+		if (!jsText.includes(needle)) {
+			throw new Error(`MCX desk build verification failed: ${label} not found in desk assets.`);
 		}
 	}
-	console.log(`Verified MCX desk build (${chatbotBundle}).`);
+	console.log("Verified MCX desk build (child tickets, live queue).");
 }

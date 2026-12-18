@@ -1,6 +1,6 @@
 <template>
   <FrappeUIProvider>
-    <PortalRoot />
+    <router-view />
   </FrappeUIProvider>
   <Dialogs />
 </template>
@@ -8,15 +8,13 @@
 <script setup lang="ts">
 import { Dialogs } from "@/components/dialogs";
 import { useConfigStore } from "@/stores/config";
-import { FrappeUIProvider, toast, setConfig, useTheme } from "frappe-ui";
-import { computed, defineAsyncComponent, h, onMounted } from "vue";
+import { useFavicon } from "@vueuse/core";
+import { FrappeUIProvider, setConfig, toast, useColorScheme } from "frappe-ui";
+import { storeToRefs } from "pinia";
+import { h, onMounted } from "vue";
 import Wifi from "~icons/lucide/wifi";
 import WifiOff from "~icons/lucide/wifi-off";
-import { useAuthStore } from "@/stores/auth";
-import { useFavicon } from "@vueuse/core";
-import { storeToRefs } from "pinia";
 import { __ } from "@/translation";
-import { isCustomerPortal } from "@/utils";
 
 const configStore = useConfigStore();
 const { favicon } = storeToRefs(configStore);
@@ -26,42 +24,21 @@ useFavicon(favicon);
 if (!localStorage.getItem("theme")) {
   localStorage.setItem("theme", "light");
 }
-useTheme();
+useColorScheme();
 
 onMounted(() => {
   window.addEventListener("online", () => {
-    toast.create({
-      message: __("You are now online."),
-      icon: h(Wifi, { class: "text-ink-white" }),
+    toast(__("You are now online."), {
+      icon: () => h(Wifi, { class: "text-ink-base" }),
     });
   });
 
   window.addEventListener("offline", () => {
-    toast.create({
-      message: __("You are now offline."),
-      icon: h(WifiOff, { class: "text-ink-white" }),
+    toast(__("You are now offline."), {
+      icon: () => h(WifiOff, { class: "text-ink-base" }),
     });
   });
-  !isCustomerPortal.value && setConfig("localTimezone", window.timezone?.user);
+  setConfig("localTimezone", window.timezone?.user);
   setConfig("systemTimezone", window.timezone?.system || null);
-});
-
-const AgentPortalRoot = defineAsyncComponent(
-  () => import("@/pages/desk/AgentRoot.vue")
-);
-const CustomerPortalRoot = defineAsyncComponent(
-  () => import("@/pages/CustomerPortalRoot.vue")
-);
-
-const PortalRoot = computed(() => {
-  const authStore = useAuthStore();
-  // Customer portal routes (meta.public) always use the customer shell.
-  if (isCustomerPortal.value) {
-    return CustomerPortalRoot;
-  }
-  if (authStore.hasDeskAccess && authStore.isAgent) {
-    return AgentPortalRoot;
-  }
-  return CustomerPortalRoot;
 });
 </script>

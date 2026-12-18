@@ -25,7 +25,7 @@ def _with_url(row: dict, section: str) -> dict:
 	return item
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["GET", "POST"])
 def get_mis_catalogue() -> list[dict]:
 	"""SOW MIS list plus official Helpdesk reports, with Desk URLs."""
 	require_catalogue_access()

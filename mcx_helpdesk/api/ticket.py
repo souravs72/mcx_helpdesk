@@ -17,6 +17,8 @@ def get_one(name: str, is_customer_portal: bool = False) -> dict:
 	if not (is_admin() or is_agent()):
 		ticket.pop("parent_ticket", None)
 		ticket.pop("children", None)
+		ticket.pop("mcx_status_reason", None)
+		ticket.pop("mcx_office_tier", None)
 		return ticket
 	ticket["children"] = get_children(name)
 	return ticket
