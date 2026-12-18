@@ -101,16 +101,22 @@ def run(site: str):
 
 		frappe.set_user(agent.name)  # nosemgrep: tmp.frappe-semgrep-rules.rules.security.frappe-setuser -- restore synthetic agent
 		child_doc.status = "Closed"
+		child_doc.flags.mcx_status_reason = "Synthetic approved child resolution."
+		child_doc.flags.mcx_approved_status_change = True
 		child_doc.save()
 		frappe.db.set_single_value("MCX Escalation Settings", "auto_resolve_parent_when_children_resolved", 1)
 		assert not resolve_parent_if_children_complete(parent.name)
 		other_child_doc = frappe.get_doc("HD Ticket", other_child["name"])
 		other_child_doc.status = "Closed"
+		other_child_doc.flags.mcx_status_reason = "Synthetic approved child resolution."
+		other_child_doc.flags.mcx_approved_status_change = True
 		other_child_doc.save()
 		frappe.db.set_single_value("MCX Escalation Settings", "auto_resolve_parent_when_children_resolved", 0)
 		assert not resolve_parent_if_children_complete(parent.name)
 		assert frappe.db.get_value("HD Ticket", parent.name, "status_category") != "Resolved"
 		frappe.db.set_single_value("MCX Escalation Settings", "auto_resolve_parent_when_children_resolved", 1)
+		assert not resolve_parent_if_children_complete(parent.name), "Approval policy must prevent automatic parent closure."
+		frappe.db.set_single_value("MCX Lifecycle Settings", "require_close_approval", 0)
 		assert resolve_parent_if_children_complete(parent.name)
 		assert frappe.db.get_value("HD Ticket", parent.name, "status_category") == "Resolved"
 		assert not resolve_parent_if_children_complete(parent.name)

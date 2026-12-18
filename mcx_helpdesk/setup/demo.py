@@ -31,6 +31,9 @@ def setup_demo_site():
 		return
 
 	setup_demo_agents_and_teams()
+	from mcx_helpdesk.setup.lifecycle import ensure_lifecycle_settings
+
+	ensure_lifecycle_settings()
 
 
 def setup_demo_agents_and_teams():

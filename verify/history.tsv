@@ -13,3 +13,14 @@ ts	id	event	commit	hash	note	result
 2026-12-18T01:31:51Z	calendar-excludes-holidays	run	2fb2fe7	244bb7b2c1c7f3de	exit 0, 0 s	holds
 2026-12-18T01:36:35Z	lifecycle-escalation	add	2fb2fe7	1022a9576cb0eb00	An open failed-SLA ticket advances only to its next configured L1–L5 target when the SLA-calendar interval is due; recovery resets its escalation state.	unchecked
 2026-12-18T01:37:50Z	lifecycle-escalation	run	2fb2fe7	1022a9576cb0eb00	exit 0, 53.2 s	holds
+2026-12-18T02:09:07Z	approval-gates-terminal-actions	add	abbe626	142ae864f36d2700	When close, revoke, or reassignment approval is enabled, native ticket edits cannot apply the action without a different authorized approver; one immutable decision record preserves the request and outcome.	unchecked
+2026-12-18T02:10:22Z	approval-gates-terminal-actions	run	abbe626	142ae864f36d2700	exit 0, 44.5 s	holds
+2026-12-18T02:11:19Z	activation-preserves-site	run	abbe626	5ad1a0c4146888d5	exit 1, 0.1 s	broken
+2026-12-18T02:11:41Z	activation-preserves-site	run	abbe626	5ad1a0c4146888d5	exit 1, 0.3 s	broken
+2026-12-18T02:12:16Z	activation-preserves-site	run	abbe626	82696264a4bd52a7	exit 1, 0.3 s	broken
+2026-12-18T02:12:44Z	activation-preserves-site	run	abbe626	cb308e7e34bf0b3c	exit 0, 0.3 s	holds
+2026-12-18T02:12:45Z	activation-preserves-site	sync	abbe626	cb308e7e34bf0b3c	Updated setup test harness for the new Revoked status and lifecycle settings hooks; unit property and isolated migrations passed without changing seeded data.	holds
+2026-12-18T02:13:01Z	lifecycle-escalation	run	abbe626	d07938d8578a2ac8	exit 0, 44.3 s	holds
+2026-12-18T02:13:46Z	lifecycle-escalation	sync	abbe626	d07938d8578a2ac8	Reviewed changed smoke sequencing and lifecycle hooks; clean fresh isolated lifecycle suite passed intake, approval actions, child tickets and L1-L5 escalation.	holds
+2026-12-18T02:15:46Z	approval-gates-terminal-actions	run	abbe626	6a964646c67e7659	exit 0, 45.1 s	holds
+2026-12-18T02:16:31Z	approval-gates-terminal-actions	sync	abbe626	6a964646c67e7659	Approval list permission query now limits agents to their own requests while configured approvers see the queue; the fresh isolated lifecycle suite including approval roles passed.	holds

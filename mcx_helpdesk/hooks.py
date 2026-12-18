@@ -116,11 +116,17 @@ extend_doctype_class = {
 }
 
 doc_events = {
+	"ToDo": {
+		"before_insert": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_assignment",
+		"before_save": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_assignment",
+		"before_trash": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_unassignment",
+	},
 	"HD Ticket": {
 		"before_validate": [
 			"mcx_helpdesk.mcx_helpdesk.child_tickets.validate_parent_ticket",
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
 			"mcx_helpdesk.mcx_helpdesk.ticket_status.validate_reopen_reason",
+			"mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_ticket_status_change",
 		],
 		"after_insert": [
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.maybe_send_portal_acknowledgement",
@@ -141,6 +147,11 @@ doc_events = {
 
 has_permission = {
 	"HD Ticket": "mcx_helpdesk.mcx_helpdesk.child_tickets.has_permission",
+	"MCX Ticket Approval": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.approval_has_permission",
+}
+
+permission_query_conditions = {
+	"MCX Ticket Approval": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.approval_query_conditions",
 }
 
 scheduler_events = {

@@ -17,3 +17,14 @@
 - 100x properties: escalation step, holiday exclusion, and integrated lifecycle escalation all hold at sampled level; seeded defects fail in `verify/red/`.
 - Review corrections: made existing singleton demo seeding idempotent and non-overwriting; guarded optional native escalation DocType; used canonical Helpdesk `Standard` SLA and Contact fields; retained legacy interval behavior when the new business-hour setting is unset.
 - `mcx.site` remains unchanged. Approval workflow and distinct ITIL records remain open.
+
+## Approval-gated lifecycle review
+
+- Fresh isolated lifecycle acceptance: PASS (activation, intake, reopen, approval, child-ticket, and escalation flows).
+- Frappe lint: all changed Python files pass Ruff. Frappe Semgrep: 40 rules on 12 production files, 0 findings; broader test scanning surfaces only expected user impersonation warnings.
+- Authorization: requester/approver visibility is enforced by document permission and query-condition hooks. Agents only list their own approvals; configured approvers can review the full queue.
+- Approval behavior: request idempotency, immutable request fields, one final decision, self-approval denial, stale-state checks, rejection reason, and native ticket/assignment actions pass synthetic acceptance.
+- 100x: approval invariant holds, and the seeded mutation that disables the configured gate fails the acceptance check. Existing activation and escalation properties were rerun and synchronized.
+- Manual review: no intermediate commit/rollback, raw SQL writes, or core framework patches; actions use permission checks, row locks, Frappe document lifecycle and Helpdesk assignment APIs.
+- gstack launcher scripts were missing in this environment. Frappe skills and 100x review were used instead; this is the one review-tool limitation.
+- Scope: distinct incident/problem/change records remain open in Phase 3; phases 4–8 and live MCX activation remain open.

@@ -46,7 +46,7 @@ def reopen_ticket(ticket_name: str, status: str, reason: str) -> dict:
 		frappe.throw(_("An active Helpdesk agent manager must reopen this ticket."), frappe.PermissionError)
 
 	reopen_status = ticket.ticket_reopen_status
-	if status not in {reopen_status, "Revoked"}:
+	if status != reopen_status:
 		frappe.throw(_("Choose the configured Helpdesk reopen status."))
 	if frappe.db.get_value("HD Ticket Status", reopen_status, "category") != "Open":
 		frappe.throw(_("The configured reopen status must belong to the Open category."))

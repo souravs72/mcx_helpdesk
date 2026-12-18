@@ -1,0 +1,27 @@
+# Copyright (c) 2026, Ascra Technologies LLP and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+
+class MCXTicketApproval(Document):
+	def validate(self):
+		if not self.flags.get("mcx_approval_api"):
+			frappe.throw(_("Approval records can only be changed through the lifecycle approval actions."), frappe.PermissionError)
+		if self.is_new():
+			if self.status != "Pending":
+				frappe.throw(_("New approval requests must start in Pending state."))
+			return
+		previous = self.get_doc_before_save()
+		if not previous:
+			frappe.throw(_("Approval history could not be verified."), frappe.PermissionError)
+		for field in ("ticket", "action", "target_status", "target_user", "source_status", "reason", "requested_by", "requested_on"):
+			if self.get(field) != previous.get(field):
+				frappe.throw(_("Approval request details are immutable."), frappe.PermissionError)
+		if previous.status != "Pending" or self.status not in {"Approved", "Rejected", "Stale"}:
+			frappe.throw(_("Only a pending approval can receive one final decision."), frappe.PermissionError)
+
+	def on_trash(self):
+		frappe.throw(_("Approval records are immutable and cannot be deleted."), frappe.PermissionError)

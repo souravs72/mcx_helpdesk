@@ -38,6 +38,9 @@ def closed_ticket(subject, status="Closed"):
 	).insert()
 	ticket.reload()
 	ticket.status = status
+	ticket.mcx_status_reason = "Fixture setup for reopen flow."
+	ticket.flags.mcx_status_reason = ticket.mcx_status_reason
+	ticket.flags.mcx_approved_status_change = True
 	return ticket.save()
 
 
@@ -80,7 +83,7 @@ try:
 	assert frappe.db.get_value("HD Ticket", name, "status") == "Closed"
 
 	frappe.set_user(manager.name)
-	assert apply_status(name, "Revoked", "An unresolved trading symptom was reported.") == {
+	assert apply_status(name, reopen_status, "An unresolved trading symptom was reported.") == {
 		"name": name,
 		"status": reopen_status,
 	}

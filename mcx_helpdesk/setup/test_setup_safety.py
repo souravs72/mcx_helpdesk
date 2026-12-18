@@ -18,6 +18,8 @@ class TestSetupSafety(TestCase):
 		"ensure_dashboard_labels",
 		"ensure_hd_notification_permissions",
 		"ensure_escalation_setup",
+		"ensure_revoked_status",
+		"ensure_lifecycle_settings",
 		"ensure_automation_setup",
 		"ensure_classification_setup",
 	)
@@ -29,6 +31,7 @@ class TestSetupSafety(TestCase):
 			frappe = stack.enter_context(patch.object(sync, "frappe"))
 			frappe.get_installed_apps.return_value = installed_apps
 			stack.enter_context(patch.object(demo, "frappe", SimpleNamespace(local=SimpleNamespace(conf=config or {}))))
+			stack.enter_context(patch("mcx_helpdesk.setup.lifecycle.ensure_lifecycle_settings"))
 			seed = stack.enter_context(patch.object(demo, "setup_demo_agents_and_teams"))
 			stack.enter_context(patch.object(sync, "_clear_caches"))
 			steps = {

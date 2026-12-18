@@ -1,0 +1,67 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Lifecycle Settings",
+ "module": "MCX Helpdesk",
+ "issingle": 1,
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "field_order": [
+  "require_close_approval",
+  "require_revoke_approval",
+  "require_reassignment_approval",
+  "approver_role",
+  "demo_defaults_seeded"
+ ],
+ "fields": [
+  {
+   "fieldname": "require_close_approval",
+   "fieldtype": "Check",
+   "label": "Require Approval to Close",
+   "default": "0"
+  },
+  {
+   "fieldname": "require_revoke_approval",
+   "fieldtype": "Check",
+   "label": "Require Approval to Revoke",
+   "default": "0"
+  },
+  {
+   "fieldname": "require_reassignment_approval",
+   "fieldtype": "Check",
+   "label": "Require Approval to Reassign",
+   "default": "0"
+  },
+  {
+   "fieldname": "approver_role",
+   "fieldtype": "Link",
+   "label": "Lifecycle Approver Role",
+   "options": "Role",
+   "default": "Agent Manager"
+  },
+  {
+   "fieldname": "demo_defaults_seeded",
+   "fieldtype": "Check",
+   "label": "Demo Defaults Seeded",
+   "default": "0",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Agent Manager",
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "actions": [],
+ "links": [],
+ "states": []
+}

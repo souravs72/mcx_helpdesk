@@ -91,6 +91,7 @@ fi
 
 if [[ "$phase" == lifecycle ]]; then
     "$python" "$candidate/verify/reopen_flow.py" "$site"
+    "$python" "$candidate/verify/lifecycle_approval_flow.py" "$site"
     "$python" "$candidate/verify/child_ticket_flow.py" "$site"
     "$python" "$candidate/verify/escalation_flow.py" "$site"
 fi

@@ -1,0 +1,1 @@
+FAIL seeded defect: changed _approval_required() to always return False in a disposable /tmp copy. The lifecycle acceptance failed at the close request assertion because the configured approval request was not created.

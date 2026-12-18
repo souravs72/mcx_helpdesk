@@ -358,3 +358,23 @@ def ensure_default_sla():
 
 	if changed:
 		sla.save(ignore_permissions=True)
+
+
+def ensure_revoked_status():
+	"""Add an internal Revoked terminal status without changing native SLA statuses."""
+	if not frappe.db.exists("DocType", "HD Ticket Status"):
+		return
+	if frappe.db.exists("HD Ticket Status", "Revoked"):
+		return
+	frappe.get_doc(
+		{
+			"doctype": "HD Ticket Status",
+			"label_agent": "Revoked",
+			"different_view": 1,
+			"label_customer": "Closed",
+			"category": "Resolved",
+			"enabled": 1,
+			"order": 100,
+			"color": "Gray",
+		}
+	).insert(ignore_permissions=True)

@@ -173,7 +173,13 @@ def resolve_parent_if_children_complete(parent_ticket: str) -> bool:
 		closed_status = frappe.db.get_value("HD Ticket Status", {"category": "Resolved"}, "name")
 	if not closed_status:
 		frappe.throw(_("Configure a resolved Helpdesk status before enabling parent auto-resolution."))
+	from mcx_helpdesk.mcx_helpdesk.lifecycle_approval import _approval_required
+
+	if _approval_required("close"):
+		return False
 	parent.status = closed_status
+	parent.flags.mcx_status_reason = _("All child tickets were resolved.")
+	parent.flags.mcx_approved_status_change = True
 	parent.save(ignore_permissions=True)
 	parent.add_comment("Info", _("Parent ticket resolved after all child tickets were resolved."))
 	return True

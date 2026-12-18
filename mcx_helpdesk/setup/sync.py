@@ -13,12 +13,14 @@ from mcx_helpdesk.setup.classification import ensure_classification_setup
 from mcx_helpdesk.setup.faq import ensure_faq_setup
 from mcx_helpdesk.setup.automation import ensure_automation_setup
 from mcx_helpdesk.setup.escalation import ensure_escalation_setup
+from mcx_helpdesk.setup.lifecycle import ensure_lifecycle_settings
 from mcx_helpdesk.setup.install import (
 	configure_hd_settings,
 	ensure_custom_field_metadata,
 	ensure_custom_fields,
 	ensure_default_sla,
 	ensure_issue_types,
+	ensure_revoked_status,
 	ensure_labels,
 	ensure_sub_issue_field_dependency,
 	ensure_sub_issue_types,
@@ -35,6 +37,7 @@ def sync_mcx_helpdesk():
 	ensure_custom_fields()
 	ensure_custom_field_metadata()
 	ensure_labels()
+	ensure_revoked_status()
 	ensure_issue_types()
 	ensure_sub_issue_types()
 	ensure_ticket_template_field()
@@ -42,6 +45,7 @@ def sync_mcx_helpdesk():
 	ensure_dashboard_labels()
 	ensure_hd_notification_permissions()
 	ensure_escalation_setup()
+	ensure_lifecycle_settings()
 	ensure_automation_setup()
 	ensure_classification_setup()
 	if is_demo_mode_enabled():
