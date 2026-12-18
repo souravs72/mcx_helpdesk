@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import frappe
+from frappe import _
 from frappe.desk.form.assign_to import add as assign_to
 from frappe.desk.form.assign_to import clear as clear_assignments
 from frappe.utils import now_datetime
@@ -104,7 +105,13 @@ def _execute_action(doc, action, context: dict):
 	elif action_type == "Assign Team":
 		frappe.db.set_value("HD Ticket", doc.name, "agent_group", action.value, update_modified=False)
 	elif action_type == "Set Field":
-		if action.field_name:
+		if action.field_name == "status":
+			ticket = frappe.get_doc("HD Ticket", doc.name)
+			ticket.status = action.value
+			ticket.save(ignore_permissions=True)
+		elif action.field_name == "status_category":
+			frappe.throw(_("Set the ticket status to update the status category."))
+		elif action.field_name:
 			frappe.db.set_value("HD Ticket", doc.name, action.field_name, action.value, update_modified=False)
 	elif action_type == "Bump Priority":
 		new_priority = _bump_priority(doc.priority)

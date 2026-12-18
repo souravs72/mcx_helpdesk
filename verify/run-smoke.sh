@@ -3,13 +3,13 @@ set -euo pipefail
 umask 077
 
 if [[ $# -ne 2 || ! -x "$1/env/bin/python" || ! -f "$1/sites/assets/assets.json" ]]; then
-    printf 'Usage: %s /absolute/path/to/built-frappe-bench activation|intake\n' "$0" >&2
+    printf 'Usage: %s /absolute/path/to/built-frappe-bench activation|intake|lifecycle\n' "$0" >&2
     exit 2
 fi
 source_bench="$(cd "$1" && pwd)"
 phase="$2"
-if [[ "$phase" != activation && "$phase" != intake ]]; then
-    printf 'Choose activation or intake.\n' >&2
+if [[ "$phase" != activation && "$phase" != intake && "$phase" != lifecycle ]]; then
+    printf 'Choose activation, intake, or lifecycle.\n' >&2
     exit 2
 fi
 
@@ -84,7 +84,11 @@ for run in 1 2; do
     "$python" "$candidate/verify/activation_fixture.py" "$site" check
 done
 
-if [[ "$phase" == intake ]]; then
+if [[ "$phase" == intake || "$phase" == lifecycle ]]; then
     "$python" "$candidate/verify/intake_flow.py" "$site"
     "$python" "$candidate/verify/intake_http.py" "$site"
+fi
+
+if [[ "$phase" == lifecycle ]]; then
+    "$python" "$candidate/verify/reopen_flow.py" "$site"
 fi

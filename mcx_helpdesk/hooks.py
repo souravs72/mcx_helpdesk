@@ -111,9 +111,16 @@ override_whitelisted_methods = {
 # Desk UI: override Helpdesk Vue files from desk/overrides/ at build time.
 # Run: bench build --app mcx_helpdesk
 
+extend_doctype_class = {
+	"HD Ticket": ["mcx_helpdesk.mcx_helpdesk.ticket_status.NativeInboundReplyContext"],
+}
+
 doc_events = {
 	"HD Ticket": {
-		"before_validate": "mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
+		"before_validate": [
+			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
+			"mcx_helpdesk.mcx_helpdesk.ticket_status.validate_reopen_reason",
+		],
 		"after_insert": [
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.maybe_send_portal_acknowledgement",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
