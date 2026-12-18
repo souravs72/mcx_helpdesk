@@ -239,7 +239,7 @@ def _action_for_status(status: str) -> str | None:
 
 
 def _clean_reason(reason: str | None) -> str:
-	cleaned = (reason or "").strip()
+	cleaned = reason.strip() if isinstance(reason, str) else ""
 	if not cleaned or len(cleaned) > MAX_REASON_LENGTH:
 		frappe.throw(_("Enter a reason of up to 1,000 characters."))
 	return cleaned

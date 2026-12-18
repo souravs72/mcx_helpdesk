@@ -6,10 +6,17 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from mcx_helpdesk.mcx_helpdesk.ticket_status import (
-	REVOKED_STATUS,
-	apply_status_with_reason,
-)
+from mcx_helpdesk.mcx_helpdesk.ticket_status import reopen_ticket
+from mcx_helpdesk.mcx_helpdesk.lifecycle_approval import request_ticket_action
+
+REVOKED_STATUS = "Revoked"
+
+
+def apply_status_with_reason(ticket, status, reason):
+	if status == REVOKED_STATUS:
+		return request_ticket_action(ticket, "revoke", reason, target_status=status)
+	return reopen_ticket(ticket, status, reason)
+
 
 PORTAL_EMAIL = "status.portal.user@example.com"
 
@@ -114,12 +121,12 @@ class TestTicketStatusReason(FrappeTestCase):
 		ticket.save()
 		self.assertEqual(ticket.status_category, "Open")
 
-	def test_close_without_reason_still_allowed(self):
+	def test_close_without_reason_rejected(self):
 		ticket = self._make_ticket()
 		ticket.reload()
 		ticket.status = "Closed"
-		ticket.save()
-		self.assertEqual(ticket.status_category, "Resolved")
+		with self.assertRaises(frappe.ValidationError):
+			ticket.save()
 
 	def test_portal_user_cannot_revoke(self):
 		from mcx_helpdesk.api.ticket_status import apply_status
@@ -168,17 +175,18 @@ class TestTicketStatusReason(FrappeTestCase):
 		self.assertTrue(any("&lt;script&gt;" in body for body in bodies))
 		self.assertFalse(any("<script>" in body for body in bodies))
 
-	def test_revoke_closes_open_children(self):
+	def test_revoke_blocked_by_open_children(self):
 		from mcx_helpdesk.mcx_helpdesk.child_tickets import create_child_ticket
 
 		if not frappe.db.has_column("HD Ticket", "parent_ticket"):
 			self.skipTest("parent_ticket is not installed")
 		parent = self._make_ticket()
 		child = create_child_ticket(parent.name, "Internal follow-up")
-		apply_status_with_reason(parent.name, REVOKED_STATUS, "Outside exchange scope")
+		with self.assertRaises(frappe.ValidationError):
+			apply_status_with_reason(parent.name, REVOKED_STATUS, "Outside exchange scope")
 		self.assertEqual(
 			frappe.db.get_value("HD Ticket", child["name"], "status_category"),
-			"Resolved",
+			"Open",
 		)
 
 	def _ensure_portal_user(self):

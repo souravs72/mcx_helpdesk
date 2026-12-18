@@ -8,10 +8,8 @@ from frappe.tests.utils import FrappeTestCase
 
 from mcx_helpdesk.mcx_helpdesk.child_tickets import (
 	create_child_ticket,
-	ensure_helpdesk_child_ticket_hooks,
 	get_children,
 	has_permission,
-	permission_query,
 )
 from mcx_helpdesk.mcx_helpdesk.ticket_classifier import classify_ticket
 
@@ -29,7 +27,6 @@ class TestChildTickets(FrappeTestCase):
 		if not frappe.db.has_column("HD Ticket", "parent_ticket"):
 			raise cls.failureException("HD Ticket.parent_ticket was not created")
 		frappe.db.set_single_value("HD Settings", "send_acknowledgement_email", 0)
-		ensure_helpdesk_child_ticket_hooks()
 
 	def setUp(self):
 		self._search_patch = patch("frappe.utils.global_search.sync_value_in_queue")
@@ -84,36 +81,23 @@ class TestChildTickets(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			create_child_ticket(["!=", ""], "Subject")
 
-	def test_cascade_close_children_when_parent_resolved(self):
+	def test_parent_cannot_close_while_children_remain_open(self):
 		parent = self._make_ticket()
-		child_a = create_child_ticket(parent.name, "Child A")
-		child_b = create_child_ticket(parent.name, "Child B")
+		child = create_child_ticket(parent.name, "Child")
 		parent.reload()
-		parent.status = "Closed"
-		parent.save()
-		self.assertEqual(
-			frappe.db.get_value("HD Ticket", child_a["name"], "status_category"),
-			"Resolved",
-		)
-		self.assertEqual(
-			frappe.db.get_value("HD Ticket", child_b["name"], "status_category"),
-			"Resolved",
-		)
-		self.assertTrue(
-			frappe.db.get_value("HD Ticket", child_a["name"], "first_responded_on")
-		)
-		if frappe.db.has_column("HD Ticket", "agreement_status"):
-			self.assertEqual(
-				frappe.db.get_value("HD Ticket", child_a["name"], "agreement_status"),
-				"Fulfilled",
-			)
+		parent.status = "Resolved"
+		parent.mcx_status_reason = "Resolution attempted"
+		with self.assertRaises(frappe.ValidationError):
+			parent.save()
+		self.assertEqual(frappe.db.get_value("HD Ticket", child["name"], "status_category"), "Open")
 
 	def test_last_child_comments_parent_without_closing_it(self):
 		parent = self._make_ticket()
 		child_a = create_child_ticket(parent.name, "Child A")
 		child_b = create_child_ticket(parent.name, "Child B")
 		a = frappe.get_doc("HD Ticket", child_a["name"])
-		a.status = "Closed"
+		a.status = "Resolved"
+		a.mcx_status_reason = "Resolved A"
 		a.save()
 		parent.reload()
 		self.assertNotEqual(parent.status_category, "Resolved")
@@ -132,7 +116,8 @@ class TestChildTickets(FrappeTestCase):
 		)
 
 		b = frappe.get_doc("HD Ticket", child_b["name"])
-		b.status = "Closed"
+		b.status = "Resolved"
+		b.mcx_status_reason = "Resolved B"
 		b.save()
 		parent.reload()
 		self.assertNotEqual(parent.status_category, "Resolved")
@@ -155,11 +140,6 @@ class TestChildTickets(FrappeTestCase):
 
 		self.assertTrue(hd_has(parent, user=PORTAL_EMAIL))
 		self.assertFalse(has_permission(child_doc, ptype="read", user=PORTAL_EMAIL))
-
-	def test_permission_query_hides_children_from_non_agents(self):
-		clause = permission_query(PORTAL_EMAIL)
-		self.assertIn("parent_ticket", clause or "")
-		self.assertIsNone(permission_query("Administrator"))
 
 	def test_classifier_skips_child_tickets(self):
 		if not frappe.db.exists("HD Ticket Type", "IT - Portal Access"):
@@ -235,7 +215,6 @@ class TestChildTickets(FrappeTestCase):
 	def test_customer_manager_list_omits_children(self):
 		from helpdesk.test_utils import make_organization
 
-		ensure_helpdesk_child_ticket_hooks()
 		customer, _owner, manager, _member = make_organization("ChildMgr")
 		parent = self._make_ticket(
 			raised_by=manager["user"],
@@ -252,7 +231,6 @@ class TestChildTickets(FrappeTestCase):
 		from helpdesk.helpdesk.doctype.hd_ticket.hd_ticket import get_customers_to_notify
 		from helpdesk.test_utils import make_organization
 
-		ensure_helpdesk_child_ticket_hooks()
 		customer, _owner, manager, _member = make_organization("ChildNotify")
 		parent = self._make_ticket(
 			raised_by=manager["user"],

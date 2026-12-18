@@ -73,7 +73,7 @@ def _visible_items(roles: set[str]) -> list[dict]:
 	agent = is_agent()
 	for row in rows:
 		allowed_roles = roles_by_parent.get(row.name, set())
-		if "System Manager" not in roles and not roles.intersection(allowed_roles):
+		if not roles.intersection(allowed_roles):
 			continue
 		if row.target_type == "Helpdesk Route" and (not agent or (row.target == "SupervisorBoard" and not is_agent_manager())):
 			continue

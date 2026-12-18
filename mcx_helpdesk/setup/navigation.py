@@ -206,6 +206,18 @@ _CONFIGURATION_DEFAULTS = [
 
 def ensure_navigation_defaults() -> None:
 	"""Seed defaults once; subsequent client edits are preserved."""
+	if not frappe.db.get_default("mcx_sales_catalogue_v1"):
+		if frappe.db.exists("Role", "Sales User") and not frappe.db.exists("MCX Navigation Item", "Sales reports"):
+			frappe.get_doc({
+				"doctype": "MCX Navigation Item", "label": "Sales reports",
+				"section": "Sales and member relationships", "sequence": 115,
+				"description": "Review member relationships, meetings and agenda outcomes.",
+				"activity": "Open a report to choose dates and filters.",
+				"target_type": "Desk Page", "target": "mcx-mis-catalogue",
+				"action_label": "Open reports",
+				"roles": [{"role": role} for role in ("Sales User", "Sales Manager") if frappe.db.exists("Role", role)],
+			}).insert(ignore_permissions=True, set_name="Sales reports")
+			frappe.db.set_default("mcx_sales_catalogue_v1", "1")
 	if frappe.db.get_default("mcx_navigation_defaults_v1"):
 		return
 	for item in _DEFAULTS + _CONFIGURATION_DEFAULTS:
