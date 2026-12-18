@@ -130,9 +130,18 @@ after_request = ["mcx_helpdesk.mcx_helpdesk.telemetry.after_request"]
 
 doc_events = {
 	"Error Log": {"after_insert": "mcx_helpdesk.mcx_helpdesk.telemetry.record_mail_error"},
-	"File": {"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion"},
-	"Communication": {"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion"},
-	"Comment": {"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion"},
+	"File": {
+		"validate": "mcx_helpdesk.mcx_helpdesk.governance.guard_activity_edit",
+		"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion",
+	},
+	"Communication": {
+		"validate": "mcx_helpdesk.mcx_helpdesk.governance.guard_activity_edit",
+		"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion",
+	},
+	"Comment": {
+		"validate": "mcx_helpdesk.mcx_helpdesk.governance.guard_activity_edit",
+		"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion",
+	},
 	"ToDo": {
 		"before_insert": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_assignment",
 		"before_save": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_assignment",

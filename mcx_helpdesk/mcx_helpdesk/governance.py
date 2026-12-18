@@ -15,6 +15,15 @@ def lock_ticket(ticket):
 		frappe.throw(_("The ticket no longer exists."), frappe.DoesNotExistError)
 
 
+def guard_activity_edit(doc, method=None):
+	previous = doc.get_doc_before_save()
+	if not previous:
+		return
+	fields = ("content", "reference_doctype", "reference_name", "attached_to_doctype", "attached_to_name", "file_url")
+	if any(doc.get(field) != previous.get(field) for field in fields):
+		guard_deletion(previous)
+
+
 def guard_deletion(doc, method=None):
 	ticket = doc.name if doc.doctype == "HD Ticket" else doc.get("reference_name") or doc.get("attached_to_name")
 	if not ticket or (doc.doctype != "HD Ticket" and (doc.get("reference_doctype") or doc.get("attached_to_doctype")) != "HD Ticket"):
@@ -23,7 +32,7 @@ def guard_deletion(doc, method=None):
 		return
 	lock_ticket(ticket)
 	if frappe.db.exists("MCX Legal Hold", {"ticket": ticket, "active": 1}):
-		frappe.throw(_("This record is protected by an active legal hold."), frappe.PermissionError)
+		frappe.throw(_("An active legal hold protects this record from editing or deletion."), frappe.PermissionError)
 
 
 def archive_ticket(ticket, policy):

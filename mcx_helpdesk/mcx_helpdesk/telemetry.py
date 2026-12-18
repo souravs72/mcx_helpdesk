@@ -50,8 +50,8 @@ def after_request(request, response):
 	if command == "mcx_helpdesk.api.intake.create_ticket":
 		channel = frappe.form_dict.get("channel")
 		channel = channel if isinstance(channel, str) and channel in {"API", "Phone"} else "API"
-	elif command in PORTAL_ENDPOINTS or request.path in {"/api/resource/HD Ticket", "/api/v2/document/HD Ticket"}:
-		channel = "Portal" if "Website User" in frappe.get_roles() else "API"
+	elif (isinstance(command, str) and command in PORTAL_ENDPOINTS) or request.path in {"/api/resource/HD Ticket", "/api/v2/document/HD Ticket"}:
+		channel = "Portal" if frappe.db.get_value("User", frappe.session.user, "user_type") == "Website User" else "API"
 	else:
 		return
 	frappe.enqueue(record_failure, queue="short", channel=channel, status=f"HTTP {response.status_code}")
