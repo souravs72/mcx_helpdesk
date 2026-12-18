@@ -1,0 +1,7 @@
+# Phase 3 review: child tickets
+
+- Frappe lifecycle: HD Ticket field is added through `create_custom_fields`; validation, deletion, after-commit jobs and native `.save()` are used. No manual commits, direct child status writes, core monkey patches, or raw SQL.
+- Permissions: creation/list RPCs are POST/GET and agent-gated; parent read permission is rechecked; a `has_permission` hook blocks all non-agent reads of child documents. Member identity fields are blank on child records and portal payloads explicitly remove relationship fields.
+- Integrity: no self-parent, nesting, existing-ticket reparenting, orphan-producing parent delete, or premature parent resolution. Parent and child creation/deletion paths lock the parent row to serialize relationship changes. Parent auto-resolution is manager-configurable in MCX Escalation Settings and queued only after the child transaction commits; retries are idempotent.
+- Verification: fresh synthetic MariaDB install plus two migrations; intake, lifecycle, reopening, and child flows pass. Ruff and `git diff --check` pass. Frappe Semgrep 1.189.0 with the bench-root rules scanned all seven changed Python files and returned zero findings. Email HTML parser emits known CSS 2.1 warnings.
+- Scope: this review accepts only the child-ticket slice. Approval-request queue, incident/problem/change records, business-hours L1-L5 escalation tiers, and controlled-clock tests remain open.

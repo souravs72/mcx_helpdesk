@@ -118,6 +118,7 @@ extend_doctype_class = {
 doc_events = {
 	"HD Ticket": {
 		"before_validate": [
+			"mcx_helpdesk.mcx_helpdesk.child_tickets.validate_parent_ticket",
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
 			"mcx_helpdesk.mcx_helpdesk.ticket_status.validate_reopen_reason",
 		],
@@ -125,13 +126,21 @@ doc_events = {
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.maybe_send_portal_acknowledgement",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
 		],
+		"before_trash": [
+			"mcx_helpdesk.mcx_helpdesk.child_tickets.validate_parent_has_no_children",
+		],
 		"on_update": [
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.record_routing",
+			"mcx_helpdesk.mcx_helpdesk.child_tickets.on_ticket_update",
 			"mcx_helpdesk.mcx_helpdesk.escalation.on_ticket_update",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_updated",
 			"mcx_helpdesk.mcx_helpdesk.sla_alerts.reset_risk_on_ticket_close",
 		],
 	}
+}
+
+has_permission = {
+	"HD Ticket": "mcx_helpdesk.mcx_helpdesk.child_tickets.has_permission",
 }
 
 scheduler_events = {

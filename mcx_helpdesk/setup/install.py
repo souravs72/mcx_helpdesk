@@ -26,6 +26,16 @@ def ensure_custom_fields():
 					"in_standard_filter": 1,
 				},
 				{
+					"fieldname": "parent_ticket",
+					"label": "Parent Ticket",
+					"fieldtype": "Link",
+					"options": "HD Ticket",
+					"insert_after": "ticket_split_from",
+					"hidden": 1,
+					"read_only": 1,
+					"search_index": 1,
+				},
+				{
 					"fieldname": "mcx_office_tier",
 					"label": "Office Tier",
 					"fieldtype": "Select",

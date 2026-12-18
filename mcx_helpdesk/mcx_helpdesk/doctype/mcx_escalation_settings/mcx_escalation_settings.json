@@ -6,6 +6,7 @@
  "field_order": [
   "enabled",
   "reescalate_after_hours",
+  "auto_resolve_parent_when_children_resolved",
   "column_break_global",
   "country_head_user",
   "deputy_country_head_user",
@@ -25,6 +26,13 @@
    "fieldname": "reescalate_after_hours",
    "fieldtype": "Int",
    "label": "Re-escalation Interval (Hours)"
+  },
+  {
+   "fieldname": "auto_resolve_parent_when_children_resolved",
+   "fieldtype": "Check",
+   "label": "Resolve Parent After All Children",
+   "default": "0",
+   "description": "Automatically resolve a parent ticket after every child ticket is resolved."
   },
   {
    "fieldname": "column_break_global",
