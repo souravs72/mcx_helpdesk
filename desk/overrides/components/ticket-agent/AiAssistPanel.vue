@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { Button, createResource, toast } from "frappe-ui";
+import { Button, call, createResource, toast } from "frappe-ui";
 import { CommunicationAreaSymbol } from "@/composables/mcxCommunication";
 import { inject, ref } from "vue";
 import { TicketSymbol } from "@/types";
@@ -58,7 +58,7 @@ import { __ } from "@/translation";
 
 const ticket = inject(TicketSymbol)!;
 const communicationArea = inject(CommunicationAreaSymbol, null);
-const suggestion = ref<{ reply?: string } | null>(null);
+const suggestion = ref<{ reply?: string; suggestion_id?: string } | null>(null);
 const summary = ref<{ summary?: string; next_steps?: string[] } | null>(null);
 const suggestLoading = ref(false);
 const summaryLoading = ref(false);
@@ -72,13 +72,9 @@ async function loadSuggestion() {
   suggestLoading.value = true;
   summary.value = null;
   try {
-    const res = await fetch(
-      `/api/method/mcx_helpdesk.api.ai.get_suggested_reply?ticket_id=${encodeURIComponent(ticket.value.name)}`,
-      { credentials: "include" }
-    );
-    const data = await res.json();
-    if (data.exc) throw new Error(data.exc);
-    suggestion.value = data.message;
+    suggestion.value = await call("mcx_helpdesk.api.ai.get_suggested_reply", {
+      ticket_id: ticket.value.name,
+    });
   } catch (e) {
     console.error(e);
   } finally {
@@ -104,13 +100,25 @@ async function loadSummary() {
   }
 }
 
-function useSuggestedReply() {
+async function useSuggestedReply() {
   const text = suggestion.value?.reply;
   if (!text) return;
 
   const area = communicationArea?.value;
   if (area?.insertDraftReply) {
     area.insertDraftReply(text);
+    const suggestionId = suggestion.value?.suggestion_id;
+    if (suggestionId) {
+      try {
+        await call("mcx_helpdesk.api.ai.mark_reply_inserted", {
+          ticket_id: ticket.value.name,
+          suggestion_id: suggestionId,
+        });
+      } catch {
+        toast.error(__("Draft inserted. Could not record the AI outcome."));
+        return;
+      }
+    }
     toast.success(__("AI draft inserted into reply editor"));
     return;
   }

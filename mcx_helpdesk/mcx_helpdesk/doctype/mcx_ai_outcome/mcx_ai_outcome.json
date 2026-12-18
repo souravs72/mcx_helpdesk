@@ -1,0 +1,59 @@
+{
+ "doctype": "DocType",
+ "name": "MCX AI Outcome",
+ "module": "MCX Helpdesk",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "ticket",
+  "kind",
+  "actor",
+  "suggestion_id",
+  "inserted"
+ ],
+ "fields": [
+  {
+   "fieldname": "ticket",
+   "label": "Ticket",
+   "fieldtype": "Link",
+   "options": "HD Ticket",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "kind",
+   "label": "Outcome",
+   "fieldtype": "Select",
+   "options": "Classification Applied\nClassification Corrected\nReply Generated\nReply Inserted",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "actor",
+   "label": "Actor",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "suggestion_id",
+   "label": "Suggestion ID",
+   "fieldtype": "Data",
+   "unique": 1
+  },
+  {
+   "fieldname": "inserted",
+   "label": "Draft Inserted",
+   "fieldtype": "Check"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "create": 0,
+   "write": 0
+  }
+ ]
+}

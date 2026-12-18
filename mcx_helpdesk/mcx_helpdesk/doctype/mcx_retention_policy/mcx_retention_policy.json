@@ -1,0 +1,50 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Retention Policy",
+ "module": "MCX Helpdesk",
+ "autoname": "hash",
+ "track_changes": 1,
+ "field_order": [
+  "ticket_type",
+  "archive_after_days",
+  "enabled",
+  "policy_reference"
+ ],
+ "fields": [
+  {
+   "fieldname": "ticket_type",
+   "label": "Ticket Type",
+   "fieldtype": "Link",
+   "options": "HD Ticket Type",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "archive_after_days",
+   "label": "Archive Days After Resolution",
+   "fieldtype": "Int",
+   "reqd": 1,
+   "non_negative": 1
+  },
+  {
+   "fieldname": "enabled",
+   "label": "Enabled",
+   "fieldtype": "Check"
+  },
+  {
+   "fieldname": "policy_reference",
+   "label": "Policy Reference",
+   "fieldtype": "Data",
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1
+  }
+ ]
+}

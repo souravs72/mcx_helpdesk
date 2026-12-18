@@ -1,0 +1,54 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Ticket Archive",
+ "module": "MCX Helpdesk",
+ "autoname": "field:ticket",
+ "track_changes": 1,
+ "field_order": [
+  "ticket",
+  "policy",
+  "snapshot",
+  "checksum"
+ ],
+ "fields": [
+  {
+   "fieldname": "ticket",
+   "label": "Ticket",
+   "fieldtype": "Link",
+   "options": "HD Ticket",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "policy",
+   "label": "Retention Policy",
+   "fieldtype": "Link",
+   "options": "MCX Retention Policy",
+   "reqd": 1
+  },
+  {
+   "fieldname": "snapshot",
+   "label": "Snapshot",
+   "fieldtype": "Long Text",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "checksum",
+   "label": "SHA-256",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "reqd": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "create": 0,
+   "write": 0
+  }
+ ]
+}

@@ -126,7 +126,13 @@ extend_doctype_class = {
 	"HD Ticket": ["mcx_helpdesk.mcx_helpdesk.ticket_status.NativeInboundReplyContext"],
 }
 
+after_request = ["mcx_helpdesk.mcx_helpdesk.telemetry.after_request"]
+
 doc_events = {
+	"Error Log": {"after_insert": "mcx_helpdesk.mcx_helpdesk.telemetry.record_mail_error"},
+	"File": {"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion"},
+	"Communication": {"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion"},
+	"Comment": {"on_trash": "mcx_helpdesk.mcx_helpdesk.governance.guard_deletion"},
 	"ToDo": {
 		"before_insert": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_assignment",
 		"before_save": "mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_native_ticket_assignment",
@@ -140,13 +146,16 @@ doc_events = {
 			"mcx_helpdesk.mcx_helpdesk.lifecycle_approval.validate_ticket_status_change",
 		],
 		"after_insert": [
+			"mcx_helpdesk.mcx_helpdesk.telemetry.track_classification",
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.maybe_send_portal_acknowledgement",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
 		],
-		"before_trash": [
+		"on_trash": [
+			"mcx_helpdesk.mcx_helpdesk.governance.guard_deletion",
 			"mcx_helpdesk.mcx_helpdesk.child_tickets.validate_parent_has_no_children",
 		],
 		"on_update": [
+			"mcx_helpdesk.mcx_helpdesk.telemetry.track_correction",
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.record_routing",
 			"mcx_helpdesk.mcx_helpdesk.child_tickets.on_ticket_update",
 			"mcx_helpdesk.mcx_helpdesk.escalation.on_ticket_update",
@@ -175,6 +184,7 @@ permission_query_conditions = {
 }
 
 scheduler_events = {
+	"daily": ["mcx_helpdesk.mcx_helpdesk.governance.schedule_archives"],
 	"cron": {
 		"*/5 * * * *": [
 			"mcx_helpdesk.mcx_helpdesk.sla_alerts.process_proactive_sla_alerts",

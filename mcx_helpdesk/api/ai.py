@@ -5,9 +5,12 @@
 
 from __future__ import annotations
 
+from secrets import token_urlsafe
+
 import frappe
 from helpdesk.utils import agent_only
 
+from mcx_helpdesk.mcx_helpdesk.telemetry import record_ai
 from mcx_helpdesk.mcx_helpdesk.ai_assist import is_ai_enabled, suggest_reply, summarize_ticket
 
 
@@ -21,11 +24,30 @@ def get_ai_status() -> dict:
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 @agent_only
 def get_suggested_reply(ticket_id: str) -> dict:
 	frappe.has_permission("HD Ticket", doc=ticket_id, throw=True)
-	return suggest_reply(ticket_id)
+	result = suggest_reply(ticket_id)
+	if result.get("reply"):
+		suggestion_id = token_urlsafe(24)
+		record_ai(ticket_id, "Reply Generated", suggestion_id)
+		result["suggestion_id"] = suggestion_id
+	return result
+
+
+@frappe.whitelist(methods=["POST"])
+@agent_only
+def mark_reply_inserted(ticket_id: str, suggestion_id: str):
+	frappe.has_permission("HD Ticket", "write", doc=ticket_id, throw=True)
+	row = frappe.db.get_value("MCX AI Outcome", {
+		"ticket": ticket_id, "suggestion_id": suggestion_id, "actor": frappe.session.user,
+		"kind": "Reply Generated",
+	}, ["name", "inserted"], as_dict=True, for_update=True)
+	if not row:
+		frappe.throw(frappe._("Suggestion unavailable."), frappe.PermissionError)
+	if not row.inserted:
+		frappe.db.set_value("MCX AI Outcome", row.name, "inserted", 1)
 
 
 @frappe.whitelist()

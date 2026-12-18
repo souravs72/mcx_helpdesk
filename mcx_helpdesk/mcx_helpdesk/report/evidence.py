@@ -42,7 +42,9 @@ def _execute(category, filters, native_sources=()):
 		native_filters.append(["creation", "<", add_days(filters.to_date, 1)])
 		for record in _rows(doctype, list(dict.fromkeys(["creation", reference, outcome, actor])), native_filters):
 			rows.append(dict(observed_on=record.creation, source=doctype, metric=doctype, origin=_("Frappe"),
-				reference=record.get(reference), outcome=record.get(outcome), actor=record.get(actor)))
+				reference=record.get(reference), outcome=record.get(outcome), actor=record.get(actor),
+				retention_class=record.get(outcome) if doctype == "MCX Ticket Archive" else None,
+				legal_hold=record.get(outcome) if doctype == "MCX Legal Hold" else None))
 	enforce_detail_limit(rows, _(category))
 	rows.sort(key=lambda row: str(row["observed_on"]), reverse=True)
 	columns = [
@@ -66,11 +68,42 @@ def audit(filters=None):
 		("View Log", "reference_name", "reference_doctype", "viewed_by", {"reference_doctype": "HD Ticket"}),
 		("Access Log", "report_name", "method", "user", {"reference_document": "HD Ticket"}),
 		("Version", "docname", "ref_doctype", "owner", {"ref_doctype": "HD Ticket"}),
+		("MCX Ticket Archive", "ticket", "policy", "owner", {}),
+		("MCX Legal Hold", "ticket", "active", "owner", {}),
 	))
 
 
 def ai_quality(filters=None):
-	return _execute("AI Quality", filters)
+	columns, rows, message = _execute("AI Quality", filters)
+	filters = parse_filters(filters)
+	if (not filters.source or filters.source == "MCX AI Outcome") and frappe.has_permission("MCX AI Outcome", "read"):
+		from frappe.query_builder.functions import Count, Sum
+
+		event = frappe.qb.DocType("MCX AI Outcome")
+		counts = (frappe.qb.get_query("MCX AI Outcome", fields=[event.kind, Count(event.name).as_("total"),
+			Sum(event.inserted).as_("inserted")], filters=[
+				["creation", ">=", filters.from_date], ["creation", "<", add_days(filters.to_date, 1)],
+			], group_by="kind", ignore_permissions=False).run(as_dict=True))
+		by_kind = {row.kind: row for row in counts}
+		for kind, label in (
+			("Reply Generated", _("Reply drafts inserted")),
+			("Classification Applied", _("Classifications with a recorded correction")),
+		):
+			if not (row := by_kind.get(kind)):
+				continue
+			if kind == "Reply Generated":
+				success = row.inserted or 0
+			else:
+				# Cohort matches corrections to tickets classified in the same period.
+				applied = frappe.get_list("MCX AI Outcome", filters={
+					"kind": kind, "creation": ["between", [filters.from_date, add_days(filters.to_date, 1)]],
+				}, pluck="ticket", limit=DETAIL_LIMIT + 1)
+				enforce_detail_limit(applied, _("AI classification cohort"))
+				success = frappe.db.count("MCX AI Outcome", {"ticket": ["in", applied], "kind": "Classification Corrected",
+					"creation": ["<", add_days(filters.to_date, 1)]})
+			rows.insert(0, dict(origin=_("Frappe"), source="MCX AI Outcome", metric=label,
+				sample_count=row.total, success_count=success, rate=100 * success / row.total))
+	return columns, rows, message
 
 
 def incident(filters=None):
