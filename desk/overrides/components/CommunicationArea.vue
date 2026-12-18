@@ -194,19 +194,17 @@ function plainTextToHtml(text: string) {
 }
 
 /** MCX: inject AI-suggested reply into the email editor. */
-function insertDraftReply(text: string) {
-  if (!text?.trim()) return;
+async function insertDraftReply(text: string) {
+  if (!text?.trim()) return false;
   if (showCommentBox.value) {
     showCommentBox.value = false;
   }
   showEmailBox.value = true;
 
-  nextTick(() => {
-    const editor = emailEditorRef.value?.editor;
-    if (!editor) return;
-    const html = plainTextToHtml(text.trim());
-    editor.chain().focus("start").insertContent(html).run();
-  });
+  await nextTick();
+  const editor = emailEditorRef.value?.editor;
+  if (!editor) return false;
+  return editor.chain().focus("start").insertContent(plainTextToHtml(text.trim())).run();
 }
 
 defineProps({

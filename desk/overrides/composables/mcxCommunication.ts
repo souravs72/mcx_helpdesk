@@ -1,7 +1,7 @@
 import type { InjectionKey, Ref } from "vue";
 
 export type CommunicationAreaHandle = {
-  insertDraftReply?: (text: string) => void;
+  insertDraftReply?: (text: string) => Promise<boolean>;
   toggleEmailBox?: () => void;
   replyToEmail?: (data: object) => void;
 };

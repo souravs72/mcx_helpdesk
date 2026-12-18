@@ -34,6 +34,7 @@
       />
     </TabPanel>
   </Tabs>
+  <AiAssistPanel v-if="ticket.doc?.name" :key="ticket.doc.name" class="mx-5 my-2 shrink-0" />
   <CommunicationArea
     ref="communicationAreaRef"
     :ticketId="String(ticket.doc?.name)"
@@ -46,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import AiAssistPanel from "@/components/ticket-agent/AiAssistPanel.vue";
 import CommunicationArea from "@/components/CommunicationArea.vue";
 import {
   ActivityIcon,

@@ -35,7 +35,6 @@
         </p>
       </div>
 
-      <AiAssistPanel />
       <ChildTicketsPanel />
     </div>
   </Resizer>
@@ -43,7 +42,6 @@
 
 <script setup lang="ts">
 import Resizer from "@/components/Resizer.vue";
-import AiAssistPanel from "@/components/ticket-agent/AiAssistPanel.vue";
 import ChildTicketsPanel from "@/components/ticket-agent/ChildTicketsPanel.vue";
 import TicketDetailsTab from "@/components/ticket-agent/TicketDetailsTab.vue";
 import { __ } from "@/translation";
