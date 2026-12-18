@@ -48,7 +48,7 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 		d.show();
 	}
 	function loadMembers() {
-		frappe.call({ method: "mcx_helpdesk.api.sales_workspace.list_my_members", callback: (r) => {
+		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.list_my_members", callback: (r) => {
 			const members = r.message || [];
 			const html = members.length ? `<ul class="list-unstyled">${members.map((m) => `<li><button class="btn btn-link mcx-member-link" data-name="${esc(m.name)}">${esc(m.customer_name)}</button></li>`).join("")}</ul>` : `<p class="text-muted">${__("No members are assigned to you yet.")}</p>`;
 			body.find(".mcx-members-content").html(html);
@@ -64,7 +64,7 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 	function loadMemberTickets(member) {
 		const panel = body.find(".mcx-member-tickets");
 		panel.text(__("Loading member tickets…"));
-		frappe.call({ method: "mcx_helpdesk.api.sales_workspace.get_member_tickets", args: { customer: member }, callback: (r) => {
+		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.get_member_tickets", args: { customer: member }, callback: (r) => {
 			if (!r.message) return;
 			const tickets = r.message.tickets || [];
 			const html = tickets.length ? `<h3>${__("Recent support tickets")}</h3><div class="table-responsive"><table class="table"><thead><tr><th>${__("Ticket")}</th><th>${__("Status")}</th><th>${__("Priority")}</th><th>${__("Action")}</th></tr></thead><tbody>${tickets.map((ticket) => `<tr><td>${esc(ticket.subject)}</td><td>${esc(ticket.status)}</td><td>${esc(ticket.priority)}</td><td><button class="btn btn-default btn-xs mcx-ticket-note" data-ticket="${esc(ticket.name)}" data-subject="${esc(ticket.subject)}">${__("View or add note")}</button></td></tr>`).join("")}</tbody></table></div>${r.message.truncated ? `<p class="text-muted">${__("Showing the most recent 50 tickets.")}</p>` : ""}` : `<p class="text-muted">${__("No support tickets for this member.")}</p>`;
@@ -72,7 +72,7 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 		}, error: () => panel.text(__("Tickets could not be loaded for this member.")) });
 	}
 	function openTicketNotes(ticket, subject) {
-		frappe.call({ method: "mcx_helpdesk.api.sales_workspace.list_ticket_notes", args: { ticket }, callback: (r) => {
+		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.list_ticket_notes", args: { ticket }, callback: (r) => {
 			const notes = r.message || [];
 			const history = notes.length
 				? `<ul>${notes.map((note) => `<li><p>${esc(note.content)}</p><small class="text-muted">${esc(frappe.datetime.str_to_user(note.creation))} · ${esc(note.sales_owner)}</small></li>`).join("")}</ul>`
@@ -90,7 +90,7 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 	function isSupervisor() { return frappe.user.has_role(["Sales Manager", "Agent Manager", "System Manager"]); }
 	function loadTeam(date) {
 		if (!isSupervisor()) return;
-		frappe.call({ method: "mcx_helpdesk.api.sales_workspace.get_team_agenda_summary", args: { agenda_date: date }, callback: (r) => {
+		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.get_team_agenda_summary", args: { agenda_date: date }, callback: (r) => {
 			const rows = r.message || [];
 			const html = rows.length ? `<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>${__("Sales owner")}</th><th>${__("Total")}</th><th>${__("Done")}</th><th>${__("Deferred")}</th><th>${__("Follow-up")}</th><th>${__("Pending")}</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.sales_owner)}</td><td>${x.total || 0}</td><td>${x.done || 0}</td><td>${x.deferred || 0}</td><td>${x.follow_up_required || 0}</td><td>${x.pending || 0}</td></tr>`).join("")}</tbody></table></div>` : `<p class="text-muted">${__("No team agenda has been recorded for this date.")}</p>`;
 			body.find(".mcx-team-content").html(html);

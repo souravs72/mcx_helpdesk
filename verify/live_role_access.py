@@ -5,6 +5,7 @@ existing tickets and client settings are never changed. Accounts are removed aft
 """
 from __future__ import annotations
 import json
+import os
 import secrets
 import sys
 from pathlib import Path
@@ -35,7 +36,7 @@ def main(site, base_url, output):
             accounts.append((role, email, password))
         frappe.db.commit()
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=['--mute-audio'])
+            browser = pw.chromium.launch(executable_path=os.getenv("MCX_BROWSER"), headless=True, args=['--mute-audio'])
             try:
                 for role, email, password in accounts:
                     session = requests.Session()
