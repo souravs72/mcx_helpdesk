@@ -29,3 +29,19 @@ the normal worker, which skips the held ticket and existing snapshots. Releasing
 showcase hold requires a reason and makes ticket 0565 eligible for the next archive run.
 
 **Start a new run** in the walkthrough creates three fresh synthetic tickets for approval, archive and hold. Existing records remain available for audit and the walkthrough updates its links. The AI, sales and reporting examples are reused.
+
+## Before presenting
+
+Open **Demo Walkthrough** as the presenter. **Demo readiness** shows whether the
+current approval is pending, the archive exists and the hold is active. Start a new
+run if you have already used a decision or released the hold. The Reports page in
+Helpdesk lists only reports you can open. The Desk MIS Catalogue retains the full
+SOW inventory.
+
+The settlement follow-up is a private native Meeting. Demonstrate it using the
+Sales User identity. Member 360 History needs a member filter, and Daily Agenda
+and EOD Status needs an agenda date.
+
+The demo uses live AI and a local database archive. Archive snapshots preserve the
+ticket and captured conversation records. A production rollout requires client review
+of retention periods, external storage, immutable audit requirements, and AI data handling.
