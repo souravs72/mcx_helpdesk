@@ -123,11 +123,14 @@ def setup_showcase():
 	start = add_days(now_datetime(), 1)
 	event = _get_or_insert("Event", {"subject": f"{PREFIX} Settlement follow-up"}, {
 		"subject": f"{PREFIX} Settlement follow-up", "starts_on": start, "ends_on": start,
-		"event_type": "Private", "send_reminder": 0,
+		"event_type": "Private", "event_category": "Meeting", "send_reminder": 0,
 	})
 	# Frappe sets owner on insertion to the seeding session user.
 	if event.owner == "Administrator":
 		event.db_set("owner", address("sales"))
+	if not event.event_category:
+		event.event_category = "Meeting"
+		event.save(ignore_permissions=True)
 	_get_or_insert("MCX Problem", {"title": f"{PREFIX} Repeated practice order rejection"}, {
 		"title": f"{PREFIX} Repeated practice order rejection", "description": "Synthetic incident for the RCA walkthrough.",
 		"root_cause": "Practice client used a stale session.", "workaround": "Reconnect the practice client.",

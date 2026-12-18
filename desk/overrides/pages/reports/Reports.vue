@@ -25,31 +25,19 @@
         <p class="mb-3 text-sm text-ink-gray-8">{{ __("Reports could not be loaded. Check your access and retry.") }}</p>
         <Button :label="__('Retry')" @click="catalogue.reload()" />
       </div>
-      <p v-else-if="!catalogue.data?.length" role="status" class="text-sm text-ink-gray-6">{{ __("No reports are available for your role.") }}</p>
+      <p v-else-if="!misItems.length && !helpdeskItems.length" role="status" class="text-sm text-ink-gray-6">{{ __("No reports are available for your role.") }}</p>
       <template v-else>
-        <section class="mb-8">
+        <section v-if="misItems.length" class="mb-8">
           <h2 class="text-sm font-semibold text-ink-gray-8 mb-3">{{ __("MIS Reports") }}</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <button
               v-for="item in misItems"
               :key="item.name"
               type="button"
-              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow"
-              :class="item.available
-                ? 'border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer'
-                : 'border-outline-gray-1 opacity-60 cursor-default'"
-              :disabled="!item.available"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:border-outline-gray-3 hover:bg-surface-gray-1"
               @click="openReport(item)"
             >
-              <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-semibold tabular-nums" >{{ item.sow_no }}</span>
-                <span
-                  class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                  :class="item.available ? 'bg-surface-gray-2 text-ink-gray-9' : 'bg-surface-gray-1 text-ink-gray-6'"
-                >
-                  {{ item.available ? __("Ready") : __("Unavailable") }}
-                </span>
-              </div>
+              <span class="text-xs font-medium text-ink-gray-7">{{ __("SOW {0}", [item.sow_no]) }}</span>
               <div class="text-sm font-semibold text-ink-gray-9 leading-snug">{{ item.name }}</div>
               <div class="text-xs text-ink-gray-6 leading-relaxed flex-1">{{ item.content }}</div>
               <div class="text-[11px] text-ink-gray-5">{{ item.users }}</div>
@@ -57,7 +45,7 @@
           </div>
         </section>
 
-        <section>
+        <section v-if="helpdeskItems.length">
           <h2 class="text-sm font-semibold text-ink-gray-8 mb-1">{{ __("Helpdesk Analytics") }}</h2>
           <p class="text-xs text-ink-gray-6 mb-3">
             {{ __("Explore ticket types, first response, support hours and knowledge-base search.") }}
@@ -70,14 +58,6 @@
               class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer"
               @click="openReport(item)"
             >
-              <div class="flex items-start justify-between gap-2">
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" >
-                  {{ __("Helpdesk") }}
-                </span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" >
-                  {{ __("Ready") }}
-                </span>
-              </div>
               <div class="text-sm font-semibold text-ink-gray-9 leading-snug">{{ item.name }}</div>
               <div class="text-xs text-ink-gray-6 leading-relaxed flex-1">{{ item.content }}</div>
               <div class="text-[11px] text-ink-gray-5">{{ item.users }}</div>
@@ -115,7 +95,7 @@ const catalogue = createResource({
 });
 
 const misItems = computed(() =>
-  ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section !== "helpdesk")
+  ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section !== "helpdesk" && item.available && item.url)
 );
 const helpdeskItems = computed(() =>
   ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section === "helpdesk" && item.available)
