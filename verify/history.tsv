@@ -5,3 +5,11 @@ ts	id	event	commit	hash	note	result
 2026-12-18T00:01:06Z	activation-preserves-site	run	a2dec0e	11a4f05c408e5003	exit 0, 0.3 s	holds
 2026-12-18T00:02:06Z	activation-preserves-site	run	a2dec0e	11a4f05c408e5003	exit 0, 0.3 s	holds
 2026-12-18T00:02:06Z	activation-preserves-site	sync	a2dec0e	11a4f05c408e5003	Commodity classification seeding occurs only after explicit demo opt-in. Default install and migrate preserve existing configuration.	holds
+2026-12-18T01:31:30Z	escalation-level-step	add	2fb2fe7	849d877905ab1ad9	Every successful escalation level transition advances by exactly one and never advances past L5; an L5 state has no next level.	unchecked
+2026-12-18T01:31:31Z	calendar-excludes-holidays	add	2fb2fe7	244bb7b2c1c7f3de	Elapsed business seconds never include time outside configured work intervals or dates in the SLA holiday set.	unchecked
+2026-12-18T01:31:31Z	escalation-level-step	run	2fb2fe7	849d877905ab1ad9	exit 0, 0 s	holds
+2026-12-18T01:31:32Z	calendar-excludes-holidays	run	2fb2fe7	244bb7b2c1c7f3de	exit 0, 0 s	holds
+2026-12-18T01:31:51Z	escalation-level-step	run	2fb2fe7	849d877905ab1ad9	exit 0, 0 s	holds
+2026-12-18T01:31:51Z	calendar-excludes-holidays	run	2fb2fe7	244bb7b2c1c7f3de	exit 0, 0 s	holds
+2026-12-18T01:36:35Z	lifecycle-escalation	add	2fb2fe7	1022a9576cb0eb00	An open failed-SLA ticket advances only to its next configured L1–L5 target when the SLA-calendar interval is due; recovery resets its escalation state.	unchecked
+2026-12-18T01:37:50Z	lifecycle-escalation	run	2fb2fe7	1022a9576cb0eb00	exit 0, 53.2 s	holds

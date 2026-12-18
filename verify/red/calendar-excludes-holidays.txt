@@ -1,0 +1,15 @@
+FAIL seeded defect: holiday exclusion removed from business_seconds_between
+...F..
+======================================================================
+FAIL: test_excludes_break_and_holiday (test_business_calendar.TestBusinessCalendar.test_excludes_break_and_holiday)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/mcx-red/test_business_calendar.py", line 33, in test_excludes_break_and_holiday
+    self.assertEqual(elapsed, 3600)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 14400 != 3600
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1)

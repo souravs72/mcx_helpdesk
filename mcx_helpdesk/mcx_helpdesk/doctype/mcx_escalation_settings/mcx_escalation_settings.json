@@ -7,8 +7,11 @@
   "enabled",
   "reescalate_after_hours",
   "auto_resolve_parent_when_children_resolved",
+  "reescalate_after_business_hours",
   "column_break_global",
   "country_head_user",
+  "l4_user",
+  "l5_user",
   "deputy_country_head_user",
   "team_rules_section",
   "escalation_rules"
@@ -22,10 +25,10 @@
   },
   {
    "default": "4",
-   "description": "Hours to wait before re-alerting at the same escalation level when SLA remains breached",
+   "description": "Compatibility fallback only. Configure the working-time interval below.",
    "fieldname": "reescalate_after_hours",
    "fieldtype": "Int",
-   "label": "Re-escalation Interval (Hours)"
+   "label": "Legacy Re-escalation Interval (Clock Hours)"
   },
   {
    "fieldname": "auto_resolve_parent_when_children_resolved",
@@ -62,6 +65,27 @@
    "fieldtype": "Table",
    "label": "Escalation Rules",
    "options": "MCX Escalation Rule"
+  },
+  {
+   "fieldname": "reescalate_after_business_hours",
+   "fieldtype": "Float",
+   "label": "Re-escalation Interval (Business Hours)",
+   "description": "Working hours from the ticket SLA calendar between escalation levels.",
+   "precision": "2"
+  },
+  {
+   "fieldname": "l4_user",
+   "fieldtype": "Link",
+   "label": "L4 Regional Escalation User",
+   "options": "User",
+   "description": "Receives L4 escalations after the L3 Country Head."
+  },
+  {
+   "fieldname": "l5_user",
+   "fieldtype": "Link",
+   "label": "L5 Executive Escalation User",
+   "options": "User",
+   "description": "Receives the final escalation and maximum-level repeat alerts."
   }
  ],
  "index_web_pages_for_search": 1,

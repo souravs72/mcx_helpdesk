@@ -23,6 +23,8 @@ DEMO_ESCALATION_RULES = [
 
 DEMO_COUNTRY_HEAD = "mcx.country.head@example.test"
 DEMO_DEPUTY_COUNTRY_HEAD = "mcx.country.head.backup@example.test"
+DEMO_L4_USER = "mcx.regional.director@example.test"
+DEMO_L5_USER = "mcx.executive.sponsor@example.test"
 
 DEMO_ESCALATION_USERS = [
 	("mcx.it.supervisor@example.test", "IT Supervisor"),
@@ -35,6 +37,8 @@ DEMO_ESCALATION_USERS = [
 	("mcx.compliance.head@example.test", "Compliance Department Head"),
 	("mcx.country.head@example.test", "MCX Country Head"),
 	("mcx.country.head.backup@example.test", "MCX Deputy Country Head"),
+	(DEMO_L4_USER, "MCX Regional Director"),
+	(DEMO_L5_USER, "MCX Executive Sponsor"),
 ]
 
 
@@ -84,12 +88,15 @@ def ensure_escalation_settings_doc():
 			"doctype": "MCX Escalation Settings",
 			"enabled": 1,
 			"reescalate_after_hours": 4,
+			"reescalate_after_business_hours": 4,
 		}
 	)
 
 	if is_demo_mode_enabled():
 		doc.country_head_user = DEMO_COUNTRY_HEAD
 		doc.deputy_country_head_user = DEMO_DEPUTY_COUNTRY_HEAD
+		doc.l4_user = DEMO_L4_USER
+		doc.l5_user = DEMO_L5_USER
 		for row in DEMO_ESCALATION_RULES:
 			doc.append("escalation_rules", row)
 
@@ -120,14 +127,54 @@ def _ensure_existing_supervisor_agents():
 			if user and frappe.db.exists("User", user):
 				name = frappe.db.get_value("User", user, "full_name") or user
 				ensure_agent(user, name)
-	for user in (settings.country_head_user, settings.deputy_country_head_user):
+	for user in (
+		settings.country_head_user,
+		settings.deputy_country_head_user,
+		settings.get("l4_user"),
+		settings.get("l5_user"),
+	):
 		if user and frappe.db.exists("User", user):
 			name = frappe.db.get_value("User", user, "full_name") or user
 			ensure_agent(user, name)
 
 
+def ensure_demo_escalation_targets():
+	"""Fill missing demo escalation targets while preserving manager choices."""
+	if not is_demo_mode_enabled():
+		return
+	if not frappe.db.exists("MCX Escalation Settings", "MCX Escalation Settings"):
+		return
+	settings = frappe.get_single("MCX Escalation Settings")
+	changed = False
+	for field, user in (
+		("country_head_user", DEMO_COUNTRY_HEAD),
+		("deputy_country_head_user", DEMO_DEPUTY_COUNTRY_HEAD),
+		("l4_user", DEMO_L4_USER),
+		("l5_user", DEMO_L5_USER),
+	):
+		if not settings.get(field):
+			settings.set(field, user)
+			changed = True
+
+	rules_by_team = {row.team: row for row in settings.escalation_rules}
+	for defaults in DEMO_ESCALATION_RULES:
+		rule = rules_by_team.get(defaults["team"])
+		if not rule:
+			settings.append("escalation_rules", defaults)
+			changed = True
+			continue
+		for field in ("l1_user", "l2_user"):
+			if not rule.get(field):
+				rule.set(field, defaults[field])
+				changed = True
+	if changed:
+		settings.save(ignore_permissions=True)
+
+
 def ensure_hd_escalation_rules():
-	"""Sync native HD Escalation Rules from MCX Escalation Settings (L1 per team)."""
+	"""Sync native Helpdesk rules when this Helpdesk version provides them."""
+	if not frappe.db.exists("DocType", "HD Escalation Rule"):
+		return
 	if not frappe.db.exists("DocType", "MCX Escalation Settings"):
 		return
 	if not frappe.db.exists("MCX Escalation Settings", "MCX Escalation Settings"):
@@ -209,7 +256,9 @@ def ensure_escalation_setup():
 	if "helpdesk" not in frappe.get_installed_apps():
 		return
 	ensure_escalation_custom_fields()
-	ensure_escalation_settings_doc()
 	if is_demo_mode_enabled():
 		ensure_escalation_users()
+	ensure_escalation_settings_doc()
+	if is_demo_mode_enabled():
+		ensure_demo_escalation_targets()
 		ensure_hd_escalation_rules()
