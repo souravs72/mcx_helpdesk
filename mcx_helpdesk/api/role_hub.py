@@ -77,6 +77,8 @@ def _visible_items(roles: set[str]) -> list[dict]:
 			continue
 		if row.target_type == "Helpdesk Route" and (not agent or (row.target == "SupervisorBoard" and not is_agent_manager())):
 			continue
+		if row.target_type == "Helpdesk Route" and row.target == "AgentKnowledgeBase" and not frappe.has_permission("HD Article", "read"):
+			continue
 		if row.target_type == "Desk Page" and not frappe.get_cached_doc("Page", row.target).is_permitted():
 			continue
 		href = _href(row.target_type, row.target)

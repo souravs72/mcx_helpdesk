@@ -6,8 +6,8 @@ frappe.pages["mcx-mis-catalogue"].on_page_load = function (wrapper) {
 	});
 	const body = $("<main class='mcx-mis-catalogue'>").appendTo(page.main);
 	page.set_primary_action(__("Refresh"), loadCatalogue, "refresh");
-	page.add_menu_item(__("Open Report Builder"), () => frappe.set_route("List", "Report"));
-	if (frappe.user.has_role(["Report Manager", "System Manager"])) {
+	if (frappe.model.can_read("Report")) page.add_menu_item(__("Open Report Builder"), () => frappe.set_route("List", "Report"));
+	if (frappe.model.can_read("Auto Email Report")) {
 		page.add_menu_item(__("Scheduled Reports"), () => frappe.set_route("List", "Auto Email Report"));
 	}
 	loadCatalogue();

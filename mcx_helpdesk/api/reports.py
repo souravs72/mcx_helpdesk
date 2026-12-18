@@ -21,10 +21,9 @@ def _with_url(row: dict, section: str) -> dict:
 	item["section"] = section
 	if item.get("available"):
 		report = frappe.get_cached_doc("Report", item["name"]) if frappe.db.exists("Report", item["name"]) else None
-		item["available"] = bool(
-			report and not report.disabled and report.is_permitted()
-			and frappe.has_permission(report.ref_doctype, "report")
-		)
+		item["available"] = bool(report and not report.disabled and report.is_permitted())
+		if item["available"] and not frappe.has_permission(report.ref_doctype, "report"):
+			item["available"] = False
 	item["url"] = (
 		"/app/query-report/" + quote(item["name"]) if item.get("available") else None
 	)

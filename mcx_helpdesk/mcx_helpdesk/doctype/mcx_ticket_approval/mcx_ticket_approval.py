@@ -9,11 +9,13 @@ from frappe.model.document import Document
 class MCXTicketApproval(Document):
 	def onload(self):
 		role = frappe.db.get_single_value("MCX Lifecycle Settings", "approver_role") or "Agent Manager"
-		self.set_onload("can_decide", bool(
+		can_decide = bool(
 			self.status == "Pending" and self.requested_by != frappe.session.user
 			and {role, "System Manager"}.intersection(frappe.get_roles())
-			and frappe.has_permission("HD Ticket", "write", doc=self.ticket)
-		))
+		)
+		if can_decide and not frappe.has_permission("HD Ticket", "write", doc=self.ticket):
+			can_decide = False
+		self.set_onload("can_decide", can_decide)
 
 	def validate(self):
 		if not self.flags.get("mcx_approval_api"):

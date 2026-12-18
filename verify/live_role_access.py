@@ -1,4 +1,4 @@
-"""Read-only UI/RPC checks using temporary role-isolated accounts on the named site.
+"""UI/RPC checks using temporary role-isolated accounts on the named site.
 
 Run from bench/sites with the bench Python. Only verification accounts are created;
 existing tickets and client settings are never changed. Accounts are removed afterward.
@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import sys
+from urllib.parse import urlencode
 from pathlib import Path
 
 import frappe
@@ -20,6 +21,9 @@ ROLES = ['Agent', 'Agent Manager', 'Sales User', 'Sales Manager', 'Report Manage
 def main(site, base_url, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    from urllib.parse import urlparse
+    if urlparse(base_url).hostname not in {"localhost", "127.0.0.1", "::1"}:
+        raise ValueError("Run only against a local bench")
     accounts = []
     results = []
     frappe.init(site=site)
@@ -32,7 +36,7 @@ def main(site, base_url, output):
             frappe.get_doc({'doctype': 'User', 'email': email, 'first_name': 'MCX Verification', 'last_name': role,
                 'enabled': 1, 'send_welcome_email': 0, 'new_password': password,
                 'user_type': 'Website User' if role.startswith('HD Customer') else 'System User',
-                'roles': [{'role': role}]}).insert()
+                'roles': [{'role': role}] + ([{'role': 'Agent'}] if role == 'Agent Manager' else [])}).insert()
             accounts.append((role, email, password))
         frappe.db.commit()
         with sync_playwright() as pw:
@@ -77,7 +81,8 @@ def main(site, base_url, output):
                     context.add_cookies([{'name': c.name, 'value': c.value, 'url': base_url} for c in session.cookies])
                     page = context.new_page()
                     failures = []
-                    page.on('pageerror', lambda error: failures.append(str(error)))
+                    page.set_default_timeout(15000)
+                    page.on('pageerror', lambda error: failures.append((page.url.split('?')[0], str(error))))
                     if role in ['Agent', 'Agent Manager']:
                         page.goto(base_url+'/helpdesk/operations', wait_until='domcontentloaded')
                         page.get_by_role('heading', name='Operations', exact=True).wait_for(timeout=30000)
@@ -101,12 +106,38 @@ def main(site, base_url, output):
                     if role in ['Sales User','Sales Manager']:
                         page.goto(base_url+'/app/mcx-sales-workspace', wait_until='networkidle')
                         page.locator('.mcx-members-content').first.wait_for()
-                        print(role, 'workspace', page.locator('.mcx-sales-workspace').inner_text()[:200],flush=True)
+                        assert 'could not' not in page.locator('.mcx-sales-workspace').inner_text().lower()
+                    if not external:
+                        page.set_viewport_size({'width': 1440, 'height': 1000})
+                        checked = set()
+                        destinations = [item['href'] for item in items]
+                        if role in ['Agent', 'Sales User', 'Sales Manager']:
+                            destinations.extend(r['url'] for r in ready)
+                        for href in destinations:
+                            if href in checked:
+                                continue
+                            checked.add(href)
+                            try:
+                                if href.endswith('/Member%20360%20History'):
+                                    href += '?' + urlencode({'customer': frappe.db.get_value('HD Customer', {}, 'name')})
+                                page.goto(base_url + href, wait_until='domcontentloaded')
+                                if href.startswith('/app/'):
+                                    page.wait_for_function('window.frappe?.boot && !!document.querySelector(".page-container:not(.hide) .page-head")', timeout=8000)
+                                else:
+                                    page.locator('body').filter(has_text='Tickets').first.wait_for(timeout=8000)
+                                page.wait_for_timeout(450)
+                                body = page.locator('body').inner_text()
+                                if any(t in body.lower() for t in ['not permitted', 'permission error', 'page not found', 'server error', 'not authorized', 'could not be loaded', 'insufficient permission']):
+                                    failures.append((href.split('?')[0], 'Access or loading error'))
+                                else:
+                                    print('OPEN',role,href.split('?')[0],page.title(),flush=True)
+                            except Exception as error:
+                                failures.append((href.split('?')[0], type(error).__name__))
                     assert not failures, (role, failures)
-                    results.append({'role': role, 'hub_status': hub.status_code, 'links': labels, 'ui': 'passed'})
+                    results.append({'role': role, 'hub_status': hub.status_code, 'links': labels, 'ui': 'passed', 'destinations': sorted(checked) if not external else [], 'reports': [r['name'] for r in ready] if not external and role != 'Report Manager' else []})
                     print('PASS', role, 'navigation and frontend', flush=True)
                     context.close()
-                    session.get(base_url+'/api/method/logout', timeout=30)
+                    session.close()
             finally:
                 browser.close()
         (output/'results.json').write_text(json.dumps(results, indent=2))
