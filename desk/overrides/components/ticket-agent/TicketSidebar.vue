@@ -1,5 +1,5 @@
 <template>
-  <Resizer class="flex flex-col border-s h-full overflow-hidden" side="right">
+  <Resizer class="mcx-ticket-tools flex flex-col border-s h-full overflow-hidden" side="right">
     <TicketDetailsTab class="min-h-0 flex-1" />
     <div
       class="min-h-0 max-h-[45%] space-y-3 overflow-y-auto border-t border-outline-gray-1 px-4 py-3"

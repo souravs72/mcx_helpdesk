@@ -92,3 +92,43 @@
 	color: var(--mcx-hero);
 	border-color: transparent;
 }
+
+/* Native Frappe results, chart, filters and export controls. */
+#page-query-report {
+	--mcx-report-panel: #fffdf8;
+	--mcx-report-tint: #e8efe8;
+	--mcx-report-line: #d8d5c8;
+	--mcx-report-ink: #13484c;
+}
+[data-theme="dark"] #page-query-report {
+	--mcx-report-panel: #1c2a2e;
+	--mcx-report-tint: #26383a;
+	--mcx-report-line: #465b60;
+	--mcx-report-ink: #a9e4dc;
+}
+#page-query-report :is(.page-form, .chart-wrapper, .report-wrapper, .report-summary) {
+	border: 1px solid var(--mcx-report-line);
+	border-radius: .8rem;
+	background-color: var(--mcx-report-panel);
+}
+#page-query-report :is(.page-form, .chart-wrapper, .report-summary) {
+	margin-block-end: .75rem;
+}
+#page-query-report .report-wrapper {
+	padding: .4rem;
+}
+#page-query-report .dt-header .dt-cell {
+	background-color: var(--mcx-report-tint);
+	color: var(--mcx-report-ink);
+}
+#page-query-report .report-summary .summary-item {
+	border-color: var(--mcx-report-line);
+}
+#page-query-report .page-title h3 {
+	color: var(--mcx-report-ink);
+	font-family: Georgia, serif;
+}
+#page-query-report :is(a, button, input, select):focus-visible {
+	outline: 2px solid var(--mcx-report-ink);
+	outline-offset: 2px;
+}
