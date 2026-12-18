@@ -73,7 +73,7 @@ async function loadSuggestion() {
   summary.value = null;
   try {
     suggestion.value = await call("mcx_helpdesk.api.ai.get_suggested_reply", {
-      ticket_id: String(ticket.doc.name),
+      ticket_id: String(ticket.value.doc.name),
     });
   } catch (e) {
     toast.error(__("AI Assist could not complete the request."));
@@ -87,7 +87,7 @@ async function loadSummary() {
   suggestion.value = null;
   try {
     const res = await fetch(
-      `/api/method/mcx_helpdesk.api.ai.get_ticket_summary?ticket_id=${encodeURIComponent(String(ticket.doc.name))}`,
+      `/api/method/mcx_helpdesk.api.ai.get_ticket_summary?ticket_id=${encodeURIComponent(String(ticket.value.doc.name))}`,
       { credentials: "include" }
     );
     const data = await res.json();
@@ -110,7 +110,7 @@ async function useSuggestedReply() {
     if (suggestionId) {
       try {
         await call("mcx_helpdesk.api.ai.mark_reply_inserted", {
-          ticket_id: String(ticket.doc.name),
+          ticket_id: String(ticket.value.doc.name),
           suggestion_id: suggestionId,
         });
       } catch {
