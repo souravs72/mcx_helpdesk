@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
+from helpdesk.utils import is_agent, is_agent_manager
 
 INTERNAL_ROLES = {
 	"Agent",
@@ -69,9 +70,14 @@ def _visible_items(roles: set[str]) -> list[dict]:
 		roles_by_parent.setdefault(role_row.parent, set()).add(role_row.role)
 
 	items = []
+	agent = is_agent()
 	for row in rows:
 		allowed_roles = roles_by_parent.get(row.name, set())
 		if "System Manager" not in roles and not roles.intersection(allowed_roles):
+			continue
+		if row.target_type == "Helpdesk Route" and (not agent or (row.target == "SupervisorBoard" and not is_agent_manager())):
+			continue
+		if row.target_type == "Desk Page" and not frappe.get_cached_doc("Page", row.target).is_permitted():
 			continue
 		href = _href(row.target_type, row.target)
 		if not href:
