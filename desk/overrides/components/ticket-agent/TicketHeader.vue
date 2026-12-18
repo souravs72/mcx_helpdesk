@@ -141,7 +141,7 @@ import { IndicatorIcon } from "@/components/icons";
 import ReassignmentDialog from "@/components/ticket-agent/ReassignmentDialog.vue";
 import StatusReasonDialog from "@/components/ticket-agent/StatusReasonDialog.vue";
 import TicketSubjectModal from "@/components/ticket-agent/TicketSubjectModal.vue";
-const { isAdmin } = useAuthStore();
+const authStore = useAuthStore();
 const { $dialog } = globalStore();
 
 defineProps({
@@ -278,7 +278,7 @@ function updateField(fieldname: string, value: string, callback = () => {}) {
 
 function handleDeleteTicket() {
   $dialog({
-    title: __(`Delete ticket #${ticket?.value?.name}`),
+    title: __("Delete ticket #{0}", [ticket.value.doc.name]),
     message: __(
       "Are you sure you want to delete this ticket? This is an irreversible action and cannot be undone."
     ),
@@ -297,7 +297,7 @@ function handleDeleteTicket() {
               router.push({ name: "TicketsAgent" });
             })
             .catch((err: any) => {
-              toast.error(err || __("Failed to delete ticket."));
+              toast.error(err?.messages?.[0] || __("Failed to delete ticket."));
             });
           close();
         },
@@ -346,7 +346,8 @@ const defaultActions = computed(() => {
 });
 
 const deleteAction = computed(() => {
-  if (!isAdmin) return [];
+  // Match Helpdesk’s delete_ticket endpoint, which only allows Administrator.
+  if (authStore.userId !== "Administrator") return [];
   return [
     {
       group: __("Default actions"),
