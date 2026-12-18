@@ -100,7 +100,14 @@ def walkthrough():
 			_step("Review AI outcomes", "Show recorded classification and draft outcomes.", "/app/query-report/AI%20Effectiveness"),
 		]),
 	]
-	return {"run": current["run"], "impersonating": bool(frappe.session.data.get("impersonated_by")),
+	readiness = []
+	if presenter:
+		readiness = [
+			{"label": _("Pending approval"), "ready": bool(approval and frappe.db.get_value("MCX Ticket Approval", approval, "status") == "Pending")},
+			{"label": _("Archive snapshot"), "ready": bool(tickets["archive"] and frappe.db.exists("MCX Ticket Archive", tickets["archive"]))},
+			{"label": _("Active legal hold"), "ready": bool(hold and frappe.db.get_value("MCX Legal Hold", hold, "active"))},
+		]
+	return {"run": current["run"], "readiness": readiness, "impersonating": bool(frappe.session.data.get("impersonated_by")),
 		"can_reset": presenter and bool(policy), "sections": [
 		{"role": _(role), "account": address(person) if presenter and person else None, "steps": steps,
 			"can_switch": _can_switch(person) if presenter and person else False}

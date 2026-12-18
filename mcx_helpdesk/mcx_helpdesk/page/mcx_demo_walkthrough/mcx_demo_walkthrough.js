@@ -29,6 +29,7 @@ frappe.pages["mcx-demo-walkthrough"].on_page_load = function (wrapper) {
 			return;
 		}
 		activeRole = role.role;
+		renderReadiness();
 		const controls = $("<div class='mcx-role-select'>").appendTo(content);
 		$("<label for='mcx-demo-role'>").text(__("Walkthrough role")).appendTo(controls);
 		const select = $("<select class='form-control' id='mcx-demo-role'>").appendTo(controls);
@@ -68,6 +69,18 @@ frappe.pages["mcx-demo-walkthrough"].on_page_load = function (wrapper) {
 		$("<h2>").text(__("Repeat the demo")).appendTo(reset);
 		$("<p>").text(__("Start fresh approval, archive and hold scenarios. Previous records remain available in Desk.")).appendTo(reset);
 		$("<button type='button' class='btn btn-default mcx-action'>").text(__("Start a new run")).on("click", confirmReset).appendTo(reset);
+	}
+
+	function renderReadiness() {
+		if (!current.readiness?.length) return;
+		const summary = $("<section class='mcx-section' aria-labelledby='mcx-readiness'>").appendTo(content);
+		$("<h2 id='mcx-readiness'>").text(__("Demo readiness")).appendTo(summary);
+		const items = $("<ul class='mcx-grid list-unstyled'>").appendTo(summary);
+		for (const check of current.readiness) {
+			const item = $("<li class='mcx-card'>").appendTo(items);
+			$("<strong>").text(check.label).appendTo(item);
+			$("<span>").text(check.ready ? __("Ready") : __("Start a new run")).appendTo(item);
+		}
 	}
 
 	function switchRole(role) {

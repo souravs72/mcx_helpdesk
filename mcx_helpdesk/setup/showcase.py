@@ -128,7 +128,7 @@ def setup_showcase():
 	# Frappe sets owner on insertion to the seeding session user.
 	if event.owner == "Administrator":
 		event.db_set("owner", address("sales"))
-	if not event.event_category:
+	if event.owner == address("sales") and event.event_category in (None, "", "Event"):
 		event.event_category = "Meeting"
 		event.save(ignore_permissions=True)
 	_get_or_insert("MCX Problem", {"title": f"{PREFIX} Repeated practice order rejection"}, {
