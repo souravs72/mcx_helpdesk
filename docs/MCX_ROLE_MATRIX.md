@@ -79,3 +79,11 @@ Helpdesk email account errors. Connectors can post sanitized failure categories 
 Agent Managers and System Managers can submit connector failure events. Site-side events
 capture neither contact data nor message payloads. Failures before reaching the site require
 connector reporting.
+
+## Ticket deletion
+
+System Managers can choose allowed roles in **MCX Ticket Deletion Settings**.
+The site currently allows System Manager. A listed role applies to internal users
+who can already read the ticket. Administrator retains access. Helpdesk confirms
+the action before submitting it. The server checks the current role, legal holds,
+child tickets and Frappe document links before allowing deletion.
