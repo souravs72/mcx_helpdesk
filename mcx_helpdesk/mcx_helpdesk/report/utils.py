@@ -61,7 +61,7 @@ def get_catalogue() -> list[dict]:
 	{
 		"sow_no": 6,
 		"name": "Member 360 History",
-		"content": _("All tickets, replies and status history for a member"),
+		"content": _("Ticket history and current status for a member"),
 		"users": _("Support, Sales"),
 		"available": True,
 	},

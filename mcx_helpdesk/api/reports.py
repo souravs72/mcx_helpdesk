@@ -19,6 +19,12 @@ from mcx_helpdesk.mcx_helpdesk.report.utils import (
 def _with_url(row: dict, section: str) -> dict:
 	item = dict(row)
 	item["section"] = section
+	if item.get("available"):
+		report = frappe.get_cached_doc("Report", item["name"]) if frappe.db.exists("Report", item["name"]) else None
+		item["available"] = bool(
+			report and not report.disabled and report.is_permitted()
+			and frappe.has_permission(report.ref_doctype, "report")
+		)
 	item["url"] = (
 		"/app/query-report/" + quote(item["name"]) if item.get("available") else None
 	)
