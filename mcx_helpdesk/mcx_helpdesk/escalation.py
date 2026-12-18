@@ -15,6 +15,8 @@ from mcx_helpdesk.constants import PRIORITY_LADDER
 
 def on_ticket_update(doc, method=None):
 	"""Escalate immediately when agreement_status transitions to Failed on save."""
+	if doc.get("parent_ticket"):
+		return
 	if not doc.has_value_changed("agreement_status"):
 		return
 	if doc.agreement_status != "Failed":
@@ -56,13 +58,16 @@ def reset_recovered_tickets():
 
 
 def process_new_breaches():
+	filters = {
+		"agreement_status": "Failed",
+		"status_category": "Open",
+		"mcx_sla_breach_escalated": 0,
+	}
+	if frappe.db.has_column("HD Ticket", "parent_ticket"):
+		filters["parent_ticket"] = ["is", "not set"]
 	tickets = frappe.get_all(
 		"HD Ticket",
-		filters={
-			"agreement_status": "Failed",
-			"status_category": "Open",
-			"mcx_sla_breach_escalated": 0,
-		},
+		filters=filters,
 		pluck="name",
 	)
 	for ticket_name in tickets:
@@ -78,19 +83,35 @@ def process_reescalations():
 	settings = _escalation_settings()
 	reescalate_hours = settings.reescalate_after_hours or 4
 	cutoff = add_to_date(now_datetime(), hours=-reescalate_hours, as_datetime=True)
-	tickets = frappe.db.sql(
-		"""
-		SELECT name, agent_group, mcx_escalation_level
-		FROM `tabHD Ticket`
-		WHERE agreement_status = 'Failed'
-		  AND status_category = 'Open'
-		  AND IFNULL(mcx_sla_breach_escalated, 0) = 1
-		  AND IFNULL(mcx_escalation_level, 0) > 0
-		  AND mcx_last_escalated_on <= %(cutoff)s
-		""",
-		{"cutoff": cutoff},
-		as_dict=True,
-	)
+	if frappe.db.has_column("HD Ticket", "parent_ticket"):
+		tickets = frappe.db.sql(
+			"""
+			SELECT name, agent_group, mcx_escalation_level
+			FROM `tabHD Ticket`
+			WHERE agreement_status = 'Failed'
+			  AND status_category = 'Open'
+			  AND IFNULL(mcx_sla_breach_escalated, 0) = 1
+			  AND IFNULL(mcx_escalation_level, 0) > 0
+			  AND IFNULL(parent_ticket, '') = ''
+			  AND mcx_last_escalated_on <= %(cutoff)s
+			""",
+			{"cutoff": cutoff},
+			as_dict=True,
+		)
+	else:
+		tickets = frappe.db.sql(
+			"""
+			SELECT name, agent_group, mcx_escalation_level
+			FROM `tabHD Ticket`
+			WHERE agreement_status = 'Failed'
+			  AND status_category = 'Open'
+			  AND IFNULL(mcx_sla_breach_escalated, 0) = 1
+			  AND IFNULL(mcx_escalation_level, 0) > 0
+			  AND mcx_last_escalated_on <= %(cutoff)s
+			""",
+			{"cutoff": cutoff},
+			as_dict=True,
+		)
 	for row in tickets:
 		max_level = _max_escalation_level()
 		if (row.mcx_escalation_level or 0) >= max_level:
@@ -132,6 +153,8 @@ def apply_escalation(ticket_name: str):
 
 def _apply_escalation(ticket_name: str):
 	doc = frappe.get_doc("HD Ticket", ticket_name)
+	if doc.get("parent_ticket"):
+		return
 	if doc.agreement_status != "Failed" or doc.status_category != "Open":
 		return
 	if doc.get("mcx_sla_breach_escalated"):
@@ -253,13 +276,13 @@ def _max_escalation_level() -> int:
 
 
 def _log_escalation(ticket_name: str, target: dict, level: int, changes: list[str]):
-	from helpdesk.helpdesk.doctype.hd_ticket_activity.hd_ticket_activity import log_ticket_activity
-
+	# HD Ticket Activity is deprecated in Helpdesk 16.3; the feed is Info comments.
 	detail = ", ".join(changes) if changes else "no field changes"
-	log_ticket_activity(
-		ticket_name,
-		f"SLA breach escalation (Level {level} — {target['level']}): {detail}",
-	)
+	content = f"SLA breach escalation (Level {level} — {target['level']}): {detail}"
+	try:
+		frappe.get_doc("HD Ticket", ticket_name).add_comment("Info", content)
+	except Exception:
+		frappe.log_error(title="MCX SLA Escalation Log Failed", message=frappe.get_traceback())
 
 
 def _queue_escalation_emails(ticket_name: str, target: dict, level: int, changes: list[str]):
@@ -313,7 +336,7 @@ def _send_escalation_email(doc, target: dict, level: int, changes: list[str]):
 
 def _send_customer_notification_email(doc, target: dict, level: int):
 	"""Customer-facing update at each escalation step — no internal L-level jargon."""
-	if not doc.raised_by:
+	if doc.get("parent_ticket") or not doc.raised_by:
 		return
 
 	contact_name = frappe.utils.escape_html(doc.contact_display or "Customer")

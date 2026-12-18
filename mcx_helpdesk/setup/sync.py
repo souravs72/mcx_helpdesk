@@ -23,6 +23,7 @@ from mcx_helpdesk.setup.install import (
 	ensure_default_sla,
 	ensure_issue_types,
 	ensure_labels,
+	ensure_revoked_status,
 	ensure_sub_issue_field_dependency,
 	ensure_sub_issue_types,
 	ensure_ticket_template_field,
@@ -40,6 +41,7 @@ def sync_mcx_helpdesk():
 
 	ensure_custom_fields()
 	ensure_custom_field_metadata()
+	ensure_revoked_status()
 	ensure_labels()
 	ensure_issue_types()
 	ensure_sub_issue_types()
@@ -57,6 +59,9 @@ def sync_mcx_helpdesk():
 	ensure_automation_setup()
 	ensure_classification_setup()
 	ensure_faq_setup()
+	from mcx_helpdesk.setup.crm import ensure_crm_organization_tickets_script
+
+	ensure_crm_organization_tickets_script()
 
 	frappe.db.commit()
 	_clear_caches()

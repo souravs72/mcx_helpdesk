@@ -128,6 +128,9 @@ def _ensure_existing_supervisor_agents():
 
 def ensure_hd_escalation_rules():
 	"""Sync native HD Escalation Rules from MCX Escalation Settings (L1 per team)."""
+	# Helpdesk v16 dropped HD Escalation Rule; MCX Escalation Rule is the live matrix.
+	if not frappe.db.exists("DocType", "HD Escalation Rule"):
+		return
 	if not frappe.db.exists("DocType", "MCX Escalation Settings"):
 		return
 	if not frappe.db.exists("MCX Escalation Settings", "MCX Escalation Settings"):

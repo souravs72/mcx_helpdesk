@@ -8,6 +8,7 @@ from mcx_helpdesk.mcx_helpdesk.sla_alerts import (
 	SLA_RISK_CRITICAL,
 	SLA_RISK_NONE,
 	SLA_RISK_WARNING,
+	_log_activity,
 	_risk_level_for_pct,
 )
 from mcx_helpdesk.mcx_helpdesk.sla_settings import get_sla_alert_settings
@@ -27,3 +28,25 @@ class TestSlaAlerts(FrappeTestCase):
 		self.assertIn("warning_threshold_pct", settings)
 		self.assertIn("critical_threshold_pct", settings)
 		self.assertLess(settings["warning_threshold_pct"], settings["critical_threshold_pct"])
+
+	def test_log_activity_writes_info_comment(self):
+		ticket = frappe.get_doc(
+			{
+				"doctype": "HD Ticket",
+				"subject": "SLA activity log",
+				"description": "SLA activity log",
+			}
+		)
+		ticket.insert()
+		_log_activity(ticket.name, "Warning", "First Response", 77.0, 7)
+		content = frappe.db.get_value(
+			"Comment",
+			{
+				"reference_doctype": "HD Ticket",
+				"reference_name": ticket.name,
+				"comment_type": "Info",
+			},
+			"content",
+		)
+		self.assertIn("Proactive SLA alert", content or "")
+		self.assertIn("77", content or "")

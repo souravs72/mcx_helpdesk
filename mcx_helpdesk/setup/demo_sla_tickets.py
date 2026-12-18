@@ -26,17 +26,20 @@ DEMO_SLA_TICKETS = [
 		"description": "Demo ticket kept open near the SLA warning threshold for supervisor board and dashboard demos.",
 		"scenario": "warning",
 		"target_pct": 77,
+		"office_tier": "Front Office",
 	},
 	{
 		"subject": f"{DEMO_SLA_PREFIX} Critical — trading terminal slow during market hours",
 		"description": "Demo ticket kept open near the SLA critical threshold for live-queue and agent banner demos.",
 		"scenario": "critical",
 		"target_pct": 92,
+		"office_tier": "Middle Office",
 	},
 	{
 		"subject": f"{DEMO_SLA_PREFIX} Breached — portal access still blocked (L2 escalated)",
 		"description": "Demo ticket with failed first-response SLA, escalated to department head for breach and escalation demos.",
 		"scenario": "breached_l2",
+		"office_tier": "Back Office",
 	},
 ]
 
@@ -117,6 +120,15 @@ def _create_demo_ticket(spec: dict) -> str:
 		}
 	)
 	ticket.insert(ignore_permissions=True)
+	office_tier = spec.get("office_tier")
+	if office_tier and frappe.db.has_column("HD Ticket", "mcx_office_tier"):
+		frappe.db.set_value(
+			"HD Ticket",
+			ticket.name,
+			"mcx_office_tier",
+			office_tier,
+			update_modified=False,
+		)
 
 	scenario = spec["scenario"]
 	if scenario in ("warning", "critical"):

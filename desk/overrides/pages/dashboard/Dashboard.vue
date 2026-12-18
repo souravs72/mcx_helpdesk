@@ -31,12 +31,24 @@
 
       <!-- Department -->
       <div v-if="isManager" class="w-44">
-        <Autocomplete :options="teamList.data || []" :placeholder="__('All Departments')" v-model="selectedTeamOption" />
+        <Combobox
+          :options="teamOptions"
+          :placeholder="__('All Departments')"
+          :aria-label="__('Department')"
+          trigger="button"
+          v-model="selectedTeam"
+        />
       </div>
 
       <!-- Agent (By Agent tab only) -->
       <div v-if="isManager && activeTab === 'agent'" class="w-52">
-        <Autocomplete :options="agentList.data || []" :placeholder="agentListPlaceholder" v-model="selectedAgentOption" />
+        <Combobox
+          :options="agentList.data || []"
+          :placeholder="agentListPlaceholder"
+          :aria-label="__('Agent')"
+          trigger="button"
+          v-model="selectedAgentModel"
+        />
       </div>
 
       <button
@@ -79,13 +91,16 @@
           <KpiStrip v-else :cards="managerPeriodCards" />
         </div>
 
-        <div v-if="trendData.loading || visibleTrendCharts.length || masterData.loading || visibleMasterCharts.length" class="mb-4">
-          <div v-if="trendData.loading || visibleTrendCharts.length" class="grid grid-cols-1 gap-4 mb-4">
-            <ChartCard v-for="(chart, i) in visibleTrendCharts" :key="'t'+i" :chart="chart" />
-            <SkeletonLoader v-if="trendData.loading" :variants="['bar-chart']" :bar-chart-count="1" :loading="true" />
+        <div v-if="trendData.loading || allTrendCharts.length || masterData.loading || visibleMasterCharts.length || (isManager && (tagData.loading || allTagCharts.length))" class="mb-4">
+          <div v-if="trendData.loading || allTrendCharts.length" class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            <template v-for="(chart, i) in allTrendCharts" :key="'t'+i">
+              <ChartCard v-if="!isChartEmpty(chart)" :chart="chart" />
+              <ChartEmpty v-else :title="chart.title" />
+            </template>
+            <SkeletonLoader v-if="trendData.loading" :variants="['bar-chart']" :bar-chart-count="2" :loading="true" />
           </div>
 
-          <div v-if="masterData.loading || visibleMasterCharts.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div v-if="masterData.loading || visibleMasterCharts.length" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <ChartCard
               v-for="(chart, i) in visibleMasterCharts"
               :key="'m'+i"
@@ -93,6 +108,14 @@
               :class="masterChartSpanClass(chart)"
             />
             <SkeletonLoader v-if="masterData.loading" :variants="['bar-chart']" :bar-chart-count="2" :loading="true" />
+          </div>
+
+          <div v-if="isManager && (tagData.loading || allTagCharts.length)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <template v-for="(chart, i) in allTagCharts" :key="'g'+i">
+              <ChartCard v-if="!isChartEmpty(chart)" :chart="chart" />
+              <ChartEmpty v-else :title="chart.title" />
+            </template>
+            <SkeletonLoader v-if="tagData.loading" :variants="['bar-chart']" :bar-chart-count="2" :loading="true" />
           </div>
         </div>
 
@@ -207,9 +230,17 @@
 <script setup lang="ts">
 import { useAuthStore } from "@/stores/auth";
 import {
-  Autocomplete, AxisChart, DateRangePicker, DonutChart,
-  Dropdown, ListFooter, TabButtons, createResource, dayjs, usePageMeta, Tooltip,
+  Combobox,
+  DateRangePicker,
+  Dropdown,
+  TabButtons,
+  createResource,
+  dayjs,
+  usePageMeta,
+  Tooltip,
 } from "frappe-ui";
+import { BarChart, DonutChart as FuDonutChart } from "frappe-ui/charts";
+import { AxisChart, DonutChart, ListFooter } from "frappe-ui/experimental";
 import { useScreenSize } from "@/composables/screen";
 import { useStorage } from "@vueuse/core";
 import { computed, defineComponent, h, onMounted, reactive, ref, watch } from "vue";
@@ -322,14 +353,16 @@ const teamList = createResource({
   auto: isManager,
 });
 
-const selectedTeamOption = computed({
-  get: () => {
-    if (!filters.team) return null;
-    const list = (teamList.data as any[]) || [];
-    return list.find((o) => o.value === filters.team) ?? { value: filters.team, label: filters.team };
-  },
-  set: (opt: { value: string; label: string } | null) => {
-    filters.team = opt?.value ?? null;
+const teamOptions = computed(() => [
+  { label: __("All Departments"), value: "" },
+  ...((teamList.data as { label: string; value: string }[]) || []),
+]);
+
+// frappe-ui Combobox v-model is the option value (a string), not {label, value}.
+const selectedTeam = computed({
+  get: () => filters.team,
+  set: (val: unknown) => {
+    filters.team = comboboxString(val);
     selectedAgent.value = null;
   },
 });
@@ -345,13 +378,21 @@ const agentListPlaceholder = computed(() =>
   filters.team ? `${__("Agent in")} ${filters.team}` : __("Select Agent")
 );
 
-const selectedAgentOption = computed({
-  get: () => {
-    if (!selectedAgent.value) return null;
-    const list = (agentList.data as any[]) || [];
-    return list.find((o) => o.value === selectedAgent.value) ?? { value: selectedAgent.value, label: selectedAgent.value };
+function comboboxString(val: unknown): string | null {
+  if (val == null || val === "") return null;
+  if (typeof val === "string") return val;
+  if (typeof val === "object" && val !== null && "value" in val) {
+    const inner = (val as { value: unknown }).value;
+    return typeof inner === "string" && inner ? inner : null;
+  }
+  return null;
+}
+
+const selectedAgentModel = computed({
+  get: () => selectedAgent.value,
+  set: (val: unknown) => {
+    selectedAgent.value = comboboxString(val);
   },
-  set: (opt: { value: string; label: string } | null) => { selectedAgent.value = opt?.value ?? null; },
 });
 
 const selectedAgentName = computed(() => {
@@ -386,15 +427,16 @@ const pageTitle = computed(() => {
 });
 
 const agentActionTypes = [
-  { value: "upcoming_sla", label: __("SLA Alerts") },
-  { value: "pending",      label: __("Awaiting Response") },
   { value: "my_open",      label: __("My Open") },
+  { value: "pending",      label: __("Awaiting Response") },
+  { value: "upcoming_sla", label: __("SLA Alerts") },
   { value: "new_tickets",  label: __("Recently Assigned") },
 ];
 const agentDrilldownActionTypes = [
+  { value: "my_open",      label: __("Open") },
+  { value: "escalated",    label: __("Escalated") },
   { value: "upcoming_sla", label: __("SLA Alerts") },
   { value: "pending",      label: __("Awaiting Response") },
-  { value: "my_open",      label: __("Open") },
 ];
 const managerActionTypes = [
   { value: "unassigned", label: __("Unassigned") },
@@ -404,14 +446,15 @@ const managerActionTypes = [
   { value: "escalated",  label: __("Escalated") },
 ];
 
-const agentActionTab = ref("upcoming_sla");
+const agentActionTab = ref("my_open");
 const managerActionTab = ref("unassigned");
 
 const periodLabel = computed(() => preset.value || __("Selected period"));
 const managerPeriodCards = computed(() => (numberCards.data as any[]) || []);
 
 function masterChartSpanClass(chart: any) {
-  if (chart?.type === "axis" && (chart?.data?.length ?? 0) > 4) {
+  const rows = chart?.data?.length ?? 0;
+  if ((chart?.type === "axis" || chart?.type === "bar") && rows > 4) {
     return "md:col-span-2";
   }
   return "";
@@ -420,15 +463,22 @@ function masterChartSpanClass(chart: any) {
 // ── Chart helpers ─────────────────────────────────────────────────────────────
 function isChartEmpty(chart: any) {
   if (!chart?.data?.length) return true;
-  if (chart.type === "pie") {
-    const col = chart.valueColumn || "count";
+  if (chart.type === "pie" || chart.type === "donut") {
+    const col = chart.value || chart.valueColumn || "count";
     return chart.data.filter((r: any) => Number(r[col]) > 0).length <= 1;
   }
+  // Helpdesk bar / MCX axis: empty when every non-date value is 0/null
   return chart.data.every((row: any) =>
     Object.entries(row).filter(([k]) => k !== "date").every(([, v]) => v === null || v === 0)
   );
 }
+
+/** Helpdesk bar/donut use frappe-ui/charts; local agent/dept charts use experimental axis/pie. */
 function makeChart(chart: any) {
+  if (chart.type === "bar" || chart.type === "donut") {
+    const { type, key: _key, title: _title, subtitle: _subtitle, ...props } = chart;
+    return h(type === "donut" ? FuDonutChart : BarChart, props);
+  }
   const { title: _title, subtitle: _subtitle, ...rest } = chart;
   const cfg = { ...rest, colors: COLORS };
   if (cfg.type === "axis") {
@@ -453,7 +503,7 @@ function makeChart(chart: any) {
     }
     return h(AxisChart, { config: cfg });
   }
-  if (cfg.type === "pie")  return h(DonutChart, { config: cfg });
+  if (cfg.type === "pie") return h(DonutChart, { config: cfg });
   return null;
 }
 
@@ -474,6 +524,11 @@ const masterData = createResource({
   url: "helpdesk.api.dashboard.get_dashboard_data",
   cache: ["Mcx", "MasterData"],
   makeParams: () => ({ dashboard_type: "master", filters: orgFilters.value }),
+});
+const tagData = createResource({
+  url: "helpdesk.api.dashboard.get_dashboard_data",
+  cache: ["Mcx", "TagData"],
+  makeParams: () => ({ dashboard_type: "tags", filters: orgFilters.value }),
 });
 const leaderboardPageLength = ref(DEFAULT_PAGE_LENGTH);
 const deptPageLength = ref(DEFAULT_PAGE_LENGTH);
@@ -539,7 +594,7 @@ const deptBarChart = computed(() => {
     xAxis: { key: "dept", type: "category", title: "Department" },
     yAxis: { title: "Tickets" },
     y2Axis: { title: "SLA %", yMin: 0, yMax: 100 },
-    data: rows.map(r => ({ dept: r.dept, Tickets: r.total, "SLA %": r.sla_rate_pct })),
+    data: rows.map(r => ({ dept: r.dept, Tickets: r.total, "SLA %": r.sla_rate_pct ?? 0 })),
     series: [
       { name: "Tickets", type: "bar" },
       { name: "SLA %", type: "line", axis: "y2", showDataPoints: true },
@@ -547,12 +602,12 @@ const deptBarChart = computed(() => {
   };
 });
 
-const visibleTrendCharts = computed(() =>
-  ((trendData.data as any[]) || []).filter((chart) => !isChartEmpty(chart))
-);
+/** Keep Feedback Trend / tags even when empty — Helpdesk shows empty copy, not a blank slot. */
+const allTrendCharts = computed(() => (trendData.data as any[]) || []);
 const visibleMasterCharts = computed(() =>
   ((masterData.data as any[]) || []).filter((chart) => !isChartEmpty(chart))
 );
+const allTagCharts = computed(() => (tagData.data as any[]) || []);
 
 // ── Drill-down ────────────────────────────────────────────────────────────────
 function drillToAgent(email: string) {
@@ -567,6 +622,7 @@ function reloadOrg() {
   numberCards.reload();
   trendData.reload();
   masterData.reload();
+  if (isManager) tagData.reload();
   leaderboard.reload();
 }
 function reloadAgent() { if (agentTargetEmail.value) agentStats.reload(); }
@@ -601,7 +657,12 @@ watch(activeTab, (tab) => {
   else if (tab === "dept")  { resetDeptPagination(); deptStats.reload(); resetLeaderboardPagination(); leaderboard.reload(); }
 });
 
-watch(selectedAgent, (v) => { if (v) reloadAgent(); });
+watch(selectedAgent, (v) => {
+  if (v) {
+    agentActionTab.value = "my_open";
+    reloadAgent();
+  }
+});
 
 onMounted(() => {
   if (!isManager) { agentStats.reload(); return; }
@@ -643,7 +704,7 @@ const ChartCard = defineComponent({
             c.subtitle ? h("div", { class: "text-xs text-ink-gray-5 mt-0.5" }, c.subtitle) : null,
           ]),
         ]),
-        h("div", { class: ["p-3", c.type === "pie" ? "min-h-80" : "min-h-72"] }, [makeChart(c)]),
+        h("div", { class: ["p-3", (c.type === "pie" || c.type === "donut") ? "min-h-80" : "min-h-72"] }, [makeChart(c)]),
       ]);
     };
   },
@@ -725,10 +786,13 @@ const KpiStrip = defineComponent({
           ]),
           h("div", [
             h("div", { class: "text-2xl font-bold leading-none", style: s.val || "color:#111827;" }, [
-              String(c.value),
-              c.suffix ? h("span", { class: "text-sm font-normal ml-0.5", style: "color:#9CA3AF;" }, c.suffix) : null,
+              kpiDisplayValue(c.value),
+              c.suffix && c.value != null && c.value !== ""
+                ? h("span", { class: "text-sm font-normal ml-0.5", style: "color:#9CA3AF;" }, c.suffix)
+                : null,
             ]),
             h("div", { class: "text-xs mt-1 truncate", style: "color:#6B7280;", title: c.title }, c.title),
+            kpiDeltaLine(c),
           ]),
         ])
       );
@@ -738,8 +802,34 @@ const KpiStrip = defineComponent({
   },
 });
 
+/** Helpdesk NumberCard period delta: green/red depending on negativeIsBetter. */
+function kpiDeltaLine(card: any) {
+  if (card.delta == null || card.delta === "") return null;
+  const negativeIsBetter = Boolean(card.negativeIsBetter);
+  const deltaNum = Number(card.delta);
+  const improved = negativeIsBetter ? deltaNum < 0 : deltaNum > 0;
+  const worsened = negativeIsBetter ? deltaNum > 0 : deltaNum < 0;
+  const color = improved ? "#15803D" : worsened ? "#B91C1C" : "#6B7280";
+  const sign = deltaNum > 0 ? "+" : "";
+  const suffix = card.deltaSuffix || "";
+  const caption = card.deltaCaption ? ` ${card.deltaCaption}` : "";
+  return h(
+    "div",
+    { class: "text-[11px] mt-1 tabular-nums truncate", style: `color:${color};` },
+    `${sign}${card.delta}${suffix}${caption}`
+  );
+}
+
 // ── SlaBar ────────────────────────────────────────────────────────────────────
-function slaBar(pct: number) {
+function kpiDisplayValue(value: unknown) {
+  if (value === null || value === undefined || value === "") return "—";
+  return String(value);
+}
+
+function slaBar(pct: number | null | undefined) {
+  if (pct == null) {
+    return h("span", { style: "color:#D1D5DB;" }, "—");
+  }
   const color = pct >= 80 ? "#22C55E" : pct >= 60 ? "#F59E0B" : "#EF4444";
   const textColor = pct >= 80 ? "#15803D" : pct >= 60 ? "#92400E" : "#B91C1C";
   return h("div", { class: "flex items-center gap-2" }, [
@@ -936,7 +1026,7 @@ const AgentPeriodKpis = defineComponent({
       const f = (v: any, sfx: string) => v == null ? { value: "—", suffix: "" } : { value: v, suffix: sfx };
       const cards = [
         { title: __("Resolved"),       ...f(s.resolved_tickets, ""),       tooltip: __("Tickets resolved in selected period"), accent: "green" },
-        { title: __("SLA Rate"),       ...f(s.sla_rate_pct, "%"),          tooltip: __("% of SLA-tracked tickets fulfilled"), accent: (s.sla_rate_pct ?? 0) >= 80 ? "green" : "red" },
+        { title: __("SLA Rate"),       ...f(s.sla_rate_pct, "%"),          tooltip: __("% of SLA-tracked tickets fulfilled"), accent: s.sla_rate_pct == null ? "default" : (s.sla_rate_pct >= 80 ? "green" : "red") },
         { title: __("First Response"), ...f(s.avg_first_response_hrs, " hrs"), tooltip: __("Average first response time"), accent: "default" },
         { title: __("Resolution"),     ...f(s.avg_resolution_days, " days"),   tooltip: __("Average resolution time"), accent: "default" },
       ];
@@ -1124,14 +1214,14 @@ const LeaderboardTable = defineComponent({
                 ]),
                 h("td", { class: "px-4 py-3.5 text-right text-sm", style: "color:#374151;" }, row.total),
                 h("td", { class: "px-4 py-3.5 text-right text-sm font-medium", style: "color:#059669;" }, row.resolved),
-                h("td", { class: "px-5 py-3.5" }, slaBar(row.sla_rate_pct ?? 0)),
+                h("td", { class: "px-5 py-3.5" }, slaBar(row.sla_rate_pct)),
                 h("td", { class: "px-4 py-3.5 text-right" }, [
                   (row.breached_open ?? 0) > 0
                     ? h("span", { class: "text-xs font-bold px-2 py-0.5 rounded-full", style: "background:#FEF2F2;color:#DC2626;" }, row.breached_open)
                     : h("span", { style: "color:#D1D5DB;" }, "—"),
                 ]),
                 h("td", { class: "px-4 py-3.5 text-right flex items-center justify-end gap-1" }, [
-                  h("span", { class: "text-sm", style: "color:#6B7280;" }, row.avg_resolution_days ? `${row.avg_resolution_days}d` : "—"),
+                  h("span", { class: "text-sm", style: "color:#6B7280;" }, row.avg_resolution_days != null ? `${row.avg_resolution_days}d` : "—"),
                   props.clickable ? h(LucideChevronRight, { style: "width:14px;height:14px;color:#D1D5DB;display:inline;" }) : null,
                 ]),
               ])
@@ -1215,8 +1305,8 @@ const DeptTable = defineComponent({
                     : h("span", { style: "color:#D1D5DB;" }, "—"),
                 ]),
                 h("td", { class: "px-4 py-3.5 text-right text-sm font-medium", style: "color:#059669;" }, row.resolved),
-                h("td", { class: "px-5 py-3.5" }, slaBar(row.sla_rate_pct ?? 0)),
-                h("td", { class: "px-4 py-3.5 text-right text-sm", style: "color:#6B7280;" }, row.avg_resolution_days ? `${row.avg_resolution_days}d` : "—"),
+                h("td", { class: "px-5 py-3.5" }, slaBar(row.sla_rate_pct)),
+                h("td", { class: "px-4 py-3.5 text-right text-sm", style: "color:#6B7280;" }, row.avg_resolution_days != null ? `${row.avg_resolution_days}d` : "—"),
                 h("td", { class: "px-4 py-3.5 text-right" }, [
                   row.escalated > 0
                     ? h("span", { class: "text-xs font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1", style: "background:#FFFBEB;color:#D97706;" }, [
@@ -1243,8 +1333,22 @@ const DeptTable = defineComponent({
 
 <style scoped>
 :deep(.form-control button) {
-  @apply text-sm rounded h-7 py-1.5 border border-outline-gray-2 bg-surface-white placeholder-ink-gray-4 hover:border-outline-gray-3 hover:shadow-sm focus:bg-surface-white focus:border-outline-gray-4 focus:shadow-sm focus:ring-0 focus-visible:ring-0 text-ink-gray-8 transition-colors w-full;
+  font-size: 0.875rem;
+  border-radius: 0.375rem;
+  height: 1.75rem;
+  padding: 0.375rem 0;
+  border: 1px solid var(--outline-gray-2, #e2e2e2);
+  background: var(--surface-white, #fff);
+  color: var(--ink-gray-8, #383838);
+  width: 100%;
 }
-:deep(.form-control button > div) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:deep(.form-control div) { width: 100%; display: flex; }
+:deep(.form-control button > div) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:deep(.form-control div) {
+  width: 100%;
+  display: flex;
+}
 </style>

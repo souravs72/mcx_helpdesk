@@ -4,6 +4,7 @@
 """Shared MCX Helpdesk master data and classification rules."""
 
 TEAMS = ["Trading", "Clearing", "IT", "Compliance"]
+OFFICE_TIERS = ("Front Office", "Middle Office", "Back Office")
 
 # Helpdesk default HD Team records to disable on MCX sites (none by default).
 LEGACY_TEAMS: list[str] = []

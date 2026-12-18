@@ -51,10 +51,15 @@
             :to-emails="toEmails"
             :cc-emails="ccEmails"
             :bcc-emails="bccEmails"
-            @submit="
+            @sending="
               () => {
                 showEmailBox = false;
-                emit('update');
+              }
+            "
+            @submit="() => emit('update')"
+            @restore="
+              () => {
+                showEmailBox = true;
               }
             "
             @discard="
@@ -88,10 +93,15 @@
             :editable="showCommentBox"
             :doctype="doctype"
             placeholder="@John could you please look into this?"
-            @submit="
+            @sending="
               () => {
                 showCommentBox = false;
-                emit('update');
+              }
+            "
+            @submit="() => emit('update')"
+            @restore="
+              () => {
+                showCommentBox = true;
               }
             "
             @discard="
@@ -111,7 +121,7 @@ import { CommentTextEditor, EmailEditor, TypingIndicator } from "@/components";
 import { CommentIcon, EmailIcon } from "@/components/icons/";
 import { useDevice } from "@/composables";
 import { useScreenSize } from "@/composables/screen";
-import { useShortcut } from "@/composables/shortcuts";
+import { useShortcut } from "@helpdesk/shared/shortcuts";
 import { showCommentBox, showEmailBox } from "@/pages/ticket/modalStates";
 import { onClickOutside } from "@vueuse/core";
 import { nextTick, ref, watch } from "vue";

@@ -22,6 +22,9 @@ def setup_demo_site():
 		return
 
 	setup_demo_agents_and_teams()
+	from mcx_helpdesk.setup.crm import ensure_demo_crm_organizations
+
+	ensure_demo_crm_organizations()
 
 
 def setup_demo_agents_and_teams():

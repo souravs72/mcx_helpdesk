@@ -70,6 +70,14 @@ function buildOverrideAliases() {
 		}
 		if (rel === "router/index.ts") {
 			aliases.push({ find: "@/router", replacement: stagingPath });
+			aliases.push({
+				find: path.join(HELPDESK_SRC, "router"),
+				replacement: stagingPath,
+			});
+			aliases.push({
+				find: path.join(HELPDESK_SRC, "router/index.ts"),
+				replacement: stagingPath,
+			});
 		}
 	}
 	return aliases;
@@ -115,13 +123,38 @@ module.exports = async (env) => {
 			name: "mcx-resolve-app-entry",
 			enforce: "pre",
 			resolveId(source, importer) {
-				if (
-					source === "./App.vue" &&
-					importer &&
-					importer.replace(/\\/g, "/").includes("/desk/src/main.js")
-				) {
+				if (!importer) return null;
+				const fromMain = importer
+					.replace(/\\/g, "/")
+					.includes("/desk/src/main.js");
+				if (source === "./App.vue" && fromMain) {
 					const override = path.join(STAGING_DIR, "App.vue");
 					if (fs.existsSync(override)) return override;
+				}
+				if (
+					(source === "./router" || source === "./router/index.ts") &&
+					fromMain
+				) {
+					const override = path.join(STAGING_DIR, "router/index.ts");
+					if (fs.existsSync(override)) return override;
+				}
+				if (source.startsWith(".")) {
+					const resolved = path.resolve(path.dirname(importer), source);
+					const candidates = [resolved];
+					if (!path.extname(resolved)) {
+						for (const ext of [".vue", ".ts", ".js", ".tsx", ".jsx"]) {
+							candidates.push(resolved + ext);
+						}
+					}
+					for (const candidate of candidates) {
+						const rel = path
+							.relative(HELPDESK_SRC, candidate)
+							.split(path.sep)
+							.join("/");
+						if (rel.startsWith("..")) continue;
+						const override = path.join(STAGING_DIR, rel);
+						if (fs.existsSync(override)) return override;
+					}
 				}
 				return null;
 			},

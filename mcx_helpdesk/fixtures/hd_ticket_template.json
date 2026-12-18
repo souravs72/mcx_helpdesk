@@ -18,6 +18,13 @@
     "placeholder": "Select sub issue",
     "required": 0,
     "url_method": null
+   },
+   {
+    "fieldname": "mcx_office_tier",
+    "placeholder": "Select office",
+    "required": 0,
+    "url_method": null,
+    "visible_to": "Agents"
    }
   ],
   "modified": "2026-06-12 14:31:03.451173",

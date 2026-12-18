@@ -1,0 +1,21 @@
+{
+	"add_total_row": 0,
+	"columns": [],
+	"disabled": 0,
+	"doctype": "Report",
+	"filters": [],
+	"is_standard": "Yes",
+	"module": "MCX Helpdesk",
+	"name": "Revoked Tickets and Child-Ticket Tracker",
+	"ref_doctype": "HD Ticket",
+	"report_name": "Revoked Tickets and Child-Ticket Tracker",
+	"report_type": "Script Report",
+	"roles": [
+		{
+			"role": "Agent Manager"
+		},
+		{
+			"role": "Agent"
+		}
+	]
+}

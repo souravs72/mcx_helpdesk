@@ -15,10 +15,14 @@ from mcx_helpdesk.mcx_helpdesk.escalation import _bump_priority, apply_escalatio
 
 
 def on_ticket_created(doc, method=None):
+	if doc.get("parent_ticket"):
+		return
 	dispatch_workflow(doc.name, "Ticket Created")
 
 
 def on_ticket_updated(doc, method=None):
+	if doc.get("parent_ticket"):
+		return
 	dispatch_workflow(doc.name, "Ticket Updated")
 	if doc.has_value_changed("status"):
 		dispatch_workflow(doc.name, "Status Changed")

@@ -1,0 +1,120 @@
+<template>
+  <div class="flex flex-col h-full">
+    <LayoutHeader>
+      <template #left-header>
+        <div class="text-base font-semibold text-ink-gray-9 flex items-center gap-2">
+          <LucideClipboardList class="size-4 text-ink-gray-7" />
+          <span>{{ __("Reports") }}</span>
+        </div>
+      </template>
+    </LayoutHeader>
+
+    <div class="p-5 flex-1 overflow-y-auto bg-surface-gray-1">
+      <p class="text-sm text-ink-gray-6 mb-6 max-w-3xl">
+        {{ __("MCX MIS reports plus the official Helpdesk analytics. Open a report to filter, chart, and export to Excel, CSV or PDF.") }}
+      </p>
+
+      <div v-if="catalogue.loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div v-for="n in 9" :key="n" class="h-36 rounded-xl bg-surface-white border border-outline-gray-1 animate-pulse" />
+      </div>
+
+      <template v-else>
+        <section class="mb-8">
+          <h2 class="text-sm font-semibold text-ink-gray-8 mb-3">{{ __("MIS Reports") }}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <button
+              v-for="item in misItems"
+              :key="item.name"
+              type="button"
+              class="text-left rounded-xl border bg-surface-white p-4 flex flex-col gap-2 transition-shadow"
+              :class="item.available
+                ? 'border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer'
+                : 'border-outline-gray-1 opacity-60 cursor-default'"
+              :disabled="!item.available"
+              @click="openReport(item)"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-semibold tabular-nums" style="color:#9CA3AF;">{{ item.sow_no }}</span>
+                <span
+                  class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                  :style="item.available
+                    ? 'background:#ECFDF5;color:#047857;'
+                    : 'background:#F3F4F6;color:#6B7280;'"
+                >
+                  {{ item.available ? __("Ready") : __("Later") }}
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-ink-gray-9 leading-snug">{{ item.name }}</div>
+              <div class="text-xs text-ink-gray-6 leading-relaxed flex-1">{{ item.content }}</div>
+              <div class="text-[11px] text-ink-gray-5">{{ item.users }}</div>
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-sm font-semibold text-ink-gray-8 mb-1">{{ __("Helpdesk Analytics") }}</h2>
+          <p class="text-xs text-ink-gray-6 mb-3">
+            {{ __("Ships with Frappe Helpdesk. Kept for the client demo — type mix, first response, support hours and knowledge-base search.") }}
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <button
+              v-for="item in helpdeskItems"
+              :key="item.name"
+              type="button"
+              class="text-left rounded-xl border bg-surface-white p-4 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer"
+              @click="openReport(item)"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:#EEF2FF;color:#4338CA;">
+                  {{ __("Helpdesk") }}
+                </span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:#ECFDF5;color:#047857;">
+                  {{ __("Ready") }}
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-ink-gray-9 leading-snug">{{ item.name }}</div>
+              <div class="text-xs text-ink-gray-6 leading-relaxed flex-1">{{ item.content }}</div>
+              <div class="text-[11px] text-ink-gray-5">{{ item.users }}</div>
+            </button>
+          </div>
+        </section>
+      </template>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import { createResource } from "frappe-ui";
+import LayoutHeader from "@/components/LayoutHeader.vue";
+import { __ } from "@/translation";
+import LucideClipboardList from "~icons/lucide/clipboard-list";
+
+type CatalogueItem = {
+  name: string;
+  section?: string;
+  sow_no?: number | null;
+  content?: string;
+  users?: string;
+  available?: boolean;
+  url?: string;
+};
+
+const catalogue = createResource({
+  url: "mcx_helpdesk.api.reports.get_mis_catalogue",
+  auto: true,
+  cache: ["Mcx", "MisCatalogue"],
+});
+
+const misItems = computed(() =>
+  ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section !== "helpdesk")
+);
+const helpdeskItems = computed(() =>
+  ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section === "helpdesk")
+);
+
+function openReport(item: CatalogueItem) {
+  if (!item.available || !item.url) return;
+  window.open(item.url, "_blank", "noopener");
+}
+</script>

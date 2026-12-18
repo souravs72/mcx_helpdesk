@@ -10,7 +10,18 @@ required_apps = ["helpdesk"]
 fixtures = [
 	{
 		"dt": "Custom Field",
-		"filters": [["name", "in", ["HD Ticket-sub_issue_type"]]],
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"HD Ticket-sub_issue_type",
+					"HD Ticket-parent_ticket",
+					"HD Ticket-mcx_status_reason",
+					"HD Ticket-mcx_office_tier",
+				],
+			]
+		],
 	},
 	{
 		"dt": "Property Setter",
@@ -102,6 +113,9 @@ after_install = "mcx_helpdesk.setup.sync.after_install"
 
 after_migrate = ["mcx_helpdesk.setup.sync.after_migrate"]
 
+website_user_home_page = "/helpdesk/my-tickets"
+get_website_user_home_page = "mcx_helpdesk.mcx_helpdesk.customer_onboarding.get_website_user_home_page"
+
 override_whitelisted_methods = {
 	"helpdesk.api.dashboard.get_dashboard_data": "mcx_helpdesk.api.dashboard.get_dashboard_data",
 	"helpdesk.api.article.search": "mcx_helpdesk.api.article.search",
@@ -113,17 +127,42 @@ override_whitelisted_methods = {
 
 doc_events = {
 	"HD Ticket": {
-		"before_validate": "mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
+		"before_validate": [
+			"mcx_helpdesk.mcx_helpdesk.child_tickets.validate_parent_ticket",
+			"mcx_helpdesk.mcx_helpdesk.ticket_status.validate_status_reason",
+			"mcx_helpdesk.mcx_helpdesk.office_tier.validate_office_tier",
+			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.classify_ticket",
+		],
 		"after_insert": [
 			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.apply_classified_assignee",
+			"mcx_helpdesk.mcx_helpdesk.customer_onboarding.provision_from_email_ticket",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
 		],
 		"on_update": [
+			"mcx_helpdesk.mcx_helpdesk.child_tickets.on_ticket_update",
+			"mcx_helpdesk.mcx_helpdesk.ticket_status.comment_status_reason",
 			"mcx_helpdesk.mcx_helpdesk.escalation.on_ticket_update",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_updated",
 			"mcx_helpdesk.mcx_helpdesk.sla_alerts.reset_risk_on_ticket_close",
 		],
-	}
+	},
+	"HD Customer": {
+		"before_validate": [
+			"mcx_helpdesk.mcx_helpdesk.crm_link.validate_customer_organization",
+		],
+	},
+}
+
+before_request = [
+	"mcx_helpdesk.mcx_helpdesk.child_tickets.ensure_helpdesk_child_ticket_hooks",
+]
+
+permission_query_conditions = {
+	"HD Ticket": "mcx_helpdesk.mcx_helpdesk.child_tickets.permission_query",
+}
+
+has_permission = {
+	"HD Ticket": "mcx_helpdesk.mcx_helpdesk.child_tickets.has_permission",
 }
 
 scheduler_events = {

@@ -10,8 +10,7 @@ from mcx_helpdesk.constants import ISSUE_TYPES, LEGACY_TEAMS, SUB_ISSUE_TYPES
 
 
 def ensure_custom_fields():
-	create_custom_fields(
-		{
+	fields = {
 			"HD Ticket": [
 				{
 					"fieldname": "sub_issue_type",
@@ -23,26 +22,107 @@ def ensure_custom_fields():
 					"in_list_view": 1,
 					"in_standard_filter": 1,
 				},
+				{
+					"fieldname": "parent_ticket",
+					"label": "Parent Ticket",
+					"fieldtype": "Link",
+					"options": "HD Ticket",
+					"insert_after": "ticket_split_from",
+					"in_standard_filter": 1,
+					"search_index": 1,
+					"hidden": 1,
+					"description": "Internal child ticket. Hidden from the customer portal.",
+				},
+				{
+					"fieldname": "mcx_status_reason",
+					"label": "Status Reason",
+					"fieldtype": "Small Text",
+					"insert_after": "status",
+					"hidden": 1,
+					"permlevel": 8,
+					"report_hide": 1,
+					"print_hide": 1,
+					"read_only": 1,
+					"no_copy": 1,
+					"description": "Last revoke or reopen reason. Shown as an internal comment.",
+				},
+				{
+					"fieldname": "mcx_office_tier",
+					"label": "Office",
+					"fieldtype": "Select",
+					"options": "\nFront Office\nMiddle Office\nBack Office",
+					"insert_after": "agent_group",
+					"permlevel": 8,
+					"in_standard_filter": 0,
+					"in_list_view": 0,
+					"description": "Front / Middle / Back Office. Independent of Department.",
+				},
 			]
-		},
-		ignore_validate=True,
-	)
+		}
+	if "crm" in frappe.get_installed_apps():
+		fields["HD Customer"] = [
+			{
+				"fieldname": "crm_organization",
+				"label": "CRM Organization",
+				"fieldtype": "Link",
+				"options": "CRM Organization",
+				"insert_after": "domain",
+				"in_standard_filter": 1,
+				"unique": 1,
+				"description": "Sales organization for this member. One member per organization.",
+			}
+		]
+	create_custom_fields(fields, ignore_validate=True)
 
 
 def ensure_custom_field_metadata():
-	"""Ensure Custom Field row exists with correct depends_on (fixtures may omit it)."""
-	if not frappe.db.exists("Custom Field", "HD Ticket-sub_issue_type"):
-		return
-	frappe.db.set_value(
-		"Custom Field",
-		"HD Ticket-sub_issue_type",
-		{
-			"depends_on": "eval:doc.ticket_type",
-			"link_filters": "[]",
-			"in_list_view": 1,
-			"in_standard_filter": 1,
-		},
-	)
+	"""Ensure Custom Field rows keep metadata that create_custom_fields will not update."""
+	if frappe.db.exists("Custom Field", "HD Ticket-sub_issue_type"):
+		frappe.db.set_value(
+			"Custom Field",
+			"HD Ticket-sub_issue_type",
+			{
+				"depends_on": "eval:doc.ticket_type",
+				"link_filters": "[]",
+				"in_list_view": 1,
+				"in_standard_filter": 1,
+			},
+		)
+	if frappe.db.exists("Custom Field", "HD Ticket-mcx_status_reason"):
+		frappe.db.set_value(
+			"Custom Field",
+			"HD Ticket-mcx_status_reason",
+			{
+				"permlevel": 8,
+				"report_hide": 1,
+				"print_hide": 1,
+				"read_only": 1,
+				"hidden": 1,
+				"no_copy": 1,
+			},
+		)
+	if frappe.db.exists("Custom Field", "HD Ticket-mcx_office_tier"):
+		frappe.db.set_value(
+			"Custom Field",
+			"HD Ticket-mcx_office_tier",
+			{
+				"permlevel": 8,
+				"in_standard_filter": 0,
+				"in_list_view": 0,
+				"hidden": 0,
+				"read_only": 0,
+				"options": "\nFront Office\nMiddle Office\nBack Office",
+			},
+		)
+	if frappe.db.exists("Custom Field", "HD Customer-crm_organization"):
+		frappe.db.set_value(
+			"Custom Field",
+			"HD Customer-crm_organization",
+			{
+				"unique": 1,
+				"in_standard_filter": 1,
+			},
+		)
 
 
 def ensure_labels():
@@ -112,12 +192,21 @@ def ensure_ticket_template_field():
 			"idx": 1,
 			"placeholder": "Select issue type",
 			"required": 0,
+			"visible_to": "Everyone",
 		},
 		{
 			"fieldname": "sub_issue_type",
 			"idx": 2,
 			"placeholder": "Select sub issue",
 			"required": 0,
+			"visible_to": "Everyone",
+		},
+		{
+			"fieldname": "mcx_office_tier",
+			"idx": 3,
+			"placeholder": "Select office",
+			"required": 0,
+			"visible_to": "Agents",
 		},
 	]
 
@@ -125,9 +214,14 @@ def ensure_ticket_template_field():
 	for spec in specs:
 		if spec["fieldname"] in existing:
 			row = existing[spec["fieldname"]]
-			if row.idx != spec["idx"] or row.placeholder != spec["placeholder"]:
+			if (
+				row.idx != spec["idx"]
+				or row.placeholder != spec["placeholder"]
+				or row.visible_to != spec["visible_to"]
+			):
 				row.idx = spec["idx"]
 				row.placeholder = spec["placeholder"]
+				row.visible_to = spec["visible_to"]
 				changed = True
 			continue
 		template.append(
@@ -137,6 +231,7 @@ def ensure_ticket_template_field():
 				"placeholder": spec["placeholder"],
 				"required": spec["required"],
 				"idx": spec["idx"],
+				"visible_to": spec["visible_to"],
 			},
 		)
 		changed = True
@@ -337,3 +432,25 @@ def ensure_default_sla():
 
 	if changed:
 		sla.save(ignore_permissions=True)
+
+
+def ensure_revoked_status():
+	"""Terminal status for agent revoke. Customers still see Closed."""
+	values = {
+		"color": "Red",
+		"enabled": 1,
+		"category": "Resolved",
+		"different_view": 1,
+		"label_customer": "Closed",
+	}
+	if frappe.db.exists("HD Ticket Status", "Revoked"):
+		frappe.db.set_value("HD Ticket Status", "Revoked", values)
+		return
+	frappe.get_doc(
+		{
+			"doctype": "HD Ticket Status",
+			"label_agent": "Revoked",
+			**values,
+			"order": 5,
+		}
+	).insert(ignore_permissions=True)

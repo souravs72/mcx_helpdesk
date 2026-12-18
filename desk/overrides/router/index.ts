@@ -1,7 +1,8 @@
 import { useScreenSize } from "@/composables/screen";
 import { useAuthStore } from "@/stores/auth";
 import { useUserStore } from "@/stores/user";
-import { isCustomerPortal } from "@/utils";
+import { CUSTOMER_PORTAL_ROOT } from "@/utils";
+import { ROUTES } from "@helpdesk/shared/portalRoutes";
 import { createRouter, createWebHistory } from "vue-router";
 const { isMobileView } = useScreenSize();
 
@@ -19,15 +20,18 @@ declare module "vue-router" {
   }
 }
 
-const routes = [
-  // Agent Portal Routes
+const portalRoutes = [
   {
-    path: "/",
-    redirect: "/dashboard",
+    // Landing is resolved in beforeEach after auth.init() — isManager is not
+    // available yet when a sync redirect would run.
+    path: "",
+    name: "Root",
+    component: () => import("@/pages/home/Home.vue"),
   },
   {
     path: "/home",
-    redirect: "/dashboard",
+    name: "Home",
+    component: () => import("@/pages/home/Home.vue"),
   },
 
   {
@@ -83,12 +87,24 @@ const routes = [
   {
     path: "/customers",
     name: "CustomerList",
-    component: () => import("@/pages/desk/customer/Customers.vue"),
+    component: () => import("@/pages/customer/Customers.vue"),
+  },
+  {
+    path: "/customers/:id",
+    name: "Customer",
+    component: () => import("@/pages/customer/Customer.vue"),
+    props: true,
   },
   {
     path: "/contacts",
     name: "ContactList",
-    component: () => import("@/pages/desk/contact/Contacts.vue"),
+    component: () => import("@/pages/contact/Contacts.vue"),
+  },
+  {
+    path: "/contacts/:id",
+    name: "Contact",
+    component: () => import("@/pages/contact/Contact.vue"),
+    props: true,
   },
   {
     path: "/agents",
@@ -120,71 +136,10 @@ const routes = [
     name: "SupervisorBoard",
     component: () => import("@/pages/supervisor/SupervisorBoard.vue"),
   },
-
-  // Customer Portal Routes
   {
-    path: "/my_tickets",
-    redirect: "/my-tickets",
-  },
-  {
-    path: "/my-tickets",
-    name: "TicketsCustomer",
-    component: () => import("@/pages/ticket/Tickets.vue"),
-    meta: {
-      public: true,
-      auth: true,
-    },
-  },
-  {
-    path: "/my-tickets/:ticketId",
-    name: "TicketCustomer",
-    component: () => import("@/pages/ticket/TicketCustomer.vue"),
-    meta: {
-      public: true,
-      auth: true,
-    },
-    props: true,
-  },
-  {
-    path: "/my-tickets/new",
-    name: "TicketNew",
-    component: () => import("@/pages/ticket/TicketNew.vue"),
-    props: true,
-    meta: {
-      onSuccessRoute: "TicketCustomer",
-      parent: "TicketsCustomer",
-      public: true,
-      auth: true,
-    },
-  },
-  {
-    path: "/kb-public",
-    name: "CustomerKnowledgeBase",
-    component: () => import("@/pages/knowledge-base/KnowledgeBaseCustomer.vue"),
-    meta: {
-      public: true,
-      auth: true,
-    },
-  },
-  {
-    path: "/kb-public/:categoryId",
-    name: "Articles",
-    component: () => import("@/pages/knowledge-base/Articles.vue"),
-    props: true,
-    meta: {
-      public: true,
-      auth: true,
-    },
-  },
-  {
-    path: "/kb-public/articles/:articleId",
-    name: "ArticlePublic",
-    component: () => import("@/pages/knowledge-base/Article.vue"),
-    props: true,
-    meta: {
-      public: true,
-      auth: true,
-    },
+    path: "/reports",
+    name: "Reports",
+    component: () => import("@/pages/reports/Reports.vue"),
   },
 
   // Additonal routes
@@ -192,6 +147,14 @@ const routes = [
     path: "/:pathMatch(.*)*",
     name: "Invalid Page",
     component: () => import("@/pages/InvalidPage.vue"),
+  },
+];
+
+const routes = [
+  {
+    path: "/",
+    component: () => import("@/roots/AgentRoot.vue"),
+    children: portalRoutes,
   },
 ];
 
@@ -206,7 +169,6 @@ export const router = createRouter({
 
 router.beforeEach(async (to, _, next) => {
   const authStore = useAuthStore();
-  isCustomerPortal.value = to.meta.public || false;
   if (authStore.isLoggedIn) {
     await authStore.init();
   }
@@ -217,21 +179,21 @@ router.beforeEach(async (to, _, next) => {
     window.location.href =
       LOGIN_PAGE +
       (redirectURL ? `?redirect-to=/helpdesk${redirectURL}` : "/helpdesk");
-  } else if (!to.meta.public && !authStore.hasDeskAccess) {
-    next({ name: "TicketsCustomer" });
   } else if (to.name === "TicketAgent" && !authStore.isAgent) {
-    const ticketId = to.params.ticketId;
-    next({
-      name: "TicketCustomer",
-      params: { ticketId },
-    });
+    window.location.replace(
+      CUSTOMER_PORTAL_ROOT + ROUTES.ticket(to.params.ticketId as string)
+    );
+  } else if (!authStore.hasDeskAccess) {
+    window.location.replace(window.customer_home_page);
+  } else if (to.name === "Root") {
+    // Agents → personal Home; managers (incl. Administrator + Agent Manager) → Dashboard.
+    next({ path: authStore.isManager ? "/dashboard" : "/home", replace: true });
   } else {
     next();
   }
 });
 
-router.afterEach(async (to) => {
-  if (to.meta.public) return;
+router.afterEach(async () => {
   const { users } = useUserStore();
   if (!users?.fetched) {
     await users.fetch();

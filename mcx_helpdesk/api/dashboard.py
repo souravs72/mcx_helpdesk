@@ -81,13 +81,14 @@ def _relabel_value(value: Any) -> Any:
 
 
 def _clean_chart(chart: dict) -> dict:
-	"""Normalize MCX labels and drop empty pie slices."""
+	"""Normalize MCX labels; keep Helpdesk bar/donut payloads intact."""
 	if not chart or not isinstance(chart, dict):
 		return chart
 
 	chart = _relabel_value(chart)
-	category_col = chart.get("categoryColumn")
-	value_col = chart.get("valueColumn") or "count"
+	# Helpdesk donuts use category/value; older pie configs used categoryColumn/valueColumn.
+	category_col = chart.get("category") or chart.get("categoryColumn")
+	value_col = chart.get("value") or chart.get("valueColumn") or "count"
 
 	if chart.get("data") and category_col:
 		for row in chart["data"]:
@@ -96,7 +97,7 @@ def _clean_chart(chart: dict) -> dict:
 					row[category_col] = _relabel_department_name(row[category_col])
 				else:
 					row[category_col] = DASHBOARD_LABEL_MAP.get(row[category_col], row[category_col])
-		if chart.get("type") == "pie":
+		if chart.get("type") in ("pie", "donut"):
 			chart["data"] = [
 				row for row in chart["data"]
 				if float(row.get(value_col) or 0) > 0
@@ -124,7 +125,7 @@ def _parse_filters(filters: dict | str | None) -> dict:
 def _require_manager():
 	user = frappe.session.user
 	if "Agent Manager" not in frappe.get_roles(user):
-		frappe.throw("Only managers can access this resource.", frappe.PermissionError)
+		frappe.throw(frappe._("Only managers can access this resource."), frappe.PermissionError)
 
 
 def _status_lists():
@@ -181,8 +182,10 @@ def _combine_conditions(*conds):
 	return reduce(operator.and_, active)
 
 
-def _sla_rate_pct(fulfilled: int, failed_base: int) -> float:
-	return round(fulfilled / failed_base * 100, 1) if failed_base else 0.0
+def _sla_rate_pct(fulfilled: int, failed_base: int) -> float | None:
+	if not failed_base:
+		return None
+	return round(fulfilled / failed_base * 100, 1)
 
 
 def _count_where(ticket, cond):
@@ -305,7 +308,7 @@ def _empty_resource_cards(team: str | None = None) -> list[dict]:
 @frappe.whitelist()
 @agent_only
 def get_dashboard_data(dashboard_type: str, filters: dict | None = None):
-	"""MCX wrapper: relabel charts and unify SLA % on number cards."""
+	"""MCX wrapper: Department/Issue Type relabel; Closed Tickets card; pass Helpdesk KPIs."""
 	from helpdesk.api.dashboard import get_dashboard_data as helpdesk_get_dashboard_data
 
 	filters = _parse_filters(filters)
@@ -316,28 +319,25 @@ def get_dashboard_data(dashboard_type: str, filters: dict | None = None):
 		data = _patch_number_cards(data, filters)
 	elif dashboard_type == "master" and isinstance(data, list):
 		data = [_clean_chart(chart) for chart in _filter_master_charts(data)]
-	elif dashboard_type == "trend" and isinstance(data, list):
-		data = [_clean_chart(chart) for chart in data if not _is_feedback_trend_empty(chart)]
+	elif dashboard_type in ("trend", "tags") and isinstance(data, list):
+		# Keep Feedback Trend and Tag charts even when empty — Helpdesk shows empty copy.
+		data = [_clean_chart(chart) for chart in data]
 
 	return data
 
 
 def _patch_number_cards(cards: list[dict], filters: dict) -> list[dict]:
-	"""Recalculate SLA % using fulfilled / (fulfilled + failed) for consistency."""
+	"""Keep Helpdesk KPI formulas; only relabel Tickets and insert Closed Tickets.
+
+	Org card SLA % stays Helpdesk's fulfilled / resolved-with-SLA.
+	MCX fulfilled/(Fulfilled+Failed) is for agent/department SLA RATE bars only.
+	"""
 	from_date = filters.get("from_date") or add_days(nowdate(), -30)
 	to_date = filters.get("to_date") or nowdate()
 	team = filters.get("team")
 
 	ticket = DocType("HD Ticket")
-	period = _period_cond(ticket, from_date, to_date)
 	team_filter = _team_cond(ticket, team)
-	base = _combine_conditions(period, team_filter)
-
-	fulfilled = _count_where(ticket, base & (ticket.agreement_status == "Fulfilled"))
-	sla_base = _count_where(
-		ticket, base & ticket.agreement_status.isin(["Fulfilled", "Failed"])
-	)
-	sla_pct = _sla_rate_pct(fulfilled, sla_base)
 	closed_cond = _combine_conditions(
 		ticket.resolution_date.isnotnull(),
 		ticket.resolution_date >= getdate(from_date),
@@ -349,25 +349,13 @@ def _patch_number_cards(cards: list[dict], filters: dict) -> list[dict]:
 	patched = []
 	for card in cards:
 		title = card.get("title", "")
-		value = card.get("value") or 0
-
+		# Preserve None — empty FRT/resolution must stay "—" in the UI, not 0.
 		if title == "Tickets":
 			card = {
 				**card,
 				"title": "New Tickets",
 				"tooltip": "Tickets created in the selected date range",
 			}
-		elif "% SLA Fulfilled" in title or title == "% SLA Fulfilled":
-			card = {
-				**card,
-				"title": "% SLA Fulfilled",
-				"value": sla_pct,
-				"suffix": "%",
-				"tooltip": "% of SLA-tracked tickets fulfilled (not breached)",
-			}
-		elif title == "Avg. Feedback Rating" and not value:
-			continue
-
 		patched.append(card)
 		if card.get("title") == "New Tickets":
 			patched.append(
@@ -412,31 +400,19 @@ def _filter_master_charts(charts: list[dict]) -> list[dict]:
 
 
 def _is_pie_single_or_empty(chart: dict) -> bool:
-	if chart.get("type") != "pie":
+	if chart.get("type") not in ("pie", "donut"):
 		return False
 	data = chart.get("data") or []
-	col = chart.get("valueColumn") or "count"
-	non_zero = [r for r in data if Number(r.get(col)) > 0]
+	col = chart.get("value") or chart.get("valueColumn") or "count"
+	non_zero = [r for r in data if _as_float(r.get(col)) > 0]
 	return len(non_zero) <= 1
 
 
-def _is_feedback_trend_empty(chart: dict) -> bool:
-	title = (chart.get("title") or "").lower()
-	if "feedback" not in title:
-		return False
-	data = chart.get("data") or []
-	if not data:
-		return True
-	return all(
-		(r.get("Rated Tickets") or 0) == 0 and (r.get("Rating") or 0) == 0 for r in data
-	)
-
-
-def Number(val):
+def _as_float(val) -> float:
 	try:
 		return float(val or 0)
 	except (TypeError, ValueError):
-		return 0
+		return 0.0
 
 
 @frappe.whitelist()
@@ -453,11 +429,15 @@ def get_team_list() -> list[dict]:
 	return [{"value": t.name, "label": t.team_name or t.name} for t in teams]
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 @agent_only
 def get_agent_list(team: str | None = None) -> list[dict]:
 	"""Manager-only: active agents as autocomplete options, optionally filtered by team."""
 	_require_manager()
+	if team is not None and not isinstance(team, str):
+		frappe.throw(frappe._("team must be a string."), frappe.ValidationError)
+	if team == "":
+		team = None
 
 	if team:
 		# Fetch users who are members of this team
@@ -523,7 +503,7 @@ def get_agent_stats(agent_email: str | None = None, filters: dict | None = None)
 	if not agent_email or agent_email == "@me":
 		agent_email = user
 	if not is_manager and agent_email != user:
-		frappe.throw("You are not allowed to view another agent's stats.", frappe.PermissionError)
+		frappe.throw(frappe._("You are not allowed to view another agent's stats."), frappe.PermissionError)
 
 	from_date = filters.get("from_date") or add_days(nowdate(), -30)
 	to_date = filters.get("to_date") or nowdate()
@@ -569,7 +549,9 @@ def get_agent_stats(agent_email: str | None = None, filters: dict | None = None)
 		.run(pluck="hrs")
 		or [None]
 	)[0]
-	avg_first_response_hrs = round(float(avg_resp_result), 1) if avg_resp_result else None
+	avg_first_response_hrs = (
+		round(float(avg_resp_result), 1) if avg_resp_result is not None else None
+	)
 
 	if resolved_statuses:
 		avg_resol_result = (
@@ -581,7 +563,9 @@ def get_agent_stats(agent_email: str | None = None, filters: dict | None = None)
 		)[0]
 	else:
 		avg_resol_result = None
-	avg_resolution_days = round(float(avg_resol_result), 1) if avg_resol_result else None
+	avg_resolution_days = (
+		round(float(avg_resol_result), 1) if avg_resol_result is not None else None
+	)
 
 	avg_fb_result = (
 		frappe.qb.from_(ticket)
@@ -590,7 +574,7 @@ def get_agent_stats(agent_email: str | None = None, filters: dict | None = None)
 		.run(pluck="fb")
 		or [None]
 	)[0]
-	avg_feedback = round(float(avg_fb_result), 1) if avg_fb_result else None
+	avg_feedback = round(float(avg_fb_result), 1) if avg_fb_result is not None else None
 
 	trend_rows = (
 		frappe.qb.from_(ticket)
@@ -730,7 +714,11 @@ def get_department_stats(filters: dict | None = None, limit: int = DEFAULT_PAGE_
 				"open": r.open,
 				"resolved": r.resolved,
 				"sla_rate_pct": _sla_rate_pct(r.fulfilled, r.sla_total),
-				"avg_resolution_days": round(float(r.avg_resolution_days or 0), 1),
+				"avg_resolution_days": (
+					round(float(r.avg_resolution_days), 1)
+					if r.avg_resolution_days is not None
+					else None
+				),
 				"escalated": r.escalated,
 			}
 		)
@@ -829,16 +817,25 @@ def get_agent_leaderboard(filters: dict | None = None, limit: int = DEFAULT_PAGE
 				"resolved": resolved,
 				"breached_open": breached_open,
 				"sla_rate_pct": _sla_rate_pct(fulfilled, sla_base),
-				"avg_resolution_days": round(float(avg_res), 1) if avg_res else 0,
-				"avg_feedback": round(float(avg_fb), 1) if avg_fb else 0,
+				# Keep real 0-day averages; only NULL SQL avg becomes "—" in the UI.
+				"avg_resolution_days": (
+					round(float(avg_res), 1) if avg_res is not None else None
+				),
+				"avg_feedback": round(float(avg_fb), 1) if avg_fb is not None else None,
 			}
 		)
 
-	board.sort(key=lambda x: (-x["open"], -x["resolved"], -x["sla_rate_pct"]))
+	board.sort(
+		key=lambda x: (
+			-x["open"],
+			-x["resolved"],
+			-(x["sla_rate_pct"] if x["sla_rate_pct"] is not None else -1),
+		)
+	)
 	return _paginate_rows(board, limit)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 @agent_only
 def get_action_tickets(
 	list_type: str = "upcoming_sla",
@@ -851,14 +848,19 @@ def get_action_tickets(
 	Agents: upcoming_sla | new_tickets | pending | my_open
 	Managers: unassigned | sla_warning | sla_critical | breached | escalated
 	"""
+	if not isinstance(list_type, str):
+		frappe.throw(frappe._("list_type must be a string."), frappe.ValidationError)
+	if agent_email is not None and not isinstance(agent_email, str):
+		frappe.throw(frappe._("agent_email must be a string."), frappe.ValidationError)
+
 	filters = _parse_filters(filters)
 	user = frappe.session.user
 	is_manager = "Agent Manager" in frappe.get_roles(user)
 
 	if list_type in ("unassigned", "sla_warning", "sla_critical", "breached", "escalated"):
 		if not is_manager:
-			frappe.throw("Only managers can view org-wide action lists.", frappe.PermissionError)
-		return _get_manager_action_tickets(list_type, filters, limit)
+			frappe.throw(frappe._("Only managers can view org-wide action lists."), frappe.PermissionError)
+		return _get_manager_action_tickets(list_type, filters, limit, agent_email=agent_email)
 
 	if list_type in ("upcoming_sla", "new_tickets", "pending"):
 		target = user
@@ -869,10 +871,10 @@ def get_action_tickets(
 	if list_type == "my_open":
 		target = agent_email or user
 		if not is_manager and target != user:
-			frappe.throw("You are not allowed to view another agent's tickets.", frappe.PermissionError)
+			frappe.throw(frappe._("You are not allowed to view another agent's tickets."), frappe.PermissionError)
 		return _get_agent_open_tickets(target, limit)
 
-	frappe.throw(f"Unknown list type: {list_type}", frappe.ValidationError)
+	frappe.throw(frappe._("Unknown list type: {0}").format(list_type), frappe.ValidationError)
 
 
 def _ticket_list_response(tickets: list, total: int, list_type: str, **extra) -> dict:
@@ -886,7 +888,12 @@ def _ticket_list_response(tickets: list, total: int, list_type: str, **extra) ->
 	}
 
 
-def _get_manager_action_tickets(list_type: str, filters: dict | None = None, limit: int = DEFAULT_PAGE_LENGTH) -> dict:
+def _get_manager_action_tickets(
+	list_type: str,
+	filters: dict | None = None,
+	limit: int = DEFAULT_PAGE_LENGTH,
+	agent_email: str | None = None,
+) -> dict:
 	_require_manager()
 	filters = filters or {}
 	team = filters.get("team")
@@ -895,7 +902,11 @@ def _get_manager_action_tickets(list_type: str, filters: dict | None = None, lim
 	ticket = DocType("HD Ticket")
 	cond = ticket.status_category == "Open"
 	if team:
+		if not isinstance(team, str):
+			frappe.throw(frappe._("team must be a string."), frappe.ValidationError)
 		cond = cond & (ticket.agent_group == team)
+	if agent_email:
+		cond = cond & _agent_assign_cond(ticket, agent_email)
 
 	if list_type == "unassigned":
 		cond = cond & _unassigned_cond(ticket)
@@ -913,7 +924,7 @@ def _get_manager_action_tickets(list_type: str, filters: dict | None = None, lim
 		cond = cond & (ticket.mcx_sla_breach_escalated == 1)
 		reason_type, reason_text = "escalated", "Escalated"
 	else:
-		frappe.throw(f"Unknown manager list type: {list_type}")
+		frappe.throw(frappe._("Unknown manager list type: {0}").format(list_type))
 
 	total = _count_where(ticket, cond)
 	names = (
@@ -1035,7 +1046,7 @@ def _get_agent_pending_tickets(list_type: str, agent_email: str, limit: int = DE
 			ticket["reason"] = {"type": "pending", "text": f"Pending for {time_ago}"}
 		total = get_ticket_count(filters)
 	else:
-		frappe.throw(f"Unknown list type: {list_type}")
+		frappe.throw(frappe._("Unknown list type: {0}").format(list_type))
 
 	min_priority, max_priority = _get_priority_range()
 	return _ticket_list_response(

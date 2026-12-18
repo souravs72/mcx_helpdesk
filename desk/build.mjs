@@ -39,21 +39,20 @@ try {
 
 function verifyDeskBuild() {
 	const assets = fs.readdirSync(DESK_ASSETS);
-	const chatbotBundle = assets.find(
-		(name) =>
-			name.endsWith(".js") &&
-			!name.endsWith(".map") &&
-			fs.readFileSync(path.join(DESK_ASSETS, name), "utf8").includes("FAQ Assistant")
+	const jsAssets = assets.filter(
+		(name) => name.endsWith(".js") && !name.endsWith(".map")
 	);
-	if (!chatbotBundle) {
-		throw new Error("MCX desk build verification failed: FAQ Assistant UI not found in desk assets.");
-	}
-	const cssFile = assets.find((name) => name.startsWith("index-") && name.endsWith(".css"));
-	if (cssFile) {
-		const css = fs.readFileSync(path.join(DESK_ASSETS, cssFile), "utf8");
-		if (!css.includes("bg-violet-500")) {
-			throw new Error("MCX desk build verification failed: chatbot Tailwind styles missing from CSS.");
+	const jsText = jsAssets
+		.map((name) => fs.readFileSync(path.join(DESK_ASSETS, name), "utf8"))
+		.join("\n");
+	const required = [
+		["Child tickets", "child tickets panel"],
+		["Live Queue", "supervisor board"],
+	];
+	for (const [needle, label] of required) {
+		if (!jsText.includes(needle)) {
+			throw new Error(`MCX desk build verification failed: ${label} not found in desk assets.`);
 		}
 	}
-	console.log(`Verified MCX desk build (${chatbotBundle}).`);
+	console.log("Verified MCX desk build (child tickets, live queue).");
 }

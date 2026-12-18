@@ -30,6 +30,8 @@ def classify_ticket(doc, _method=None):
 	"""Auto-set sidebar fields from email subject/body tags or keyword rules."""
 	if doc.doctype != "HD Ticket":
 		return
+	if doc.get("parent_ticket"):
+		return
 	if not doc.get("subject") and not doc.get("description"):
 		return
 	if _is_system_sender(doc.get("raised_by")) and not _has_classification_tags(doc):
