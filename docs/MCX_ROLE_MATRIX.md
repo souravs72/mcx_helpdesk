@@ -53,3 +53,29 @@ System Managers can open **MCX Role Hub → Configure launch links** or the Desk
 - System Managers configure links in MCX Navigation Item. A disabled or deleted link stays hidden on sync. A link cannot grant data access.
 
 System Managers can use MCX Reporting Evidence to record review outcomes, retention observations and external operational evidence. These reports do not enforce archiving or legal holds.
+
+## Records governance and telemetry
+
+System Managers can open **MCX Retention Policy**, **MCX Legal Hold**, **MCX Ticket Archive** or
+**MCX AI Outcome** from Desk search. Create a policy for a ticket type, set its age in days
+after resolution, give it a policy reference, and enable it when ready. The daily scheduler
+queues eligible resolved tickets in batches. The archive stores a checksum and a snapshot of
+the ticket, communications and comments. Source records and attachment files remain in place.
+The scheduler does not purge records or move files to external storage.
+
+Create a legal hold against a ticket with a reason. While active, it prevents new snapshots,
+ticket deletion and edits or deletion of directly linked communications, comments and files.
+To release it, clear Active and enter a release reason. Desk records the releasing user and time.
+This applies to Frappe document operations. It does not protect against database or filesystem
+administrators.
+
+AI Effectiveness counts classifications applied, classifications with recorded corrections,
+reply drafts generated and drafts inserted. Insertion is not proof of sending. A correction
+rate is not model accuracy. Use the evidence register for reviewed accuracy samples.
+
+Channel Health records authenticated failures at supported intake routes and relevant native
+Helpdesk email account errors. Connectors can post sanitized failure categories to
+`mcx_helpdesk.mcx_helpdesk.telemetry.report_connector_failure` with `channel` and `code`.
+Agent Managers and System Managers can submit connector failure events. Site-side events
+capture neither contact data nor message payloads. Failures before reaching the site require
+connector reporting.
