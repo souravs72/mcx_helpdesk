@@ -277,5 +277,7 @@ def ensure_helpdesk_shortcuts():
 		workspace.append("shortcuts", shortcut)
 		content.insert(1, {"type": "shortcut", "data": {"shortcut_name": shortcut["label"], "col": 4}})
 	workspace.content = json.dumps(content)
+	if not workspace.type:
+		workspace.type = "Workspace"
 	workspace.save(ignore_permissions=True)
 	frappe.db.set_default(key, "1")
