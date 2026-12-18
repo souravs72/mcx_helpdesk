@@ -81,7 +81,7 @@ def incident(filters=None):
 	))
 	filters = parse_filters(filters)
 	if frappe.has_permission("HD Ticket", "read"):
-		_, counts, _, _ = run_ticket_volume({**filters, "group_by": "Channel"})
+		counts = run_ticket_volume({**filters, "group_by": "Channel"})[1]
 		for count in counts:
 			if not filters.source or count["bucket"] == filters.source:
 				rows.insert(0, dict(origin=_("Frappe"), source=count["bucket"], metric=_("Tickets received"),
