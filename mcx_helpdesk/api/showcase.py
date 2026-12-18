@@ -61,6 +61,8 @@ def walkthrough():
 	current = _current()
 	tickets = current["tickets"]
 	approval = frappe.db.get_value("MCX Ticket Approval", {"ticket": tickets["approval"]}, "name") if tickets["approval"] else None
+	if approval and not presenter and not frappe.has_permission("MCX Ticket Approval", "read", doc=approval):
+		approval = None
 	hold = frappe.db.get_value("MCX Legal Hold", {"ticket": tickets["hold"]}, "name") if tickets["hold"] else None
 	policy = frappe.db.get_value("MCX Retention Policy", {"ticket_type": ISSUE}, "name")
 	member_param = quote(MEMBER, safe="")
@@ -70,7 +72,7 @@ def walkthrough():
 			_step("Explore support reports", "Review SLA, backlog and ticket trends.", "/helpdesk/reports"),
 		]),
 		("Agent Manager", "supervisor", [
-			_step("Review the close request", "Open the pending request and choose a decision.", _doc_link("MCX Ticket Approval", approval) if approval and (presenter or frappe.has_permission("MCX Ticket Approval", "read", doc=approval)) else None),
+			_step("Review the close request", "Open the pending request and choose a decision.", _doc_link("MCX Ticket Approval", approval)),
 			_step("Open Member 360", "Review the sample member’s support conversation.", f"/app/query-report/Member%20360%20History?customer={member_param}"),
 		]),
 		("Sales User", "sales", [
@@ -123,14 +125,21 @@ def reset_run(expected_run: str):
 	run = frappe.generate_hash(length=8)
 	frappe.flags.initial_sync = True
 	frappe.flags.mute_emails = True
-	tickets = {
-		key: _ticket(f"{TICKET_LABELS[key]} · {run}", description, customer.name, customer.primary_contact)
-		for key, description in (
-			("approval", "Synthetic settlement callback completed. Review the close request."),
-			("archive", "Synthetic settlement query resolved. Review its retained snapshot."),
-			("hold", "Synthetic order dispute under review. Preserve the conversation."),
-		)
-	}
+	# Helpdesk requires an agent identity to file for another contact. The
+	# identity and customer here are fixed to the synthetic showcase records.
+	presenter = frappe.session.user
+	try:
+		frappe.set_user(address("agent"))
+		tickets = {
+			key: _ticket(f"{TICKET_LABELS[key]} · {run}", description, customer.name, customer.primary_contact)
+			for key, description in (
+				("approval", "Synthetic settlement callback completed. Review the close request."),
+				("archive", "Synthetic settlement query resolved. Review its retained snapshot."),
+				("hold", "Synthetic order dispute under review. Preserve the conversation."),
+			)
+		}
+	finally:
+		frappe.set_user(presenter)
 	stage_governance_scenarios(tickets, policy, archive_age=policy.archive_after_days + 1)
 	if not frappe.db.exists("MCX Ticket Archive", tickets["archive"].name):
 		frappe.throw(_("The showcase archive could not be created. Check the policy’s archive age."))
