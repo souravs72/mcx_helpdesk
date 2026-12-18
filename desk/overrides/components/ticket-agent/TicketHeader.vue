@@ -108,7 +108,6 @@ import { useNotifyTicketUpdate } from "@/composables/realtime";
 import { useShortcut } from "@helpdesk/shared/shortcuts";
 import { reloadTicketFeed } from "@/composables/useTicket";
 import { useView } from "@/composables/useView";
-import { useAuthStore } from "@/stores/auth";
 import { globalStore } from "@/stores/globalStore";
 import { useTicketStatusStore } from "@/stores/ticketStatus";
 import { __ } from "@/translation";
@@ -141,7 +140,6 @@ import { IndicatorIcon } from "@/components/icons";
 import ReassignmentDialog from "@/components/ticket-agent/ReassignmentDialog.vue";
 import StatusReasonDialog from "@/components/ticket-agent/StatusReasonDialog.vue";
 import TicketSubjectModal from "@/components/ticket-agent/TicketSubjectModal.vue";
-const authStore = useAuthStore();
 const { $dialog } = globalStore();
 
 defineProps({
@@ -346,8 +344,7 @@ const defaultActions = computed(() => {
 });
 
 const deleteAction = computed(() => {
-  // Match Helpdesk’s delete_ticket endpoint, which only allows Administrator.
-  if (authStore.userId !== "Administrator") return [];
+  if (!ticket.value?.doc?.mcx_can_delete) return [];
   return [
     {
       group: __("Default actions"),

@@ -8,12 +8,14 @@ from helpdesk.helpdesk.doctype.hd_ticket.api import get_one as get_helpdesk_tick
 from helpdesk.utils import is_admin, is_agent
 
 from mcx_helpdesk.mcx_helpdesk.child_tickets import get_children
+from mcx_helpdesk.mcx_helpdesk.ticket_deletion import can_delete_ticket, require_ticket_delete_permission
 
 
 @frappe.whitelist(methods=["GET", "POST"])
 def get_one(name: str, is_customer_portal: bool = False) -> dict:
 	"""Delegate ticket access to Helpdesk and expose child links only to agents."""
 	ticket = get_helpdesk_ticket(name=name)
+	ticket["mcx_can_delete"] = can_delete_ticket(name)
 	if not (is_admin() or is_agent()):
 		ticket.pop("parent_ticket", None)
 		ticket.pop("children", None)
@@ -22,3 +24,13 @@ def get_one(name: str, is_customer_portal: bool = False) -> dict:
 		return ticket
 	ticket["children"] = get_children(name)
 	return ticket
+
+
+@frappe.whitelist(methods=["POST"])
+def delete_ticket(name: str) -> None:
+	"""Delete a readable ticket under the configured MCX role policy."""
+	frappe.has_permission("HD Ticket", "read", doc=name, throw=True)
+	ticket = frappe.get_doc("HD Ticket", name, for_update=True)
+	require_ticket_delete_permission(ticket)
+	# The MCX rule above grants deletion. Normal links and on_trash hooks still apply.
+	frappe.delete_doc("HD Ticket", ticket.name, ignore_permissions=True)

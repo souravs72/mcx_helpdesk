@@ -1,0 +1,18 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Ticket Deletion Settings",
+ "module": "MCX Helpdesk",
+ "issingle": 1,
+ "track_changes": 1,
+ "field_order": ["allowed_roles"],
+ "fields": [
+  {
+   "fieldname": "allowed_roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Roles allowed to delete tickets",
+   "options": "Has Role",
+   "description": "Applies to internal users with read access to the ticket. Administrator retains access. Legal holds and linked records can prevent deletion."
+  }
+ ],
+ "permissions": [{"role": "System Manager", "read": 1, "write": 1}]
+}

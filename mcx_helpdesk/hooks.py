@@ -115,6 +115,7 @@ after_install = "mcx_helpdesk.setup.sync.after_install"
 after_migrate = ["mcx_helpdesk.setup.sync.after_migrate"]
 
 override_whitelisted_methods = {
+	"helpdesk.api.ticket.delete_ticket": "mcx_helpdesk.api.ticket.delete_ticket",
 	"helpdesk.api.dashboard.get_dashboard_data": "mcx_helpdesk.api.dashboard.get_dashboard_data",
 	"helpdesk.api.article.search": "mcx_helpdesk.api.article.search",
 	"helpdesk.helpdesk.doctype.hd_ticket.api.get_one": "mcx_helpdesk.api.ticket.get_one",
@@ -161,6 +162,7 @@ doc_events = {
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
 		],
 		"on_trash": [
+			"mcx_helpdesk.mcx_helpdesk.ticket_deletion.require_ticket_delete_permission",
 			"mcx_helpdesk.mcx_helpdesk.governance.guard_deletion",
 			"mcx_helpdesk.mcx_helpdesk.child_tickets.validate_parent_has_no_children",
 		],
