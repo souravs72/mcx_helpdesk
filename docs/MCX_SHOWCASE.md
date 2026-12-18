@@ -1,0 +1,31 @@
+# MCX showcase on mcx.site
+
+Use the local site at http://127.0.0.1:8001. As Administrator, open the relevant
+User record and choose **Impersonate**. Give a reason such as “MCX demo walkthrough.”
+The banner shows the current identity. End impersonation before switching roles.
+Demo accounts have random passwords and use the reserved domain
+`mcx-showcase.example.test`. They follow the site's existing role and team policies.
+
+| Role | Demo user | Walkthrough |
+|---|---|---|
+| Agent | `agent@mcx-showcase.example.test` | Open Helpdesk ticket 0562. Use AI Assist to summarize it, suggest a reply and insert it in the editor. Open Reports and select Member 360 History for MCX Showcase Brokerage. |
+| Agent Manager | `supervisor@mcx-showcase.example.test` | Open Helpdesk Operations → Lifecycle approvals → MCX-APR-00001. Review the synthetic request on ticket 0563. Approving or rejecting consumes the pending example. Problem MCX-PRB-00001 and change MCX-CHG-00001 link the practice order issue. |
+| Sales User | `sales@mcx-showcase.example.test` | Open Sales Workspace. Show the mapped member, the settlement meeting and the prospect in CRM Leads. |
+| Sales Manager | `sales-manager@mcx-showcase.example.test` | Open Sales Workspace → Team outcomes and the Sales reports catalogue. |
+| Report Manager | `report-manager@mcx-showcase.example.test` | Open Desk → MCX Role Hub → Report Builder or Scheduled reports. |
+| HD Customer | `member@mcx-showcase.example.test` | Open the customer portal and review ticket 0563 and the member's other showcase tickets. |
+| HD Customer Manager | `member-manager@mcx-showcase.example.test` | Open the portal and review the organization's showcase tickets. |
+| System Manager | Existing authorized site account | Open Desk → MCX Role Hub → Records governance. Inspect archive 0564, the active hold on ticket 0565, and the MCX Showcase Retention policy. Open MCX MIS Catalogue for AI Effectiveness, Audit, Access and Retention, and Incident, RCA and Channel Health. |
+
+Select the current date range in the reports. Filter the AI report to **MCX AI Outcome**
+and the channel report to **Phone** to find the corresponding examples. Use a narrow date
+or department filter for operational reports that also include existing site activity.
+
+The live AI ticket retains its observed classification and an editor insertion event.
+It was moved to the showcase support team so the demo agent can open it. The close
+request and the channel recovery observation were seeded as synthetic evidence. The
+site's approval requirements were preserved. Queueing the showcase archive policy runs
+the normal worker, which skips the held ticket and existing snapshots. Releasing the
+showcase hold requires a reason and makes ticket 0565 eligible for the next archive run.
+
+The seed is manually invoked and preserves decisions on existing demo records.
