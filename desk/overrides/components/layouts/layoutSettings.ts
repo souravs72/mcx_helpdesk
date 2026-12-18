@@ -17,7 +17,7 @@ import { __ } from "@/translation";
 export const showShortcutsModal = ref(false);
 
 /** MCX agent sidebar — Helpdesk order (Home first) plus Live Queue and Reports. */
-export const agentPortalSidebarOptions = [
+const standardOptions = [
   {
     label: __("Home"),
     icon: LucideHome,
@@ -64,3 +64,12 @@ export const agentPortalSidebarOptions = [
     to: "CallLogs",
   },
 ];
+
+export const agentPortalSidebarOptions = window.apps?.includes("mcx_helpdesk")
+  ? [
+      { label: __("Workspace"), icon: LucideHome, to: "MCXOperations" },
+      ...standardOptions.filter(({ to }) =>
+        ["TicketsAgent", "Reports", "AgentKnowledgeBase", "CallLogs"].includes(to)
+      ),
+    ]
+  : standardOptions;

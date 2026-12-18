@@ -9,12 +9,11 @@
       </template>
     </LayoutHeader>
 
-    <main class="flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-10">
+    <main class="mcx-client-page flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-10">
       <div class="mx-auto max-w-7xl">
-        <header class="mb-7 rounded-xl border border-outline-gray-2 bg-surface-gray-1 p-5 sm:p-8">
-          <p class="text-sm font-medium text-ink-gray-7">{{ __("Helpdesk") }}</p>
-          <h1 class="my-2 text-3xl font-semibold text-ink-gray-9">{{ __("Reports") }}</h1>
-          <p class="max-w-prose text-sm text-ink-gray-7">{{ __("Open a report to filter, analyze or export the data available to your role.") }}</p>
+        <header class="mcx-client-hero mb-7">
+          <h1>{{ __("Reports") }}</h1>
+          <p>{{ __("Open a report to filter, analyze or export the data available to your role.") }}</p>
         </header>
 
       <div v-if="catalogue.loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -34,13 +33,12 @@
               v-for="item in misItems"
               :key="item.name"
               type="button"
-              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:border-outline-gray-3 hover:bg-surface-gray-1"
+              class="mcx-client-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:border-outline-gray-3 hover:bg-surface-gray-1"
               @click="openReport(item)"
             >
-              <span class="text-xs font-medium text-ink-gray-7">{{ __("SOW {0}", [item.sow_no]) }}</span>
               <div class="text-sm font-semibold text-ink-gray-9 leading-snug">{{ item.name }}</div>
               <div class="text-xs text-ink-gray-6 leading-relaxed flex-1">{{ item.content }}</div>
-              <div class="text-[11px] text-ink-gray-5">{{ item.users }}</div>
+              <span class="mcx-client-link">{{ __("Open report") }} <span aria-hidden="true">→</span></span>
             </button>
           </div>
         </section>
@@ -55,12 +53,12 @@
               v-for="item in helpdeskItems"
               :key="item.name"
               type="button"
-              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer"
+              class="mcx-client-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer"
               @click="openReport(item)"
             >
               <div class="text-sm font-semibold text-ink-gray-9 leading-snug">{{ item.name }}</div>
               <div class="text-xs text-ink-gray-6 leading-relaxed flex-1">{{ item.content }}</div>
-              <div class="text-[11px] text-ink-gray-5">{{ item.users }}</div>
+              <span class="mcx-client-link">{{ __("Open report") }} <span aria-hidden="true">→</span></span>
             </button>
           </div>
         </section>

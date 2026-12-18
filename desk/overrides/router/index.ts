@@ -180,11 +180,8 @@ router.beforeEach(async (to, _, next) => {
   }
 
   if (!authStore.isLoggedIn) {
-    const redirectURL = to.fullPath !== "/" ? to.fullPath : "";
-
-    window.location.href =
-      LOGIN_PAGE +
-      (redirectURL ? `?redirect-to=/helpdesk${redirectURL}` : "/helpdesk");
+    const returnTo = to.fullPath === "/" ? "/helpdesk" : `/helpdesk${to.fullPath}`;
+    window.location.assign(`${LOGIN_PAGE}?redirect-to=${encodeURIComponent(returnTo)}`);
   } else if (to.name === "TicketAgent" && !authStore.isAgent) {
     window.location.replace(
       CUSTOMER_PORTAL_ROOT + ROUTES.ticket(to.params.ticketId as string)
@@ -194,8 +191,10 @@ router.beforeEach(async (to, _, next) => {
   } else if (to.name === "SupervisorBoard" && !authStore.isManager && !authStore.isAdmin) {
     next({ name: "MCXOperations", replace: true });
   } else if (to.name === "Root") {
-    // Agents → personal Home; managers (incl. Administrator + Agent Manager) → Dashboard.
-    next({ path: authStore.isManager ? "/dashboard" : "/home", replace: true });
+    const landing = window.apps?.includes("mcx_helpdesk")
+      ? "/operations"
+      : authStore.isManager ? "/dashboard" : "/home";
+    next({ path: landing, replace: true });
   } else {
     next();
   }

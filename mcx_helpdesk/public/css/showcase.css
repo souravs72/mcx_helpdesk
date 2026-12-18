@@ -66,3 +66,29 @@
 .mcx-console .mcx-work-panel input[type="date"] {
 	min-height: 44px;
 }
+
+/* MCX workspaces share a palette across the agent shell and Frappe Desk. */
+.mcx-console {
+	--mcx-hero: #123237;
+	--mcx-hero-end: #1e4749;
+	--mcx-on-hero: #fffcf3;
+	--mcx-on-hero-muted: #d4e6e2;
+	--mcx-accent: #f6d59a;
+}
+.mcx-console .mcx-hero {
+	background: linear-gradient(120deg, var(--mcx-hero), var(--mcx-hero-end));
+	color: var(--mcx-on-hero);
+	border-color: transparent;
+}
+.mcx-console .mcx-hero h1 {
+	color: inherit;
+	font-family: Georgia, serif;
+	font-weight: 500;
+}
+.mcx-console .mcx-hero p { color: var(--mcx-on-hero-muted); }
+.mcx-console .mcx-hero .mcx-kicker { color: var(--mcx-accent); }
+.mcx-console .mcx-hero .btn-primary {
+	background: var(--mcx-accent);
+	color: var(--mcx-hero);
+	border-color: transparent;
+}
