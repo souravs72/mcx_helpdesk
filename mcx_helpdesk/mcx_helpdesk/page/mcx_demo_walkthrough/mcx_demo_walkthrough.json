@@ -1,0 +1,16 @@
+{
+ "doctype": "Page",
+ "name": "mcx-demo-walkthrough",
+ "page_name": "mcx-demo-walkthrough",
+ "title": "MCX Demo Walkthrough",
+ "module": "MCX Helpdesk",
+ "standard": "Yes",
+ "roles": [
+  {"role": "Agent"},
+  {"role": "Agent Manager"},
+  {"role": "Sales User"},
+  {"role": "Sales Manager"},
+  {"role": "Report Manager"},
+  {"role": "System Manager"}
+ ]
+}

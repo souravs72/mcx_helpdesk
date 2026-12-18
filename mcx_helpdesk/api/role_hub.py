@@ -130,6 +130,7 @@ def get_role_hub() -> dict:
 			"Every link is backed by the same server-side permissions as the destination."
 		),
 		"sections": sections,
+		"walkthrough": "/app/mcx-demo-walkthrough" if frappe.local.site == "mcx.site" else None,
 	}
 
 

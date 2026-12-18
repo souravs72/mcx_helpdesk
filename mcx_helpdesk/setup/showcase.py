@@ -101,30 +101,10 @@ def setup_showcase():
 	if ai.agent_group != TEAM:
 		ai.agent_group = TEAM
 		ai.save(ignore_permissions=True)
-	for key in ("archive", "hold"):
-		ticket = tickets[key]
-		if not frappe.db.exists("Comment", {"reference_doctype": "HD Ticket", "reference_name": ticket.name, "content": f"{PREFIX} Synthetic resolution confirmed."}):
-			ticket.add_comment("Comment", f"{PREFIX} Synthetic resolution confirmed.")
-		if ticket.status_category != "Resolved":
-			frappe.db.set_value("HD Ticket", ticket.name, {"status": "Resolved", "status_category": "Resolved",
-				"resolution_date": add_days(now_datetime(), -10)})
 	policy = _get_or_insert("MCX Retention Policy", {"ticket_type": ISSUE}, {
 		"ticket_type": ISSUE, "archive_after_days": 7, "enabled": 1, "policy_reference": PREFIX,
 	})
-	if not frappe.db.exists("MCX Legal Hold", {"ticket": tickets["hold"].name}):
-		_get_or_insert("MCX Legal Hold", {"ticket": tickets["hold"].name}, {
-			"ticket": tickets["hold"].name, "reason": f"{PREFIX} Preserve the synthetic order dispute evidence.", "active": 1,
-		})
-	archive_ticket(tickets["archive"].name, policy)
-	if not frappe.db.exists("MCX Ticket Approval", {"ticket": tickets["approval"].name}):
-		request = frappe.get_doc({
-			"doctype": "MCX Ticket Approval", "ticket": tickets["approval"].name, "action": "Close",
-			"target_status": "Resolved", "source_status": tickets["approval"].status,
-			"reason": f"{PREFIX} Synthetic settlement callback completed.", "status": "Pending",
-			"requested_by": address("agent"), "requested_on": now_datetime(),
-		})
-		request.flags.mcx_approval_api = True
-		request.insert(ignore_permissions=True)
+	stage_governance_scenarios(tickets, policy)
 
 	ai_ticket = tickets["ai"].name
 	if not frappe.db.exists("MCX AI Outcome", {"ticket": ai_ticket, "kind": "Reply Generated"}):
@@ -159,3 +139,28 @@ def setup_showcase():
 		"rollback_plan": "Disable the check.", "affected_tickets": [{"ticket": tickets["open"].name}],
 	})
 	return {key: ticket.name for key, ticket in tickets.items()}
+
+
+def stage_governance_scenarios(tickets, policy, archive_age=10):
+	for key in ("archive", "hold"):
+		ticket = tickets[key]
+		if not frappe.db.exists("Comment", {"reference_doctype": "HD Ticket", "reference_name": ticket.name, "content": f"{PREFIX} Synthetic resolution confirmed."}):
+			ticket.add_comment("Comment", f"{PREFIX} Synthetic resolution confirmed.")
+		if ticket.status_category != "Resolved":
+			frappe.db.set_value("HD Ticket", ticket.name, {"status": "Resolved", "status_category": "Resolved",
+				"resolution_date": add_days(now_datetime(), -archive_age)})
+	if not frappe.db.exists("MCX Legal Hold", {"ticket": tickets["hold"].name}):
+		_get_or_insert("MCX Legal Hold", {"ticket": tickets["hold"].name}, {
+			"ticket": tickets["hold"].name, "reason": f"{PREFIX} Preserve the synthetic order dispute evidence.", "active": 1,
+		})
+	archive_ticket(tickets["archive"].name, policy)
+	if not frappe.db.exists("MCX Ticket Approval", {"ticket": tickets["approval"].name}):
+		request = frappe.get_doc({
+			"doctype": "MCX Ticket Approval", "ticket": tickets["approval"].name, "action": "Close",
+			"target_status": "Resolved", "source_status": tickets["approval"].status,
+			"reason": f"{PREFIX} Synthetic settlement callback completed.", "status": "Pending",
+			"requested_by": address("agent"), "requested_on": now_datetime(),
+		})
+		request.flags.mcx_approval_api = True
+		request.insert(ignore_permissions=True)
+

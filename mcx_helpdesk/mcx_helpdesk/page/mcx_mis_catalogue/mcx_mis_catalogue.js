@@ -4,7 +4,7 @@ frappe.pages["mcx-mis-catalogue"].on_page_load = function (wrapper) {
 		title: __("MCX MIS Catalogue"),
 		single_column: true,
 	});
-	const body = $("<main class='mcx-mis-catalogue'>").appendTo(page.main);
+	const body = $("<main class='mcx-mis-catalogue mcx-console'>").appendTo(page.main);
 	page.set_primary_action(__("Refresh"), loadCatalogue, "refresh");
 	if (frappe.model.can_read("Report")) page.add_menu_item(__("Open Report Builder"), () => frappe.set_route("List", "Report"));
 	if (frappe.model.can_read("Auto Email Report")) {
@@ -42,16 +42,16 @@ frappe.pages["mcx-mis-catalogue"].on_page_load = function (wrapper) {
 		body.html(`<p class="text-muted">${__("Choose a report to open it. Unavailable SOW items remain listed so demo coverage is clear.")}</p>${sections.map(([key, title]) => {
 			const rows = items.filter((item) => item.section === key);
 			if (!rows.length) return "";
-			return `<section class="mb-5" aria-labelledby="mcx-mis-${key}"><h2 id="mcx-mis-${key}">${esc(title)}</h2><div class="row">${rows.map(renderCard).join("")}</div></section>`;
+			return `<section class="mcx-section" aria-labelledby="mcx-mis-${key}"><h2 id="mcx-mis-${key}">${esc(title)}</h2><div class="mcx-grid">${rows.map(renderCard).join("")}</div></section>`;
 		}).join("")}`);
 	}
 
 	function renderCard(item) {
 		const number = item.sow_no ? `<span class="text-muted">${__("SOW {0}", [item.sow_no])}</span>` : `<span class="text-muted">${__("Helpdesk")}</span>`;
 		const action = item.available
-			? `<button type="button" class="btn btn-primary btn-sm mcx-mis-open" data-report="${esc(item.name)}">${__("Open report")}</button>`
+			? `<button type="button" class="btn btn-default mcx-action mcx-mis-open" data-report="${esc(item.name)}">${__("Open report")}</button>`
 			: `<span class="text-muted" role="status">${__("Unavailable in this demo")}</span>`;
-		return `<div class="col-sm-6 col-lg-4 mb-3"><article class="card h-100"><div class="card-body"><div class="small mb-2">${number}</div><h3 class="h5">${esc(item.name)}</h3><p>${esc(item.content)}</p><p class="text-muted small"><strong>${__("Primary users")}:</strong> ${esc(item.users)}</p>${action}</div></article></div>`;
+		return `<article class="mcx-card"><div class="small mb-2">${number}</div><h3 class="h5">${esc(item.name)}</h3><p>${esc(item.content)}</p><p class="text-muted small"><strong>${__("Primary users")}:</strong> ${esc(item.users)}</p>${action}</article>`;
 	}
 
 	function esc(value) {

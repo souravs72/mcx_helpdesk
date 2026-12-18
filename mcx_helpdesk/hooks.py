@@ -6,6 +6,7 @@ app_email = "sourav@clapgrow.com"
 app_license = "mit"
 
 required_apps = ["helpdesk"]
+app_include_css = ["/assets/mcx_helpdesk/css/showcase.css"]
 
 fixtures = [
 	{
