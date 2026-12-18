@@ -1,6 +1,6 @@
 # MCX showcase on mcx.site
 
-Use the local site at http://127.0.0.1:8001. As Administrator, open the relevant
+Start in **MCX Demo Walkthrough** from the Role Hub. It links the active approval, archive and hold records. The ticket IDs in this guide refer to the original showcase fixtures. As Administrator, open the relevant
 User record and choose **Impersonate**. Give a reason such as “MCX demo walkthrough.”
 The banner shows the current identity. End impersonation before switching roles.
 Demo accounts have random passwords and use the reserved domain
@@ -28,4 +28,4 @@ site's approval requirements were preserved. Queueing the showcase archive polic
 the normal worker, which skips the held ticket and existing snapshots. Releasing the
 showcase hold requires a reason and makes ticket 0565 eligible for the next archive run.
 
-The seed is manually invoked and preserves decisions on existing demo records.
+**Start a new run** in the walkthrough creates three fresh synthetic tickets for approval, archive and hold. Existing records remain available for audit and the walkthrough updates its links. The AI, sales and reporting examples are reused.
