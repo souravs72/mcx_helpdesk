@@ -64,7 +64,7 @@ def archive_ticket(ticket, policy):
 
 def schedule_archives():
 	for policy in frappe.get_all("MCX Retention Policy", filters={"enabled": 1}, pluck="name"):
-		frappe.enqueue(process_policy, policy_name=policy, queue="long", job_id=f"mcx-archive-{policy}", deduplicate=True)
+		enqueue_policy(policy)
 
 
 def process_policy(policy_name):
@@ -87,3 +87,19 @@ def process_policy(policy_name):
 
 def archive_one(ticket, policy_name):
 	archive_ticket(ticket, frappe.get_doc("MCX Retention Policy", policy_name))
+
+
+@frappe.whitelist(methods=["POST"])
+def queue_policy(policy_name: str) -> dict:
+	frappe.only_for("System Manager")
+	policy = frappe.get_doc("MCX Retention Policy", policy_name)
+	policy.check_permission("write")
+	if not policy.enabled:
+		frappe.throw(_("Enable and save the policy before queuing archival."))
+	enqueue_policy(policy.name)
+	return {"queued": True}
+
+
+def enqueue_policy(policy_name: str):
+	frappe.enqueue(process_policy, policy_name=policy_name, queue="long",
+		job_id=f"mcx-archive-{policy_name}", deduplicate=True)

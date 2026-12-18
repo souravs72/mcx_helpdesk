@@ -206,6 +206,7 @@ _CONFIGURATION_DEFAULTS = [
 
 def ensure_navigation_defaults() -> None:
 	"""Seed defaults once; subsequent client edits are preserved."""
+	_ensure_governance_links()
 	if not frappe.db.get_default("mcx_sales_catalogue_v1"):
 		if frappe.db.exists("Role", "Sales User") and not frappe.db.exists("MCX Navigation Item", "Sales reports"):
 			frappe.get_doc({
@@ -230,3 +231,25 @@ def ensure_navigation_defaults() -> None:
 		doc.insert(ignore_permissions=True, set_name=item["label"])
 
 	frappe.db.set_default("mcx_navigation_defaults_v1", "1")
+
+
+
+def _ensure_governance_links():
+	if frappe.db.get_default("mcx_governance_links_v1"):
+		return
+	for index, (target, label, description) in enumerate((
+		("MCX Retention Policy", "Retention policies", "Set archive age by ticket type and queue an archive run."),
+		("MCX Legal Hold", "Legal holds", "Place or release a hold with a documented reason."),
+		("MCX Ticket Archive", "Ticket archives", "Review protected ticket and conversation snapshots."),
+		("MCX Reporting Evidence", "Reporting evidence", "Record reviewed outcomes and external observations."),
+		("MCX AI Outcome", "AI outcomes", "Inspect classification and reply events."),
+	)):
+		if frappe.db.exists("MCX Navigation Item", label):
+			continue
+		frappe.get_doc({
+			"doctype": "MCX Navigation Item", "label": label, "section": "Records governance",
+			"description": description, "activity": description, "sequence": 240 + index,
+			"target_type": "DocType List", "target": target, "action_label": "Open",
+			"roles": [{"role": "System Manager"}],
+		}).insert(ignore_permissions=True, set_name=label)
+	frappe.db.set_default("mcx_governance_links_v1", "1")

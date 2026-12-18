@@ -55,3 +55,18 @@ def mark_reply_inserted(ticket_id: str, suggestion_id: str):
 def get_ticket_summary(ticket_id: str) -> dict:
 	frappe.has_permission("HD Ticket", doc=ticket_id, throw=True)
 	return summarize_ticket(ticket_id)
+
+
+@frappe.whitelist(methods=["POST"])
+def test_provider_connection() -> dict:
+	"""Probe the configured provider without sending any site content."""
+	frappe.only_for("System Manager")
+	frappe.has_permission("MCX AI Settings", "write", throw=True)
+	from mcx_helpdesk.mcx_helpdesk.ai_assist import _chat_completion
+
+	settings = frappe.get_single("MCX AI Settings")
+	if not settings.get_password("api_key", raise_exception=False):
+		frappe.throw(frappe._("Save a provider credential before running the connection test."))
+	if not _chat_completion("Reply with the word OK.", system="Synthetic connectivity test."):
+		frappe.throw(frappe._("The configured AI provider did not return a response. Check the endpoint, model and credential."))
+	return {"connected": True}
