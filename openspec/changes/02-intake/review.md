@@ -11,7 +11,7 @@
 
 ## Open checks
 
-The complete intake phase still needs all three commodity tiers, routing override audit history, browser UAT for portal attachments and status updates, and the production-equivalent CTI/SSO configuration or demo controls. The simulated phone event uses the integration endpoint with a source event ID. A provider connector needs an authenticated source and a verified caller-to-Contact mapping. The existing bench branch and working tree still require an integration pass before activation on mcx.site.
+The commodity cases routed to Trading, Risk and Logistics with the selected office tier. Agent reassignment cleared a stale sub-issue and added an internal routing note. An owning member read the native ticket detail but could not view the routing note. The complete intake phase still needs browser UAT for portal attachments and status updates, and the production-equivalent CTI/SSO configuration or demo controls. The simulated phone event uses the integration endpoint with a source event ID. A provider connector needs an authenticated source and a verified caller-to-Contact mapping. The existing bench branch and working tree still require an integration pass before activation on mcx.site.
 
 Run `verify/run-smoke.sh /absolute/path/to/frappe-bench intake` from the app worktree to rerun disposable install, migrations, intake and loopback-recovery checks.
 

@@ -8,7 +8,7 @@ from secrets import token_urlsafe
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-from mcx_helpdesk.constants import ISSUE_TYPES, LEGACY_TEAMS, SUB_ISSUE_TYPES
+from mcx_helpdesk.constants import ISSUE_TYPES, LEGACY_TEAMS, OFFICE_TIERS, SUB_ISSUE_TYPES
 
 
 def ensure_custom_fields():
@@ -24,6 +24,15 @@ def ensure_custom_fields():
 					"depends_on": "eval:doc.ticket_type",
 					"in_list_view": 1,
 					"in_standard_filter": 1,
+				},
+				{
+					"fieldname": "mcx_office_tier",
+					"label": "Office Tier",
+					"fieldtype": "Select",
+					"options": "\n" + "\n".join(OFFICE_TIERS),
+					"insert_after": "agent_group",
+					"permlevel": 8,
+					"read_only": 1,
 				},
 			]
 		},

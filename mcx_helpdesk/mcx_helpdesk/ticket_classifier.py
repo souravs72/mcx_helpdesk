@@ -9,6 +9,8 @@ import re
 from email.utils import parseaddr
 
 import frappe
+from frappe import _
+from frappe.utils import escape_html
 
 from mcx_helpdesk.mcx_helpdesk.classification_rules import match_ticket_routing_rule
 
@@ -24,9 +26,24 @@ SYSTEM_SENDER_RE = re.compile(
 )
 
 
+def _apply_ticket_tier(doc):
+	doc.mcx_office_tier = (
+		frappe.get_cached_value("HD Ticket Type", doc.ticket_type, "mcx_office_tier")
+		if doc.ticket_type
+		else None
+	)
+
+
 def classify_ticket(doc, _method=None):
 	"""Auto-set sidebar fields from email subject/body tags or keyword rules."""
-	if doc.doctype != "HD Ticket" or not doc.is_new():
+	if doc.doctype != "HD Ticket":
+		return
+	if not doc.is_new():
+		if doc.has_value_changed("ticket_type"):
+			if doc.sub_issue_type and not _resolve_sub_issue(doc.sub_issue_type, doc.ticket_type):
+				doc.sub_issue_type = None
+			_apply_ticket_tier(doc)
+			doc.set_sla()
 		return
 	if not doc.get("subject") and not doc.get("description"):
 		return
@@ -34,6 +51,8 @@ def classify_ticket(doc, _method=None):
 		return
 
 	if not _has_classification_tags(doc) and _apply_ai_classification(doc):
+		_apply_ticket_tier(doc)
+		doc.flags.mcx_record_routing = True
 		doc.set_sla()
 		return
 
@@ -79,19 +98,30 @@ def classify_ticket(doc, _method=None):
 		if resolved_sub:
 			doc.sub_issue_type = resolved_sub
 
-
 	if doc.ticket_type:
 		doc.priority = (
-			doc.flags.get("mcx_rule_priority")
-			or _priority_for_issue_type(doc.ticket_type)
-			or doc.priority
+			doc.flags.get("mcx_rule_priority") or _priority_for_issue_type(doc.ticket_type) or doc.priority
 		)
 
-	if team or issue_type or doc.flags.get("mcx_rule_priority"):
+	_apply_ticket_tier(doc)
+	if team or issue_type or doc.mcx_office_tier or doc.flags.get("mcx_rule_priority"):
+		doc.flags.mcx_record_routing = True
 		doc.set_sla()
 
 	if TAG_RE.search(tag_source):
 		doc.subject = _clean_subject(subject, tag_source)
+
+
+def record_routing(doc, _method=None):
+	new = bool(doc.flags.in_insert and doc.flags.get("mcx_record_routing"))
+	fields = ("agent_group", "ticket_type", "sub_issue_type", "mcx_office_tier")
+	override = doc.get_doc_before_save() and any(doc.has_value_changed(field) for field in fields)
+	if not (new or override):
+		return
+	values = [escape_html(str(doc.get(field) or _("Unspecified"))) for field in fields]
+	summary = _("Routing override") if override else _("Routing decision")
+	details = _("Department: {0}. Issue: {1}. Sub-issue: {2}. Office: {3}.").format(*values)
+	doc.add_comment("Info", f"{summary}. {details}")
 
 
 def maybe_send_portal_acknowledgement(doc, _method=None):
@@ -115,9 +145,7 @@ def _send_portal_acknowledgement(doc):
 		sla_lines.append(f"<li><strong>Resolution target:</strong> {format_datetime(doc.resolution_by)}</li>")
 
 	sla_block = (
-		f"<p>Our service commitments for this ticket:</p><ul>{''.join(sla_lines)}</ul>"
-		if sla_lines
-		else ""
+		f"<p>Our service commitments for this ticket:</p><ul>{''.join(sla_lines)}</ul>" if sla_lines else ""
 	)
 
 	message = f"""
@@ -222,21 +250,10 @@ def _resolve_sub_issue(value, issue_type=None):
 	value = (value or "").strip()
 	if not value:
 		return None
-	if issue_type and frappe.db.exists("HD Sub Issue Type", {"sub_issue_name": value, "issue_type": issue_type}):
-		return frappe.db.get_value(
-			"HD Sub Issue Type",
-			{"sub_issue_name": value, "issue_type": issue_type},
-			"name",
-		)
-	if frappe.db.exists("HD Sub Issue Type", value):
-		return value
-	matches = frappe.get_all(
-		"HD Sub Issue Type",
-		filters={"sub_issue_name": ["like", f"%{value}%"]},
-		pluck="name",
-		limit=1,
-	)
-	return matches[0] if matches else None
+	filters = {"issue_type": issue_type} if issue_type else {}
+	return frappe.db.get_value(
+		"HD Sub Issue Type", {**filters, "name": value}, "name"
+	) or frappe.db.get_value("HD Sub Issue Type", {**filters, "sub_issue_name": value}, "name")
 
 
 def _clean_subject(subject, tag_source):

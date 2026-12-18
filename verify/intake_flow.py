@@ -8,7 +8,7 @@ from helpdesk.consts import DEFAULT_SLA
 from helpdesk.helpdesk.doctype.hd_ticket.api import new as create_portal_ticket
 
 from mcx_helpdesk.api.intake import create_ticket
-from mcx_helpdesk.setup.classification import ensure_classification_setup
+from mcx_helpdesk.api.ticket import get_one as get_portal_ticket
 from mcx_helpdesk.setup.demo import setup_demo_site
 
 site = sys.argv[1]
@@ -21,13 +21,12 @@ frappe.set_user("Administrator")
 try:
 	frappe.conf.mcx_helpdesk_demo_mode = True
 	setup_demo_site()
-	ensure_classification_setup()
 	assert frappe.db.exists("User", "mcx.trading.agent@example.test")
 	frappe.conf.mcx_helpdesk_demo_mode = False
 	trading_sla = frappe.copy_doc(frappe.get_doc("HD Service Level Agreement", DEFAULT_SLA))
 	trading_sla.service_level = "MCX Smoke Trading SLA"
 	trading_sla.default_sla = 0
-	trading_sla.condition = 'doc.agent_group == "Trading"'
+	trading_sla.condition = 'doc.mcx_office_tier == "Front Office"'
 	trading_sla.insert()
 
 	manager = frappe.get_doc(
@@ -115,11 +114,73 @@ try:
 		assert email.reference_doctype == "HD Ticket" and email.reference_name
 		assert email_replay.reference_name == email.reference_name
 		assert ack.call_count == 3, ack.call_count
+		scenarios = (
+			(
+				"CTCL drop during market hours",
+				"Trading",
+				"Trading - Connectivity",
+				"Terminal Connectivity",
+				"Front Office",
+			),
+			(
+				"MTM shortfall on clearing position",
+				"Risk",
+				"Risk - Margin and Limits",
+				"Margin or Limit Breach",
+				"Middle Office",
+			),
+			(
+				"WRS dispute after warehouse delivery",
+				"Logistics",
+				"Logistics - Warehouse and Delivery",
+				"Warehouse Receipt Dispute",
+				"Back Office",
+			),
+		)
+		for subject, department, issue, sub_issue, tier in scenarios:
+			ticket = frappe.get_doc(doctype="HD Ticket", subject=subject, raised_by=member.name).insert()
+			assert (
+				ticket.agent_group,
+				ticket.ticket_type,
+				ticket.sub_issue_type,
+				ticket.mcx_office_tier,
+			) == (department, issue, sub_issue, tier), ticket.as_dict()
+			routing_log = frappe.db.exists(
+				"Comment",
+				{
+					"reference_doctype": "HD Ticket",
+					"reference_name": ticket.name,
+					"content": ["like", f"Routing decision%{tier}%"],
+				},
+			)
+			assert routing_log
+		ticket.reload()
+		ticket.agent_group = "Trading"
+		ticket.ticket_type = "Trading - Connectivity"
+		ticket.save()
+		assert not ticket.sub_issue_type
+		assert ticket.mcx_office_tier == "Front Office"
+		mapped = frappe.get_doc(
+			doctype="HD Ticket",
+			subject="Quick question",
+			ticket_type="Trading - Connectivity",
+			raised_by=member.name,
+		).insert()
+		assert (mapped.mcx_office_tier, mapped.sla) == ("Front Office", trading_sla.name)
+		assert frappe.db.exists(
+			"Comment",
+			{
+				"reference_doctype": "HD Ticket",
+				"reference_name": ticket.name,
+				"content": ["like", "Routing override%Front Office%"],
+			},
+		)
 		frappe.set_user(manager.name)
 		assert frappe.db.exists(
-			"HD Ticket Comment",
+			"Comment",
 			{
-				"reference_ticket": api["ticket"],
+				"reference_doctype": "HD Ticket",
+				"reference_name": api["ticket"],
 				"content": "Receipt test workflow ran",
 			},
 		)
@@ -137,6 +198,23 @@ try:
 		)
 		assert portal["name"] and portal["raised_by"] == member.name
 		portal_ack.assert_called_once()
+		detail = get_portal_ticket(portal["name"], is_customer_portal=True)
+		assert detail["name"] == portal["name"]
+		assert "mcx_office_tier" not in detail or not detail["mcx_office_tier"]
+		assert "comments" not in detail
+
+		routing_note = frappe.db.get_value(
+			"Comment",
+			{
+				"reference_doctype": "HD Ticket",
+				"reference_name": portal["name"],
+				"comment_type": "Info",
+				"content": ["like", "Routing decision%"],
+			},
+			"name",
+		)
+		assert routing_note and not frappe.has_permission("Comment", "read", routing_note)
+
 	try:
 		create_ticket(channel="API", **id_args)
 	except frappe.PermissionError:

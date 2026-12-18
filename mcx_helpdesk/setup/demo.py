@@ -9,6 +9,7 @@ import frappe
 from frappe import _
 
 from mcx_helpdesk.constants import DEMO_AGENTS, TEAMS
+from mcx_helpdesk.setup.classification import ensure_classification_setup
 from mcx_helpdesk.setup.install import ensure_agent, ensure_team, ensure_user
 
 
@@ -48,3 +49,4 @@ def setup_demo_agents_and_teams():
 			ensure_team(team, users)
 		elif frappe.db.exists("HD Team", team):
 			frappe.db.set_value("HD Team", team, "disabled", 1)
+	ensure_classification_setup()

@@ -119,6 +119,7 @@ doc_events = {
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_created",
 		],
 		"on_update": [
+			"mcx_helpdesk.mcx_helpdesk.ticket_classifier.record_routing",
 			"mcx_helpdesk.mcx_helpdesk.escalation.on_ticket_update",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_updated",
 			"mcx_helpdesk.mcx_helpdesk.sla_alerts.reset_risk_on_ticket_close",

@@ -231,11 +231,4 @@ def _send_workflow_notification(doc, recipient: str, action):
 def _add_internal_comment(ticket_name: str, content: str):
 	if not content:
 		return
-	frappe.get_doc(
-		{
-			"doctype": "HD Ticket Comment",
-			"reference_ticket": ticket_name,
-			"content": content,
-			"commented_by": frappe.session.user or "Administrator",
-		}
-	).insert(ignore_permissions=True)
+	frappe.get_doc("HD Ticket", ticket_name).add_comment("Info", content)

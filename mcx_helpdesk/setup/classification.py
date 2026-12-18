@@ -8,10 +8,49 @@ from __future__ import annotations
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-from mcx_helpdesk.constants import ISSUE_TYPES
+from mcx_helpdesk.constants import ISSUE_TYPES, ISSUE_TYPE_OFFICE_TIERS, OFFICE_TIERS
 from mcx_helpdesk.mcx_helpdesk.classification_rules import clear_classification_rules_cache
 
 # Install-time seed only — runtime always reads MCX Classification Rule from desk.
+DEMO_COMMODITY_RULES = [
+	{
+		"rule_name": "Front Office Connectivity",
+		"rule_type": "Ticket Routing",
+		"priority": 5,
+		"keywords": "ctcl drop\nctcl disconnect\ntrading api drop\nisv connectivity",
+		"department": "Trading",
+		"issue_type": "Trading - Connectivity",
+		"sub_issue_type": "Terminal Connectivity",
+	},
+	{
+		"rule_name": "Front Office Registration",
+		"rule_type": "Ticket Routing",
+		"priority": 6,
+		"keywords": "ucc registration\nnew ucc\nucc activation",
+		"department": "Trading",
+		"issue_type": "Trading - Member Registration",
+		"sub_issue_type": "UCC Registration",
+	},
+	{
+		"rule_name": "Middle Office Margin and Limits",
+		"rule_type": "Ticket Routing",
+		"priority": 7,
+		"keywords": "mtm shortfall\nmargin call\nlimit breach\nbank settlement mismatch",
+		"department": "Risk",
+		"issue_type": "Risk - Margin and Limits",
+		"sub_issue_type": "Margin or Limit Breach",
+	},
+	{
+		"rule_name": "Back Office Warehouse and Delivery",
+		"rule_type": "Ticket Routing",
+		"priority": 8,
+		"keywords": "wrs dispute\nwarehouse receipt\ndelivery grade\nvault storage",
+		"department": "Logistics",
+		"issue_type": "Logistics - Warehouse and Delivery",
+		"sub_issue_type": "Warehouse Receipt Dispute",
+	},
+]
+
 DEFAULT_CLASSIFICATION_RULES = [
 	{
 		"rule_name": "Password Reset",
@@ -137,6 +176,13 @@ def ensure_issue_type_department_field():
 					"options": "HD Team",
 					"insert_after": "priority",
 					"description": "Used when a ticket is classified by issue type without an explicit department",
+				},
+				{
+					"fieldname": "mcx_office_tier",
+					"label": "Office Tier",
+					"fieldtype": "Select",
+					"options": "\n" + "\n".join(OFFICE_TIERS),
+					"insert_after": "default_department",
 				}
 			]
 		},
@@ -151,11 +197,14 @@ def sync_issue_type_departments():
 	for name, _priority, team in ISSUE_TYPES:
 		if not frappe.db.exists("HD Ticket Type", name):
 			continue
-		if not frappe.db.exists("HD Team", team):
-			continue
-		current = frappe.db.get_value("HD Ticket Type", name, "default_department")
-		if current != team:
+		current = frappe.db.get_value(
+			"HD Ticket Type", name, ["default_department", "mcx_office_tier"], as_dict=True
+		)
+		if not current.default_department and frappe.db.exists("HD Team", team):
 			frappe.db.set_value("HD Ticket Type", name, "default_department", team, update_modified=False)
+		if not current.mcx_office_tier and (tier := ISSUE_TYPE_OFFICE_TIERS.get(name)):
+			frappe.db.set_value("HD Ticket Type", name, "mcx_office_tier", tier, update_modified=False)
+
 
 
 def ensure_default_classification_rules():
@@ -163,7 +212,10 @@ def ensure_default_classification_rules():
 		return
 
 	created = False
-	for spec in DEFAULT_CLASSIFICATION_RULES:
+	rules = DEFAULT_CLASSIFICATION_RULES
+	if frappe.conf.get("mcx_helpdesk_demo_mode") is True:
+		rules = [*DEMO_COMMODITY_RULES, *rules]
+	for spec in rules:
 		if frappe.db.exists("MCX Classification Rule", spec["rule_name"]):
 			continue
 		if not _seed_rule_is_valid(spec):
