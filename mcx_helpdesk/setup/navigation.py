@@ -1,0 +1,188 @@
+# Copyright (c) 2026, Ascra Technologies LLP and contributors
+
+"""Idempotent, client-editable role hub navigation defaults."""
+
+from __future__ import annotations
+
+import frappe
+
+
+_DEFAULTS = [
+	{
+		"label": "Ticket queue",
+		"section": "Support operations",
+		"description": "Work assigned tickets, reply to members and update status.",
+		"activity": "Handle tickets visible to your Helpdesk team and assignments.",
+		"target_type": "Helpdesk Route",
+		"target": "TicketsAgent",
+		"action_label": "Open queue",
+		"sequence": 10,
+		"roles": ["Agent", "Agent Manager", "System Manager"],
+	},
+	{
+		"label": "Knowledge base",
+		"section": "Support operations",
+		"description": "Find approved articles and maintain support answers where permitted.",
+		"activity": "Use verified guidance while responding to members.",
+		"target_type": "Helpdesk Route",
+		"target": "AgentKnowledgeBase",
+		"action_label": "Open knowledge base",
+		"sequence": 20,
+		"roles": ["Agent", "Agent Manager", "System Manager"],
+	},
+	{
+		"label": "MCX reports",
+		"section": "Support operations",
+		"description": "Review operational MIS reports for the ticket data you can access.",
+		"activity": "Monitor volume, SLA, backlog, workload and issue trends.",
+		"target_type": "Desk Page",
+		"target": "mcx-mis-catalogue",
+		"action_label": "Open reports",
+		"sequence": 30,
+		"roles": ["Agent", "Agent Manager", "System Manager"],
+	},
+	{
+		"label": "Problems",
+		"section": "Support operations",
+		"description": "Track recurring incidents and root-cause investigations.",
+		"activity": "Create and update problem records within your role permissions.",
+		"target_type": "DocType List",
+		"target": "MCX Problem",
+		"action_label": "Open problems",
+		"sequence": 40,
+		"roles": ["Agent", "Agent Manager", "System Manager"],
+	},
+	{
+		"label": "Change requests",
+		"section": "Support operations",
+		"description": "Follow the change approval and implementation record.",
+		"activity": "Create or review changes according to the configured approval path.",
+		"target_type": "DocType List",
+		"target": "MCX Change Request",
+		"action_label": "Open changes",
+		"sequence": 50,
+		"roles": ["Agent", "Agent Manager", "System Manager"],
+	},
+	{
+		"label": "Team operations",
+		"section": "Management controls",
+		"description": "Manage agents, teams, assignment and Helpdesk configuration.",
+		"activity": "Balance queues, review team performance and maintain service settings.",
+		"target_type": "Helpdesk Route",
+		"target": "Agents",
+		"action_label": "Open agents",
+		"sequence": 60,
+		"roles": ["Agent Manager", "System Manager"],
+	},
+	{
+		"label": "Lifecycle approvals",
+		"section": "Management controls",
+		"description": "Review close, revoke and reassignment requests with an audit trail.",
+		"activity": "Approve or reject pending requests as the configured approver.",
+		"target_type": "DocType List",
+		"target": "MCX Ticket Approval",
+		"action_label": "Open approvals",
+		"sequence": 70,
+		"roles": ["Agent Manager", "System Manager"],
+	},
+	{
+		"label": "SLA and escalation controls",
+		"section": "Management controls",
+		"description": "Tune warning thresholds and escalation rules for the demo.",
+		"activity": "Maintain response and resolution governance for support teams.",
+		"target_type": "DocType List",
+		"target": "MCX SLA Alert Settings",
+		"action_label": "Open SLA settings",
+		"sequence": 80,
+		"roles": ["Agent Manager", "System Manager"],
+	},
+	{
+		"label": "Sales workspace",
+		"section": "Sales and member relationships",
+		"description": "Work with mapped members, CRM prospects, agenda items and internal notes.",
+		"activity": "See only mapped member activity and record sales follow-up outcomes.",
+		"target_type": "Desk Page",
+		"target": "mcx-sales-workspace",
+		"action_label": "Open workspace",
+		"sequence": 90,
+		"roles": ["Sales User", "Sales Manager", "System Manager"],
+	},
+	{
+		"label": "CRM leads",
+		"section": "Sales and member relationships",
+		"description": "Review prospective members and preserve their CRM interaction history.",
+		"activity": "Qualify prospects and convert an onboarded lead into a mapped member.",
+		"target_type": "DocType List",
+		"target": "CRM Lead",
+		"action_label": "Open CRM leads",
+		"sequence": 100,
+		"roles": ["Sales User", "Sales Manager", "System Manager"],
+	},
+	{
+		"label": "Team agenda summary",
+		"section": "Sales and member relationships",
+		"description": "Review agenda completion across sales owners.",
+		"activity": "Coach owners using aggregate outcomes without exposing another owner's private notes.",
+		"target_type": "Desk Page",
+		"target": "mcx-sales-workspace",
+		"action_label": "Open team view",
+		"sequence": 105,
+		"roles": ["Sales Manager", "System Manager"],
+	},
+	{
+		"label": "Sales relationship report",
+		"section": "Sales and member relationships",
+		"description": "Review mapped-member queries and prospective-member pipeline.",
+		"activity": "Use owner-scoped reporting for member and prospect conversations.",
+		"target_type": "Query Report",
+		"target": "Sales Relationship Report",
+		"action_label": "Open report",
+		"sequence": 110,
+		"roles": ["Sales User", "Sales Manager", "System Manager"],
+	},
+	{
+		"label": "Report Builder",
+		"section": "Reporting and delivery",
+		"description": "Create no-code reports using Frappe's native builder.",
+		"activity": "Design reusable views where the referenced DocType permissions allow it.",
+		"target_type": "Desk Page",
+		"target": "report",
+		"action_label": "Open report builder",
+		"sequence": 120,
+		"roles": ["Report Manager", "System Manager"],
+	},
+	{
+		"label": "Scheduled reports",
+		"section": "Reporting and delivery",
+		"description": "Configure permission-aware PDF, Excel, CSV or HTML delivery.",
+		"activity": "Schedule delivery only for recipients who have report access.",
+		"target_type": "DocType List",
+		"target": "Auto Email Report",
+		"action_label": "Open scheduled reports",
+		"sequence": 130,
+		"roles": ["Report Manager", "System Manager"],
+	},
+	{
+		"label": "AI settings",
+		"section": "Platform and delivery",
+		"description": "Configure classification, reply suggestions and summaries.",
+		"activity": "Enable AI features only after provider and secret settings are reviewed.",
+		"target_type": "DocType List",
+		"target": "MCX AI Settings",
+		"action_label": "Open AI settings",
+		"sequence": 140,
+		"roles": ["System Manager"],
+	},
+]
+
+
+def ensure_navigation_defaults() -> None:
+	"""Seed defaults once; subsequent client edits are preserved."""
+	for item in _DEFAULTS:
+		if item["target_type"] == "DocType List" and not frappe.db.exists("DocType", item["target"]):
+			continue
+		if frappe.db.exists("MCX Navigation Item", item["label"]):
+			continue
+		doc = frappe.get_doc({"doctype": "MCX Navigation Item", **{k: v for k, v in item.items() if k != "roles"}})
+		doc.extend("roles", [{"role": role} for role in item["roles"]])
+		doc.insert(ignore_permissions=True)

@@ -271,6 +271,11 @@ function toggleSection(label: string, defaultOpen: boolean) {
   sectionOpenState.value[label] = !current;
 }
 
+const mcxNavigationVisible = computed(() => {
+  if (isCustomerPortal.value) return false;
+  return authStore.hasDeskAccess && (authStore.isAgent || authStore.isManager || authStore.isAdmin);
+});
+
 const allViews = computed(() => {
   let items = isCustomerPortal.value
     ? customerPortalSidebarOptions
@@ -292,6 +297,25 @@ const allViews = computed(() => {
       views: items,
     },
   ];
+  if (mcxNavigationVisible.value) {
+    options.push({
+      label: __("MCX Operations"),
+      opened: true,
+      hideLabel: false,
+      views: [
+        {
+          label: __("Role Hub"),
+          icon: FileText,
+          onClick: () => window.location.assign("/app/mcx-role-hub"),
+        },
+        {
+          label: __("MIS Reports"),
+          icon: FileText,
+          onClick: () => window.location.assign("/app/mcx-mis-catalogue"),
+        },
+      ],
+    });
+  }
   if (publicViews.value?.length && !isCustomerPortal.value) {
     options.push({
       label: __("Public Views"),

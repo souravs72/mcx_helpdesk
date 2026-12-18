@@ -38,3 +38,7 @@ The MCX demo uses Frappe roles for server-side authorization and exposes a role-
 6. Sign in as **HD Customer**. Use the portal to raise a ticket, reply, attach a document and track status. Confirm internal pages are unavailable.
 
 The role hub is a navigation aid. The backend permission model remains the source of truth.
+
+## Client configuration
+
+System Managers can open **MCX Role Hub → Configure launch links** or the Desk list **MCX Navigation Item**. Each item controls its label, section, description, activity text, destination type, destination, order and enabled state, with one or more Frappe roles in **Visible to Roles**. Disabled items disappear from the role hub, and the API validates destinations as internal Desk, Helpdesk, report or DocType targets. The destination's own Frappe permissions remain authoritative.

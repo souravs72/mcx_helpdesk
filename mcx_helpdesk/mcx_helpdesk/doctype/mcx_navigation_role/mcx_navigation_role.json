@@ -1,0 +1,14 @@
+{
+ "doctype": "DocType",
+ "name": "MCX Navigation Role",
+ "module": "MCX Helpdesk",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": ["role"],
+ "fields": [
+  {"fieldname": "role", "label": "Role", "fieldtype": "Link", "options": "Role", "reqd": 1, "in_list_view": 1}
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

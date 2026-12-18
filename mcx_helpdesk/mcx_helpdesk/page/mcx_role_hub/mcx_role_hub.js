@@ -6,6 +6,9 @@ frappe.pages["mcx-role-hub"].on_page_load = function (wrapper) {
 	});
 	const body = $("<main class='mcx-role-hub'>").appendTo(page.main);
 	page.set_primary_action(__("Refresh"), loadHub, "refresh");
+	if (frappe.user.has_role("System Manager")) {
+		page.add_menu_item(__("Configure launch links"), () => frappe.set_route("List", "MCX Navigation Item"));
+	}
 	loadHub();
 
 	function loadHub() {
@@ -19,6 +22,10 @@ frappe.pages["mcx-role-hub"].on_page_load = function (wrapper) {
 
 	function renderHub(data) {
 		if (!data || !data.sections) return renderError();
+	if (!data.sections.length) {
+		body.html(`<p class="text-muted" role="status">${__("No enabled launch links are configured for your role.")}</p>`);
+		return;
+	}
 		const roleLabel = esc(data.role_label || __("Internal user"));
 		const intro = esc(data.intro || __("Use the links below to run the MCX demo."));
 		const sections = data.sections.map((section) => `<section class="mb-5" aria-labelledby="mcx-hub-${esc(section.key)}"><h2 id="mcx-hub-${esc(section.key)}">${esc(section.label)}</h2><div class="row">${section.items.map(renderItem).join("")}</div></section>`).join("");

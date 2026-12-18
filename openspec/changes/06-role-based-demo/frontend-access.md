@@ -7,8 +7,8 @@ Every MCX demo workflow must be discoverable from a role-appropriate frontend en
 ## Design
 
 - `MCX Operations` is a role-filtered Desk Workspace for internal users.
-- `MCX Role Hub` is the role-aware launch page. Its GET API returns only the current role's sections and links.
-- Native Helpdesk Vue routes remain the source for ticket queues, customer portal, knowledge base and standard dashboards.
+- `MCX Role Hub` is the role-aware launch page. Its GET API reads the client-editable `MCX Navigation Item` records and returns only enabled links visible to the current role.
+- Native Helpdesk Vue routes remain the source for ticket queues, customer portal, knowledge base and standard dashboards. The supported MCX sidebar override adds internal links to the role hub and MIS catalogue without changing Helpdesk source files.
 - `MCX Sales Workspace` and `MCX MIS Catalogue` remain requirement-specific pages linked from the role hub.
 - `HD Customer` and `HD Customer Manager` use the Helpdesk portal and are not granted internal Desk pages.
 
@@ -25,6 +25,8 @@ Every MCX demo workflow must be discoverable from a role-appropriate frontend en
 - [x] Destination routes remain protected by their own DocType/API permissions.
 - [x] Loading, empty and error states are present on the custom role hub.
 - [x] User-visible strings are translatable and dynamic values are escaped before DOM insertion.
+- [x] Navigation defaults are idempotently seeded and client-editable through a standard DocType.
+- [x] Navigation targets are allowlisted internal target types and preserve destination permissions.
 
 ## Evidence
 

@@ -9,7 +9,8 @@ Custom Frappe app extending [Frappe Helpdesk](https://github.com/frappe/helpdesk
 - **Assignment routing**: Uses native HD Team assignment rules (round-robin per department)
 - **Cascading filters**: Sub Issue Type filtered by Issue Type on the ticket form
 - **UI relabeling**: Team → Department, Ticket Type → Issue Type (Property Setters, Translations, dashboard API)
-- **Desk UI overrides**: Custom Dashboard, ticket form, and detail views live in `desk/overrides/` and are applied at **build time** without modifying the Helpdesk app source
+- **Desk UI overrides**: Custom Dashboard, ticket form, detail views and the internal MCX navigation links live in `desk/overrides/` and are applied at **build time** without modifying the Helpdesk app source
+- **Role-based demo navigation**: The standard Helpdesk shell links internal users to MCX Role Hub and MIS Reports; `MCX Navigation Item` records let System Managers choose labels, roles, targets, sections, order and enabled state without code
 
 ## Requirements
 
