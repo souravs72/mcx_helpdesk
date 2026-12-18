@@ -369,6 +369,7 @@ def bar_chart(labels: list, values: list, name: str):
 			"datasets": [{"name": name, "values": values[:20]}],
 		},
 		"type": "bar",
+		"colors": ["#7561A8"],
 	}
 
 
@@ -427,7 +428,7 @@ def run_ticket_volume(filters=None):
 		col("Tickets", "tickets", "Int", 100),
 	]
 	chart = bar_chart([row["bucket"] for row in rows], [row["tickets"] for row in rows], _("Tickets"))
-	if chart and group in ("Daily", "Weekly", "Monthly"):
+	if len(rows) > 1 and group in ("Daily", "Weekly", "Monthly"):
 		chart["type"] = "line"
 	return columns, rows, None, chart
 

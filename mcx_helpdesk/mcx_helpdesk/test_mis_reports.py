@@ -65,7 +65,7 @@ class TestMisReports(FrappeTestCase):
 			columns, data, _message, chart = run_ticket_volume({**base, "group_by": group_by})
 			self.assertTrue(columns)
 			self.assertIsInstance(data, list)
-			self.assertEqual(chart["type"], "line")
+			self.assertEqual(chart["type"], "line" if len(data) > 1 else "bar")
 
 	def test_member_360_requires_customer(self):
 		from mcx_helpdesk.mcx_helpdesk.report.utils import run_member_360

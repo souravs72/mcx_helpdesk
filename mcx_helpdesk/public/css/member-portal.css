@@ -1,40 +1,15 @@
-/* Loaded only for the Helpdesk Studio member app. Retain semantic UI tokens. */
+/* Loaded through the existing Helpdesk Studio app renderer. */
 :root {
-	--mcx-portal-canvas: #f6f3fa;
-	--mcx-portal-panel: #fffcff;
-	--mcx-portal-tint: #ece6f5;
-	--mcx-portal-line: #dcd5e8;
 	--mcx-portal-accent: #44317e;
+	--mcx-portal-champagne: #b48a48;
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-	--mcx-portal-canvas: #171322;
-	--mcx-portal-panel: #242032;
-	--mcx-portal-tint: #342b47;
-	--mcx-portal-line: #514668;
 	--mcx-portal-accent: #d7c8ff;
 }
 #app {
-	background-color: var(--mcx-portal-canvas);
-	--surface-base: var(--mcx-portal-panel);
-	--surface-gray-1: var(--mcx-portal-canvas);
-	--surface-gray-2: var(--mcx-portal-tint);
-	--outline-gray-1: var(--mcx-portal-line);
-}
-#app :is(h1, h2) {
-	color: var(--mcx-portal-accent);
-	font-family: Georgia, serif;
-}
-#app [data-slot="list-header"] {
-	background-color: var(--mcx-portal-tint);
-	color: var(--mcx-portal-accent);
-	border-radius: .65rem;
+	box-shadow: inset 0 2px var(--mcx-portal-champagne);
 }
 #app :is(a, button, input, textarea, select):focus-visible {
 	outline: 2px solid var(--mcx-portal-accent);
 	outline-offset: 2px;
-}
-
-#app {
-	--mcx-portal-champagne: #b48a48;
-	box-shadow: inset 0 3px var(--mcx-portal-champagne);
 }

@@ -2,6 +2,13 @@
 // For license information, please see license.txt
 
 frappe.query_reports["Ticket Volume and Trend"] = {
+	onload(report) {
+		if (frappe.user.has_role(["Agent", "Agent Manager", "System Manager"])) {
+			report.page.add_inner_button(__("Helpdesk Reports"), () => {
+				window.location.assign("/helpdesk/reports");
+			});
+		}
+	},
 	filters: [
 		{
 			fieldname: "from_date",
