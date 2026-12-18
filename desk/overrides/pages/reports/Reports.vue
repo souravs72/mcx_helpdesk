@@ -69,8 +69,10 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from "vue-router";
 import { computed } from "vue";
-import { Button, createResource } from "frappe-ui";
+import { Button } from "frappe-ui";
+import { directory as catalogue, loadDirectory } from "@/pages/records/directory";
 import LayoutHeader from "@/components/LayoutHeader.vue";
 import { __ } from "@/translation";
 import LucideClipboardList from "~icons/lucide/clipboard-list";
@@ -85,22 +87,18 @@ type CatalogueItem = {
   url?: string;
 };
 
-const catalogue = createResource({
-  url: "mcx_helpdesk.api.reports.get_mis_catalogue",
-  method: "GET",
-  auto: true,
-
-});
+loadDirectory();
 
 const misItems = computed(() =>
-  ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section !== "helpdesk" && item.available && item.url)
+  ((catalogue.data?.reports || []) as CatalogueItem[]).filter((item) => item.section !== "helpdesk" && item.available && item.url)
 );
 const helpdeskItems = computed(() =>
-  ((catalogue.data || []) as CatalogueItem[]).filter((item) => item.section === "helpdesk" && item.available)
+  ((catalogue.data?.reports || []) as CatalogueItem[]).filter((item) => item.section === "helpdesk" && item.available)
 );
 
+const router = useRouter();
 function openReport(item: CatalogueItem) {
   if (!item.available || !item.url) return;
-  window.location.assign(item.url);
+  router.push({ name: "Reports", params: { report: item.name } });
 }
 </script>

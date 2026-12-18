@@ -3,6 +3,7 @@ import LucideBookOpen from "~icons/lucide/book-open";
 import LucideUsers from "~icons/lucide/users";
 import LucideTicket from "~icons/lucide/ticket";
 import LucideLayoutDashboard from "~icons/lucide/layout-dashboard";
+import LucideFolderOpen from "~icons/lucide/folder-open";
 import LucideHome from "~icons/lucide/home";
 
 import LucideClipboardList from "~icons/lucide/clipboard-list";
@@ -68,6 +69,7 @@ const standardOptions = [
 export const agentPortalSidebarOptions = window.apps?.includes("mcx_helpdesk")
   ? [
       { label: __("Workspace"), icon: LucideHome, to: "MCXOperations" },
+      { label: __("Records"), icon: LucideFolderOpen, to: "MCXRecords" },
       ...standardOptions.filter(({ to }) =>
         ["TicketsAgent", "Reports", "AgentKnowledgeBase", "CallLogs"].includes(to)
       ),

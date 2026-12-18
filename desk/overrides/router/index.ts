@@ -1,3 +1,4 @@
+import { directory, loadDirectory } from "@/pages/records/directory";
 import { useScreenSize } from "@/composables/screen";
 import { useAuthStore } from "@/stores/auth";
 import { useUserStore } from "@/stores/user";
@@ -137,9 +138,9 @@ const portalRoutes = [
     component: () => import("@/pages/supervisor/SupervisorBoard.vue"),
   },
   {
-    path: "/reports",
+    path: "/reports/:report?",
     name: "Reports",
-    component: () => import("@/pages/reports/Reports.vue"),
+    component: () => import("@/pages/records/Browser.vue"),
   },
 
   {
@@ -148,7 +149,11 @@ const portalRoutes = [
     component: () => import("@/pages/operations/Operations.vue"),
   },
 
-  // Additonal routes
+  {
+    path: "/records/:slug?/:document?",
+    name: "MCXRecords",
+    component: () => import("@/pages/records/Browser.vue"),
+  },
   {
     path: "/:pathMatch(.*)*",
     name: "Invalid Page",
@@ -159,7 +164,7 @@ const portalRoutes = [
 const routes = [
   {
     path: "/",
-    component: () => import("@/roots/AgentRoot.vue"),
+    component: () => import("@/roots/MCXRoot.vue"),
     children: portalRoutes,
   },
 ];
@@ -187,6 +192,15 @@ router.beforeEach(async (to, _, next) => {
       CUSTOMER_PORTAL_ROOT + ROUTES.ticket(to.params.ticketId as string)
     );
   } else if (!authStore.hasDeskAccess) {
+    if (window.apps?.includes("mcx_helpdesk") &&
+        ["Reports", "MCXRecords", "MCXOperations"].includes(String(to.meta.parent || to.name))) {
+      try {
+        await loadDirectory();
+        if (directory.data?.internal) return next();
+      } catch {
+        // No staff navigation without a confirmed internal session.
+      }
+    }
     window.location.replace(window.customer_home_page);
   } else if (to.name === "SupervisorBoard" && !authStore.isManager && !authStore.isAdmin) {
     next({ name: "MCXOperations", replace: true });
@@ -201,6 +215,7 @@ router.beforeEach(async (to, _, next) => {
 });
 
 router.afterEach(async () => {
+  if (!useAuthStore().hasDeskAccess) return;
   const { users } = useUserStore();
   if (!users?.fetched) {
     await users.fetch();
