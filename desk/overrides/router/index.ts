@@ -1,9 +1,24 @@
+import { __ } from "@/translation";
+import { defineComponent, h, markRaw, type Component } from "vue";
 import { useScreenSize } from "@/composables/screen";
 import { useAuthStore } from "@/stores/auth";
 import { useUserStore } from "@/stores/user";
 import { CUSTOMER_PORTAL_ROOT } from "@/utils";
 import { ROUTES } from "@helpdesk/shared/portalRoutes";
 import { createRouter, createWebHistory } from "vue-router";
+function workspacePage(load: () => Promise<{ default: Component }>, title: string, description: string) {
+  return async () => {
+    const { default: page } = await load();
+    if (!window.apps?.includes("mcx_helpdesk")) return page;
+
+    const { default: Frame } = await import("@/components/MCXPageFrame.vue");
+    const content = markRaw(page);
+    return defineComponent({
+      setup: () => () => h(Frame, { page: content, title: __(title), description: __(description) }),
+    });
+  };
+}
+
 const { isMobileView } = useScreenSize();
 
 export const LOGIN_PAGE = "/login";
@@ -31,7 +46,11 @@ const portalRoutes = [
   {
     path: "/home",
     name: "Home",
-    component: () => import("@/pages/home/Home.vue"),
+    component: workspacePage(
+      () => import("@/pages/home/Home.vue"),
+      "My activity",
+      "Review assigned work, SLA alerts, and your recent activity.",
+    ),
   },
 
   {
@@ -64,7 +83,11 @@ const portalRoutes = [
   {
     path: "/kb",
     name: "AgentKnowledgeBase",
-    component: () => import("@/pages/knowledge-base/KnowledgeBaseAgent.vue"),
+    component: workspacePage(
+      () => import("@/pages/knowledge-base/KnowledgeBaseAgent.vue"),
+      "Knowledge base",
+      "Find published guidance and manage articles and categories.",
+    ),
   },
   {
     path: "/search",
@@ -87,9 +110,11 @@ const portalRoutes = [
   {
     path: "/customers",
     name: "CustomerList",
-    component: () => window.apps?.includes("mcx_helpdesk")
-      ? import("@/pages/customer/MCXCustomers.vue")
-      : import("@/pages/customer/Customers.vue"),
+    component: workspacePage(
+      () => import("@/pages/customer/Customers.vue"),
+      "Customer directory",
+      "Find an organization by name, domain, or sales owner.",
+    ),
   },
   {
     path: "/customers/:id",
@@ -100,7 +125,11 @@ const portalRoutes = [
   {
     path: "/contacts",
     name: "ContactList",
-    component: () => import("@/pages/contact/Contacts.vue"),
+    component: workspacePage(
+      () => import("@/pages/contact/Contacts.vue"),
+      "Contact directory",
+      "Find the people associated with your customer organizations.",
+    ),
   },
   {
     path: "/contacts/:id",
@@ -131,12 +160,20 @@ const portalRoutes = [
   {
     path: "/call-logs",
     name: "CallLogs",
-    component: () => import("@/pages/call-logs/CallLogs.vue"),
+    component: workspacePage(
+      () => import("@/pages/call-logs/CallLogs.vue"),
+      "Call history",
+      "Review the calls recorded by your support team.",
+    ),
   },
   {
     path: "/supervisor-board",
     name: "SupervisorBoard",
-    component: () => import("@/pages/supervisor/SupervisorBoard.vue"),
+    component: workspacePage(
+      () => import("@/pages/supervisor/SupervisorBoard.vue"),
+      "Live queue",
+      "Monitor open work and intervene before service targets are missed.",
+    ),
   },
   {
     path: "/reports",

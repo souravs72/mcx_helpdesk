@@ -33,3 +33,8 @@
 	outline: 2px solid var(--mcx-portal-accent);
 	outline-offset: 2px;
 }
+
+#app {
+	--mcx-portal-champagne: #b48a48;
+	box-shadow: inset 0 3px var(--mcx-portal-champagne);
+}

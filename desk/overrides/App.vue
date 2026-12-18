@@ -179,3 +179,9 @@ html.mcx-tickets[data-theme="dark"] {
   outline-offset: -2px;
 }
 </style>
+
+<style>
+.mcx-workspace-hero {
+  border-block-start: .2rem solid var(--mcx-accent);
+}
+</style>
