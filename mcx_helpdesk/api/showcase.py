@@ -138,9 +138,9 @@ def reset_run(expected_run: str):
 				("hold", "Synthetic order dispute under review. Preserve the conversation."),
 			)
 		}
+		stage_governance_scenarios(tickets, policy, archive_age=policy.archive_after_days + 1)
 	finally:
 		frappe.set_user(presenter)
-	stage_governance_scenarios(tickets, policy, archive_age=policy.archive_after_days + 1)
 	if not frappe.db.exists("MCX Ticket Archive", tickets["archive"].name):
 		frappe.throw(_("The showcase archive could not be created. Check the policy’s archive age."))
 	frappe.db.set_default(RUN_KEY, json.dumps({"run": run, "tickets": {
