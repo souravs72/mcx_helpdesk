@@ -14,7 +14,7 @@ from mcx_helpdesk.setup.faq import ensure_faq_setup
 from mcx_helpdesk.setup.automation import ensure_automation_setup
 from mcx_helpdesk.setup.escalation import ensure_escalation_setup
 from mcx_helpdesk.setup.lifecycle import ensure_lifecycle_settings
-from mcx_helpdesk.setup.navigation import ensure_navigation_defaults
+from mcx_helpdesk.setup.navigation import ensure_helpdesk_shortcuts, ensure_navigation_defaults
 from mcx_helpdesk.setup.install import (
 	configure_hd_settings,
 	ensure_custom_field_metadata,
@@ -50,6 +50,7 @@ def sync_mcx_helpdesk():
 	ensure_escalation_setup()
 	ensure_lifecycle_settings()
 	ensure_navigation_defaults()
+	ensure_helpdesk_shortcuts()
 	ensure_automation_setup()
 	ensure_classification_setup()
 	if is_demo_mode_enabled():

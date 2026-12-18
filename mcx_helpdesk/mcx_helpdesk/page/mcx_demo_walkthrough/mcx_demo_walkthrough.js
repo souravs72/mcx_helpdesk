@@ -40,9 +40,16 @@ frappe.pages["mcx-demo-walkthrough"].on_page_load = function (wrapper) {
 		});
 		const section = $("<section class='mcx-section'>").appendTo(content);
 		$("<h2>").text(role.role).appendTo(section);
+		if (current.impersonating) {
+			$("<p role='status'>").text(__("You are using a demo identity. Sign out and sign back in as the presenter to choose another role.")).appendTo(section);
+		}
 		if (role.account) {
-			const account = $("<p>").text(__("Impersonate the demo user to see the steps with their permissions.") + " ").appendTo(section);
+			const account = $("<p>").text(__("Demo account") + " · ").appendTo(section);
 			$("<a>").attr("href", "/app/user/" + encodeURIComponent(role.account)).text(role.account).appendTo(account);
+		}
+		if (role.can_switch) {
+			$("<button type='button' class='btn btn-primary mcx-action mb-4'>")
+				.text(__("Switch to {0}", [role.role])).on("click", () => switchRole(role)).appendTo(section);
 		}
 		const list = $("<ol class='mcx-grid list-unstyled'>").appendTo(section);
 		for (const [index, step] of role.steps.entries()) {
@@ -61,6 +68,27 @@ frappe.pages["mcx-demo-walkthrough"].on_page_load = function (wrapper) {
 		$("<h2>").text(__("Repeat the demo")).appendTo(reset);
 		$("<p>").text(__("Start fresh approval, archive and hold scenarios. Previous records remain available in Desk.")).appendTo(reset);
 		$("<button type='button' class='btn btn-default mcx-action'>").text(__("Start a new run")).on("click", confirmReset).appendTo(reset);
+	}
+
+	function switchRole(role) {
+		if (busy) return;
+		frappe.prompt(
+			{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason for impersonating"), reqd: 1 },
+			({ reason }) => {
+				if (busy || !reason.trim()) return;
+				busy = true;
+				frappe.call({
+					method: "frappe.core.doctype.user.user.impersonate",
+					type: "POST",
+					args: { user: role.account, reason: reason.trim() },
+					freeze: true,
+					callback: () => window.location.assign(role.steps[0]?.href || "/app/mcx-demo-walkthrough"),
+					always: () => { busy = false; },
+				});
+			},
+			__("Switch to {0}", [role.role]),
+			__("Switch role")
+		);
 	}
 
 	function confirmReset() {

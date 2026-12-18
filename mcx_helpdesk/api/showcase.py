@@ -100,10 +100,23 @@ def walkthrough():
 			_step("Review AI outcomes", "Show recorded classification and draft outcomes.", "/app/query-report/AI%20Effectiveness"),
 		]),
 	]
-	return {"run": current["run"], "can_reset": presenter and bool(policy), "sections": [
-		{"role": _(role), "account": address(person) if presenter and person else None, "steps": steps}
+	return {"run": current["run"], "impersonating": bool(frappe.session.data.get("impersonated_by")),
+		"can_reset": presenter and bool(policy), "sections": [
+		{"role": _(role), "account": address(person) if presenter and person else None, "steps": steps,
+			"can_switch": _can_switch(person) if presenter and person else False}
 		for role, person, steps in sections if presenter or role in roles
 	]}
+
+
+def _can_switch(person):
+	if not person or frappe.session.data.get("impersonated_by"):
+		return False
+	user = address(person)
+	if user == frappe.session.user:
+		return False
+	if not frappe.db.get_value("User", user, "enabled"):
+		return False
+	return frappe.has_permission("User", "impersonate", doc=user)
 
 
 @frappe.whitelist(methods=["POST"])

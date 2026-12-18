@@ -9,16 +9,19 @@
       </template>
     </LayoutHeader>
 
-    <div class="p-5 flex-1 overflow-y-auto bg-surface-gray-1">
-      <p class="text-sm text-ink-gray-6 mb-6 max-w-3xl">
-        {{ __("MCX MIS reports plus the official Helpdesk analytics. Open a report to filter, chart, and export to Excel, CSV or PDF.") }}
-      </p>
+    <main class="flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-10">
+      <div class="mx-auto max-w-7xl">
+        <header class="mb-7 rounded-xl border border-outline-gray-2 bg-surface-gray-1 p-5 sm:p-8">
+          <p class="text-sm font-medium text-ink-gray-7">{{ __("Helpdesk") }}</p>
+          <h1 class="my-2 text-3xl font-semibold text-ink-gray-9">{{ __("Reports") }}</h1>
+          <p class="max-w-prose text-sm text-ink-gray-7">{{ __("Open a report to filter, analyze or export the data available to your role.") }}</p>
+        </header>
 
-      <div v-if="catalogue.loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        <div v-for="n in 9" :key="n" class="h-36 rounded-xl bg-surface-white border border-outline-gray-1 animate-pulse" />
+      <div v-if="catalogue.loading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div v-for="n in 9" :key="n" class="h-36 rounded-xl bg-surface-base border border-outline-gray-1 animate-pulse" />
       </div>
 
-      <div v-else-if="catalogue.error" role="alert" class="rounded-lg border border-outline-gray-2 bg-surface-white p-5">
+      <div v-else-if="catalogue.error" role="alert" class="rounded-lg border border-outline-gray-2 bg-surface-base p-5">
         <p class="mb-3 text-sm text-ink-gray-8">{{ __("Reports could not be loaded. Check your access and retry.") }}</p>
         <Button :label="__('Retry')" @click="catalogue.reload()" />
       </div>
@@ -26,12 +29,12 @@
       <template v-else>
         <section class="mb-8">
           <h2 class="text-sm font-semibold text-ink-gray-8 mb-3">{{ __("MIS Reports") }}</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <button
               v-for="item in misItems"
               :key="item.name"
               type="button"
-              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-white p-4 flex flex-col gap-2 transition-shadow"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow"
               :class="item.available
                 ? 'border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer'
                 : 'border-outline-gray-1 opacity-60 cursor-default'"
@@ -59,12 +62,12 @@
           <p class="text-xs text-ink-gray-6 mb-3">
             {{ __("Explore ticket types, first response, support hours and knowledge-base search.") }}
           </p>
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <button
               v-for="item in helpdeskItems"
               :key="item.name"
               type="button"
-              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-white p-4 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer"
+              class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-left rounded-xl border bg-surface-base p-5 flex flex-col gap-2 transition-shadow border-outline-gray-1 hover:shadow-md hover:border-outline-gray-3 cursor-pointer"
               @click="openReport(item)"
             >
               <div class="flex items-start justify-between gap-2">
@@ -82,7 +85,8 @@
           </div>
         </section>
       </template>
-    </div>
+      </div>
+    </main>
   </div>
 </template>
 

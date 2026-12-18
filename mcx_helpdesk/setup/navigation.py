@@ -253,3 +253,29 @@ def _ensure_governance_links():
 			"roles": [{"role": "System Manager"}],
 		}).insert(ignore_permissions=True, set_name=label)
 	frappe.db.set_default("mcx_governance_links_v1", "1")
+
+
+def ensure_helpdesk_shortcuts():
+	"""Seed editable shortcuts in Helpdesk's native Desk workspace."""
+	import json
+
+	key = "mcx_helpdesk_workspace_shortcuts_v1"
+	if frappe.db.get_default(key) or not frappe.db.exists("Workspace", "Helpdesk"):
+		return
+	workspace = frappe.get_doc("Workspace", "Helpdesk")
+	content = json.loads(workspace.content or "[]")
+	shortcuts = [
+		{"label": "Operations", "type": "URL", "url": "/helpdesk/operations"},
+		{"label": "Reports", "type": "URL", "url": "/helpdesk/reports"},
+	]
+	if frappe.local.site == "mcx.site":
+		shortcuts.append({"label": "Demo Walkthrough", "type": "Page", "link_to": "mcx-demo-walkthrough"})
+	existing = {row.label for row in workspace.shortcuts}
+	for shortcut in reversed(shortcuts):
+		if shortcut["label"] in existing:
+			continue
+		workspace.append("shortcuts", shortcut)
+		content.insert(1, {"type": "shortcut", "data": {"shortcut_name": shortcut["label"], "col": 4}})
+	workspace.content = json.dumps(content)
+	workspace.save(ignore_permissions=True)
+	frappe.db.set_default(key, "1")

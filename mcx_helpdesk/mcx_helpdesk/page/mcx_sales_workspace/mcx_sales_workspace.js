@@ -1,17 +1,21 @@
 frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({ parent: wrapper, title: __("MCX Sales Workspace"), single_column: true });
-	const body = $("<div class='mcx-sales-workspace'>").appendTo(page.main);
+	const body = $("<div class='mcx-sales-workspace mcx-console'>").appendTo(page.main);
 	const today = frappe.datetime.get_today();
 	page.set_primary_action(__("Refresh agenda"), () => loadAgenda(body.find(".mcx-agenda-date").val()), "refresh");
 	page.add_menu_item(__("Open meeting calendar"), () => frappe.set_route("List", "Event", "Calendar"));
 	page.add_menu_item(__("Convert CRM Lead to Member"), convertLead);
-	body.html(`<section class="mb-5" aria-labelledby="mcx-agenda-heading">
-		<div class="flex justify-between items-center mb-3"><h2 id="mcx-agenda-heading">${__("Daily agenda")}</h2>
+	body.html(`<header class="mcx-hero"><div>
+		<div class="mcx-kicker">${__("Helpdesk")}</div><h1>${__("Sales Workspace")}</h1>
+		<p>${__("Manage member follow-ups, meetings and daily outcomes.")}</p></div>
+		<a class="btn btn-default mcx-action" href="/app/mcx-role-hub">${__("Role Hub")}</a></header>
+		<section class="mcx-section mcx-work-panel" aria-labelledby="mcx-agenda-heading">
+		<div class="flex flex-wrap justify-between gap-3 items-center mb-3"><h2 id="mcx-agenda-heading">${__("Daily agenda")}</h2>
 		<label class="flex items-center gap-2">${__("Date")} <input class="form-control input-sm mcx-agenda-date" type="date" value="${today}" aria-label="${__("Agenda date")}"></label></div>
 		<div class="mcx-agenda-content" aria-live="polite">${__("Loading agenda…")}</div></section>
-		<section class="mb-5" aria-labelledby="mcx-members-heading"><h2 id="mcx-members-heading">${__("My members")}</h2>
+		<section class="mcx-section mcx-work-panel" aria-labelledby="mcx-members-heading"><h2 id="mcx-members-heading">${__("My members")}</h2>
 		<div class="mcx-members-content" aria-live="polite">${__("Loading members…")}</div><div class="mcx-member-tickets" aria-live="polite"></div></section>
-		<section class="mb-5 mcx-team-section hidden" aria-labelledby="mcx-team-heading"><h2 id="mcx-team-heading">${__("Team outcomes")}</h2><div class="mcx-team-content" aria-live="polite"></div></section>`);
+		<section class="mcx-section mcx-work-panel mcx-team-section hidden" aria-labelledby="mcx-team-heading"><h2 id="mcx-team-heading">${__("Team outcomes")}</h2><div class="mcx-team-content" aria-live="polite"></div></section>`);
 	body.on("change", ".mcx-agenda-date", (event) => loadAgenda(event.currentTarget.value));
 	body.on("click", ".mcx-agenda-outcome", (event) => updateOutcome(event.currentTarget));
 	body.on("click", ".mcx-member-link", (event) => loadMemberTickets(event.currentTarget.dataset.name));
@@ -34,7 +38,7 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 			const title = esc(item.title);
 			return `<tr><td>${title}<div class="text-muted small">${esc(item.source_doctype)} · ${esc(item.source_name)}</div></td>
 			<td>${item.due_at ? esc(frappe.datetime.str_to_user(item.due_at)) : __("No due time")}</td><td>${esc(item.priority || "Medium")}</td><td>${esc(item.outcome || "Pending")}</td>
-			<td><button class="btn btn-default btn-xs mcx-agenda-outcome" data-agenda="${esc(agenda.name)}" data-item="${esc(item.name)}" aria-label="${__("Record outcome for")} ${title}">${__("Record outcome")}</button></td></tr>`;
+			<td><button class="btn btn-default mcx-action mcx-agenda-outcome" data-agenda="${esc(agenda.name)}" data-item="${esc(item.name)}" aria-label="${__("Record outcome for")} ${title}">${__("Record outcome")}</button></td></tr>`;
 		}).join("");
 		body.find(".mcx-agenda-content").html(`<div class="table-responsive"><table class="table table-bordered"><thead><tr><th>${__("Agenda item")}</th><th>${__("Due")}</th><th>${__("Priority")}</th><th>${__("Outcome")}</th><th>${__("Action")}</th></tr></thead><tbody>${rows}</tbody></table></div>`);
 	}
@@ -67,7 +71,7 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.get_member_tickets", args: { customer: member }, callback: (r) => {
 			if (!r.message) return;
 			const tickets = r.message.tickets || [];
-			const html = tickets.length ? `<h3>${__("Recent support tickets")}</h3><div class="table-responsive"><table class="table"><thead><tr><th>${__("Ticket")}</th><th>${__("Status")}</th><th>${__("Priority")}</th><th>${__("Action")}</th></tr></thead><tbody>${tickets.map((ticket) => `<tr><td>${esc(ticket.subject)}</td><td>${esc(ticket.status)}</td><td>${esc(ticket.priority)}</td><td><button class="btn btn-default btn-xs mcx-ticket-note" data-ticket="${esc(ticket.name)}" data-subject="${esc(ticket.subject)}">${__("View or add note")}</button></td></tr>`).join("")}</tbody></table></div>${r.message.truncated ? `<p class="text-muted">${__("Showing the most recent 50 tickets.")}</p>` : ""}` : `<p class="text-muted">${__("No support tickets for this member.")}</p>`;
+			const html = tickets.length ? `<h3>${__("Recent support tickets")}</h3><div class="table-responsive"><table class="table"><thead><tr><th>${__("Ticket")}</th><th>${__("Status")}</th><th>${__("Priority")}</th><th>${__("Action")}</th></tr></thead><tbody>${tickets.map((ticket) => `<tr><td>${esc(ticket.subject)}</td><td>${esc(ticket.status)}</td><td>${esc(ticket.priority)}</td><td><button class="btn btn-default mcx-action mcx-ticket-note" data-ticket="${esc(ticket.name)}" data-subject="${esc(ticket.subject)}">${__("View or add note")}</button></td></tr>`).join("")}</tbody></table></div>${r.message.truncated ? `<p class="text-muted">${__("Showing the most recent 50 tickets.")}</p>` : ""}` : `<p class="text-muted">${__("No support tickets for this member.")}</p>`;
 			panel.html(html);
 		}, error: () => panel.text(__("Tickets could not be loaded for this member.")) });
 	}
