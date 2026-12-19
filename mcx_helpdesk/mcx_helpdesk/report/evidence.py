@@ -55,8 +55,16 @@ def _execute(category, filters, native_sources=()):
 	if category == "Audit and Retention":
 		columns.extend([col("Retention Class", "retention_class"), col("Legal Hold", "legal_hold", "Check")])
 	if category == "AI Quality":
-		columns.extend([col("Sample Count", "sample_count", "Int"), col("Successful Outcomes", "success_count", "Int"),
-			col("Success Rate", "rate", "Percent")])
+		# Present the aggregate measures before optional evidence metadata.
+		columns = [
+			col("Event or Metric", "metric", width=315),
+			col("Sample Count", "sample_count", "Int", 120),
+			col("Successful Outcomes", "success_count", "Int", 170),
+			col("Success Rate", "rate", "Percent", 115),
+			col("Notes or Corrective Action", "details", width=325),
+			*(column for column in columns if column["fieldname"] != "metric"),
+		]
+		return columns, rows, _("Summary counts measure usage only. A dash means the measure does not apply.")
 	if category == "Incident and Channel":
 		columns.append(col("Volume", "sample_count", "Int"))
 	columns.append(col("Notes or Corrective Action", "details", width=270))
