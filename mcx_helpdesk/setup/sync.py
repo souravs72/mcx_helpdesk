@@ -31,7 +31,7 @@ from mcx_helpdesk.setup.permissions import ensure_hd_notification_permissions
 from mcx_helpdesk.setup.sales_workspace import ensure_sales_note_permissions
 
 
-def sync_mcx_helpdesk():
+def sync_mcx_helpdesk(*, installing=False):
 	"""Apply MCX Helpdesk configuration (safe for production; idempotent)."""
 	if "helpdesk" not in frappe.get_installed_apps():
 		return
@@ -47,6 +47,9 @@ def sync_mcx_helpdesk():
 	ensure_dashboard_labels()
 	ensure_hd_notification_permissions()
 	ensure_sales_note_permissions()
+	if installing:
+		# Demo escalation rules link to departments created by the opt-in seed.
+		setup_demo_site()
 	ensure_escalation_setup()
 	ensure_lifecycle_settings()
 	ensure_navigation_defaults()
@@ -62,8 +65,7 @@ def sync_mcx_helpdesk():
 
 
 def after_install():
-	sync_mcx_helpdesk()
-	setup_demo_site()
+	sync_mcx_helpdesk(installing=True)
 
 
 def after_migrate():
