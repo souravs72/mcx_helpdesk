@@ -79,6 +79,8 @@ def _ticket(label, description, customer, contact, *, live_ai=False):
 		# The explicit issue and team tags keep fixture classification deterministic.
 		doc.subject = f"[TEAM:{TEAM}][TYPE:{ISSUE}] {subject}"
 	doc.insert(ignore_permissions=True)
+	# Assignment hooks can update the ticket timestamp during insert.
+	doc.reload()
 	return doc
 
 
