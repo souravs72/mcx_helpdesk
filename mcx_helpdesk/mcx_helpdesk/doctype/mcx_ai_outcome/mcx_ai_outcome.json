@@ -25,7 +25,7 @@
    "fieldname": "kind",
    "label": "Outcome",
    "fieldtype": "Select",
-   "options": "Classification Applied\nClassification Corrected\nReply Generated\nReply Inserted",
+   "options": "Classification Applied\nClassification Corrected\nReply Generated\nReply Inserted\nSummary Generated",
    "in_list_view": 1,
    "reqd": 1
   },

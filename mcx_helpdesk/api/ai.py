@@ -50,11 +50,13 @@ def mark_reply_inserted(ticket_id: str, suggestion_id: str):
 		frappe.db.set_value("MCX AI Outcome", row.name, "inserted", 1)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 @agent_only
 def get_ticket_summary(ticket_id: str) -> dict:
 	frappe.has_permission("HD Ticket", doc=ticket_id, throw=True)
-	return summarize_ticket(ticket_id)
+	result = summarize_ticket(ticket_id)
+	record_ai(ticket_id, "Summary Generated")
+	return result
 
 
 @frappe.whitelist(methods=["POST"])

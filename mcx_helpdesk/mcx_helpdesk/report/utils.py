@@ -110,7 +110,7 @@ def get_catalogue() -> list[dict]:
 	{
 		"sow_no": 13,
 		"name": "AI Effectiveness",
-		"content": _("Classification accuracy and reply-suggestion acceptance rate"),
+		"content": _("Classification corrections, reply draft usage and summary volume"),
 		"users": _("Product owner"),
 		"available": True,
 	},

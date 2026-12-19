@@ -11,6 +11,7 @@
           size="sm"
           variant="subtle"
           :label="__('Suggest reply')"
+          :disabled="summaryLoading"
           :loading="suggestLoading"
           @click="loadSuggestion"
         />
@@ -19,6 +20,7 @@
           size="sm"
           variant="subtle"
           :label="__('Summarize')"
+          :disabled="suggestLoading"
           :loading="summaryLoading"
           @click="loadSummary"
         />
@@ -33,15 +35,22 @@
       <Button size="sm" variant="solid" :label="__('Use in reply')" @click="useSuggestedReply" />
     </div>
 
-    <div v-else-if="summary?.summary" class="space-y-2">
-      <p class="text-xs font-medium text-ink-gray-6">{{ __("Summary") }}</p>
-      <div class="rounded-md border border-outline-gray-2 bg-surface-white p-2.5 text-sm text-ink-gray-8 whitespace-pre-wrap">
+    <section v-else-if="summary" aria-live="polite" class="space-y-2 break-words">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold text-ink-gray-9">{{ __("Summary") }}</h3>
+        <span class="text-xs text-ink-gray-7">{{ __("Ticket status") }} · {{ summary.status }}</span>
+      </div>
+      <div v-if="summary.summary" class="rounded-md border border-outline-gray-2 bg-surface-white p-2.5 text-sm text-ink-gray-8 whitespace-pre-wrap">
         {{ summary.summary }}
       </div>
-      <ul v-if="summary.next_steps?.length" class="text-xs text-ink-gray-6 list-disc pl-4 space-y-1">
-        <li v-for="(step, i) in summary.next_steps" :key="i">{{ step }}</li>
-      </ul>
-    </div>
+      <template v-if="summary.next_steps.length">
+        <h4 class="text-sm font-medium text-ink-violet-5">{{ __("Proposed actions · unconfirmed") }}</h4>
+        <ul class="text-sm text-ink-gray-8 list-disc pl-4 space-y-1">
+          <li v-for="step in summary.next_steps" :key="step">{{ step }}</li>
+        </ul>
+      </template>
+      <p class="text-xs text-ink-gray-6">{{ __("AI-selected excerpts. Check the conversation before acting.") }}</p>
+    </section>
 
     <p v-else class="text-xs text-ink-gray-5">
       {{ __("Get AI-generated reply drafts or supervisor summaries for this ticket.") }}
@@ -52,14 +61,14 @@
 <script setup lang="ts">
 import { Button, call, createResource, toast } from "frappe-ui";
 import { CommunicationAreaSymbol } from "@/composables/mcxCommunication";
-import { inject, ref } from "vue";
+import { inject, ref, watch } from "vue";
 import { TicketSymbol } from "@/types";
 import { __ } from "@/translation";
 
 const ticket = inject(TicketSymbol)!;
 const communicationArea = inject(CommunicationAreaSymbol, null);
 const suggestion = ref<{ reply?: string; suggestion_id?: string } | null>(null);
-const summary = ref<{ summary?: string; next_steps?: string[] } | null>(null);
+const summary = ref<{ status: string; summary: string; next_steps: string[] } | null>(null);
 const suggestLoading = ref(false);
 const summaryLoading = ref(false);
 
@@ -68,13 +77,19 @@ const aiStatus = createResource({
   auto: true,
 });
 
+watch(() => ticket.value.doc?.name, () => {
+  suggestion.value = null;
+  summary.value = null;
+});
+
 async function loadSuggestion() {
+  if (suggestLoading.value || summaryLoading.value) return;
+  const id = String(ticket.value.doc.name);
   suggestLoading.value = true;
   summary.value = null;
   try {
-    suggestion.value = await call("mcx_helpdesk.api.ai.get_suggested_reply", {
-      ticket_id: String(ticket.value.doc.name),
-    });
+    const draft = await call("mcx_helpdesk.api.ai.get_suggested_reply", { ticket_id: id });
+    if (String(ticket.value.doc.name) === id) suggestion.value = draft;
   } catch (e) {
     toast.error(__("AI Assist could not complete the request."));
   } finally {
@@ -83,16 +98,14 @@ async function loadSuggestion() {
 }
 
 async function loadSummary() {
+  if (suggestLoading.value || summaryLoading.value) return;
+  const id = String(ticket.value.doc.name);
   summaryLoading.value = true;
   suggestion.value = null;
+  summary.value = null;
   try {
-    const res = await fetch(
-      `/api/method/mcx_helpdesk.api.ai.get_ticket_summary?ticket_id=${encodeURIComponent(String(ticket.value.doc.name))}`,
-      { credentials: "include" }
-    );
-    const data = await res.json();
-    if (data.exc) throw new Error(data.exc);
-    summary.value = data.message;
+    const result = await call("mcx_helpdesk.api.ai.get_ticket_summary", { ticket_id: id });
+    if (String(ticket.value.doc.name) === id) summary.value = result;
   } catch (e) {
     toast.error(__("AI Assist could not complete the request."));
   } finally {

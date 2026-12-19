@@ -85,6 +85,11 @@ def ai_quality(filters=None):
 				["creation", ">=", filters.from_date], ["creation", "<", add_days(filters.to_date, 1)],
 			], group_by="kind", ignore_permissions=False).run(as_dict=True))
 		by_kind = {row.kind: row for row in counts}
+		if summaries := by_kind.get("Summary Generated"):
+			rows.insert(0, dict(
+				origin=_("Frappe"), source="MCX AI Outcome", metric=_("Summaries generated"),
+				sample_count=summaries.total, details=_("Generation count only. Accuracy is not rated."),
+			))
 		for kind, label in (
 			("Reply Generated", _("Reply drafts inserted")),
 			("Classification Applied", _("Classifications with a recorded correction")),
