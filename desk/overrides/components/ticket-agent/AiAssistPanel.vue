@@ -44,7 +44,7 @@
         {{ summary.summary }}
       </div>
       <template v-if="summary.next_steps.length">
-        <h4 class="text-sm font-medium text-ink-violet-5">{{ __("Proposed actions · unconfirmed") }}</h4>
+        <h4 class="text-sm font-semibold text-ink-gray-8">{{ __("Proposed actions · unconfirmed") }}</h4>
         <ul class="text-sm text-ink-gray-8 list-disc pl-4 space-y-1">
           <li v-for="step in summary.next_steps" :key="step">{{ step }}</li>
         </ul>
