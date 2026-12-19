@@ -1,0 +1,11 @@
+[
+ {
+  "doctype": "Client Script",
+  "name": "MCX Report Manager Reference",
+  "dt": "Report",
+  "module": "MCX Helpdesk",
+  "view": "Form",
+  "enabled": 1,
+  "script": "// Report.validate derives the module on save. Users with Select access to\n// DocType can choose a reference but cannot fetch its metadata in the browser.\nfrappe.ui.form.on(\"Report\", {\n\tonload(frm) {\n\t\tif (!frm.is_new() || !frappe.user.has_role(\"Report Manager\") || frappe.model.can_read(\"DocType\")) return;\n\t\tconst mapping = frm.fetch_dict?.Report?.ref_doctype;\n\t\tif (mapping?.module === \"module\") delete mapping.module;\n\t},\n});\n"
+ }
+]

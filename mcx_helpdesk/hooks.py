@@ -10,6 +10,7 @@ app_include_css = ["/assets/mcx_helpdesk/css/showcase.css"]
 update_website_context = "mcx_helpdesk.website.update_context"
 
 fixtures = [
+	{"dt": "Client Script", "filters": [["name", "=", "MCX Report Manager Reference"]]},
 	{
 		"dt": "Custom Field",
 		"filters": [

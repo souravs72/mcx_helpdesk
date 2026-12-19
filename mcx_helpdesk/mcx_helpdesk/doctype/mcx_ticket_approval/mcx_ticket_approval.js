@@ -1,7 +1,7 @@
 frappe.ui.form.on("MCX Ticket Approval", {
 	refresh(frm) {
+		frm.disable_save();
 		if (frm.is_new()) {
-			frm.disable_save();
 			frm.set_intro(__("Start an approval from the Helpdesk ticket using Close, Revoke, or Reassign."), "blue");
 			return;
 		}
@@ -13,7 +13,14 @@ frappe.ui.form.on("MCX Ticket Approval", {
 					method: "mcx_helpdesk.api.ticket_status.decide_approval",
 					args: {approval_name: frm.doc.name, decision, ...values},
 					freeze: true,
-					callback: () => frm.reload_doc(),
+					callback: ({ message }) => {
+						if (message.status === "Stale") {
+							frappe.msgprint(__("The ticket status changed. No decision was applied."));
+						} else {
+							frappe.show_alert({ message: __("Decision recorded"), indicator: "blue" });
+						}
+						frm.reload_doc();
+					},
 				}), label, label
 			));
 		}

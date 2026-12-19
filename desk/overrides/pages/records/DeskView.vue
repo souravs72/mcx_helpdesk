@@ -79,6 +79,7 @@ import {
 	useRouter,
 } from "vue-router";
 import { Button } from "frappe-ui";
+import { useAuthStore } from "@/stores/auth";
 import Link from "@/components/frappe-ui/Link.vue";
 import LayoutHeader from "@/components/LayoutHeader.vue";
 import ArrowLeft from "~icons/lucide/arrow-left";
@@ -93,6 +94,7 @@ import {
 loadDirectory();
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
 const frame = ref<HTMLIFrameElement>();
 const ready = ref(false);
 const failed = ref(false);
@@ -231,6 +233,13 @@ function onLoad() {
 				event.shiftKey
 			)
 				return;
+			const ticket = a.pathname.match(/^\/(?:app|desk)\/(?:[^/]+\/)?hd-ticket\/([^/]+)$/);
+			if (ticket && auth.isAgent) {
+				event.preventDefault();
+				event.stopPropagation();
+				router.push("/tickets/" + ticket[1]);
+				return;
+			}
 			const href = a.pathname.replace(/^\/desk\//, "/app/");
 			if (
 				href.startsWith("/helpdesk/") ||
@@ -274,10 +283,12 @@ function onLoad() {
 		const entry = directory.data.records.find(
 			(row: Entry) => row.name === name
 		);
-		if (!entry || !["List", "Form"].includes(kind)) return;
-		const id = kind === "Form" && !entry.single ? parts.join("/") : "";
-		const path =
-			"/records/" + entry.slug + (id ? "/" + encodeURIComponent(id) : "");
+		if (!name || !["List", "Form"].includes(kind)) return;
+		// Configured workspace links also include native DocTypes such as Report.
+		const slug = entry?.slug ?? name.toLowerCase().replace(/[ _]/g, "-");
+		if (!entry && !directory.data.links.includes("/app/" + slug)) return;
+		const id = kind === "Form" && !entry?.single ? parts.join("/") : "";
+		const path = "/records/" + slug + (id ? "/" + encodeURIComponent(id) : "");
 		if (route.path === path) return;
 		mirror(path);
 	}

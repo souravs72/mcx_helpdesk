@@ -2,9 +2,10 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({ parent: wrapper, title: __("MCX Sales Workspace"), single_column: true });
 	const body = $("<div class='mcx-sales-workspace mcx-console'>").appendTo(page.main);
 	const today = frappe.datetime.get_today();
+	const hasSalesRole = frappe.user.has_role(["Sales User", "Sales Manager"]);
 	page.set_primary_action(__("Refresh agenda"), () => loadAgenda(body.find(".mcx-agenda-date").val()), "refresh");
 	page.add_menu_item(__("Open meeting calendar"), () => frappe.set_route("List", "Event", "Calendar"));
-	page.add_menu_item(__("Convert CRM Lead to Member"), convertLead);
+	if (hasSalesRole) page.add_menu_item(__("Convert CRM Lead to Member"), convertLead);
 	body.html(`<header class="mcx-hero"><div>
 		<div class="mcx-kicker">${__("Helpdesk")}</div><h1>${__("Sales Workspace")}</h1>
 		<p>${__("Manage member follow-ups, meetings and daily outcomes.")}</p></div>
@@ -21,11 +22,17 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 	body.on("click", ".mcx-member-link", (event) => loadMemberTickets(event.currentTarget.dataset.name));
 	body.on("click", ".mcx-ticket-note", (event) => openTicketNotes(event.currentTarget.dataset.ticket, event.currentTarget.dataset.subject));
 	loadAgenda(today);
-	loadMembers();
+	if (hasSalesRole) loadMembers();
+	else {
+		body.find(".mcx-members-content").closest("section").remove();
+		body.find(".mcx-agenda-content").remove();
+		body.find("#mcx-agenda-heading").text(__("Team agenda"));
+	}
 	if (isSupervisor()) body.find(".mcx-team-section").removeClass("hidden");
 
 	function loadAgenda(date) {
 		if (!date) return;
+		if (!hasSalesRole) return loadTeam(date);
 		body.find(".mcx-agenda-content").text(__("Loading agenda…"));
 		frappe.call({ method: "mcx_helpdesk.api.sales_workspace.open_daily_agenda", args: { agenda_date: date }, freeze: true,
 			callback: (r) => { if (r.message) renderAgenda(r.message); loadTeam(date); },
@@ -35,7 +42,9 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 		const items = (agenda.items || []).filter((item) => item.is_active);
 		if (!items.length) return body.find(".mcx-agenda-content").html(`<p class="text-muted">${__("No due tickets, assigned tasks, or meetings for this date.")}</p>`);
 		const rows = items.map((item) => {
-			const title = esc(item.title);
+			const title = esc(item.source_doctype === "HD Ticket"
+				? item.title.replace(/^None: /, __("SLA due") + ": ")
+				: item.title);
 			return `<tr><td>${title}<div class="text-muted small">${esc(item.source_doctype)} · ${esc(item.source_name)}</div></td>
 			<td>${item.due_at ? esc(frappe.datetime.str_to_user(item.due_at)) : __("No due time")}</td><td>${esc(item.priority || "Medium")}</td><td>${esc(item.outcome || "Pending")}</td>
 			<td><button class="btn btn-default mcx-action mcx-agenda-outcome" data-agenda="${esc(agenda.name)}" data-item="${esc(item.name)}" aria-label="${__("Record outcome for")} ${title}">${__("Record outcome")}</button></td></tr>`;
@@ -62,7 +71,14 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 		const d = new frappe.ui.Dialog({ title: __("Convert CRM Lead to Member"), fields: [
 			{ fieldname: "lead", fieldtype: "Link", options: "CRM Lead", label: __("CRM Lead"), reqd: 1 }], primary_action_label: __("Convert"),
 			primary_action(values) { frappe.call({ method: "mcx_helpdesk.api.sales_workspace.convert_lead_to_member", args: { lead: values.lead }, freeze: true,
-				callback: (r) => { if (!r.message) return; d.hide(); frappe.show_alert({ message: __("Member linked to CRM Lead"), indicator: "green" }); loadMembers(); loadMemberTickets(r.message.customer); } }); } });
+				callback: (r) => {
+					if (!r.message) return;
+					d.hide();
+					frappe.show_alert({ message: __("Member linked to CRM Lead"), indicator: "blue" });
+					loadMembers();
+					loadMemberTickets(r.message.customer);
+				},
+			}); } });
 		d.show();
 	}
 	function loadMemberTickets(member) {
@@ -71,17 +87,22 @@ frappe.pages["mcx-sales-workspace"].on_page_load = function (wrapper) {
 		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.get_member_tickets", args: { customer: member }, callback: (r) => {
 			if (!r.message) return;
 			const tickets = r.message.tickets || [];
-			const html = tickets.length ? `<h3>${__("Recent support tickets")}</h3><div class="table-responsive"><table class="table"><thead><tr><th>${__("Ticket")}</th><th>${__("Status")}</th><th>${__("Priority")}</th><th>${__("Action")}</th></tr></thead><tbody>${tickets.map((ticket) => `<tr><td>${esc(ticket.subject)}</td><td>${esc(ticket.status)}</td><td>${esc(ticket.priority)}</td><td><button class="btn btn-default mcx-action mcx-ticket-note" data-ticket="${esc(ticket.name)}" data-subject="${esc(ticket.subject)}">${__("View or add note")}</button></td></tr>`).join("")}</tbody></table></div>${r.message.truncated ? `<p class="text-muted">${__("Showing the most recent 50 tickets.")}</p>` : ""}` : `<p class="text-muted">${__("No support tickets for this member.")}</p>`;
+			const html = tickets.length ? `<h3>${__("Recent support tickets")}</h3><div class="table-responsive"><table class="table"><thead><tr><th>${__("Ticket")}</th><th>${__("Status")}</th><th>${__("Priority")}</th><th>${__("Action")}</th></tr></thead><tbody>${tickets.map((ticket) => `<tr><td>${esc(ticket.subject)}</td><td>${esc(ticket.status)}</td><td>${esc(ticket.priority)}</td><td><button class="btn btn-default mcx-action mcx-ticket-note" data-ticket="${esc(ticket.name)}" data-subject="${esc(ticket.subject)}">${__("Internal notes")}</button></td></tr>`).join("")}</tbody></table></div>${r.message.truncated ? `<p class="text-muted">${__("Showing the most recent 50 tickets.")}</p>` : ""}` : `<p class="text-muted">${__("No support tickets for this member.")}</p>`;
 			panel.html(html);
 		}, error: () => panel.text(__("Tickets could not be loaded for this member.")) });
 	}
 	function openTicketNotes(ticket, subject) {
-		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_workspace.list_ticket_notes", args: { ticket }, callback: (r) => {
-			const notes = r.message || [];
+		frappe.call({ type: "GET", method: "mcx_helpdesk.api.sales_notes.get_note_dialog", args: { ticket }, callback: (r) => {
+			const notes = r.message.notes;
 			const history = notes.length
 				? `<ul>${notes.map((note) => `<li><p>${esc(note.content)}</p><small class="text-muted">${esc(frappe.datetime.str_to_user(note.creation))} · ${esc(note.sales_owner)}</small></li>`).join("")}</ul>`
 				: `<p class="text-muted">${__("No internal sales notes yet.")}</p>`;
-			const d = new frappe.ui.Dialog({ title: __("Internal notes: {0}", [subject]), fields: [
+			const title = __("Internal notes: {0}", [esc(subject)]);
+			if (!r.message.can_add) {
+				frappe.msgprint({ title, message: history + `<p class="text-muted">${__("These notes are read-only.")}</p>` });
+				return;
+			}
+			const d = new frappe.ui.Dialog({ title, fields: [
 				{ fieldname: "history", fieldtype: "HTML", options: history },
 				{ fieldname: "content", fieldtype: "Small Text", label: __("Add internal note"), description: __("Visible to authorized sales owners and support agents."), reqd: 1 },
 			], primary_action_label: __("Add note"), primary_action(values) {

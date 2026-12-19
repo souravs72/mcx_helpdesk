@@ -221,6 +221,8 @@ def _ticket_candidates(user: str, horizon) -> list[dict]:
         target = row.mcx_sla_risk_target
         due = row.response_by if target == "First Response" else row.resolution_by
         risk = row.mcx_sla_risk_level
+        if risk in (None, "", "None"):
+            risk = _("SLA due")
         priority = {"Urgent": "Critical", "High": "High", "Medium": "Medium", "Low": "Low"}.get(
             row.priority, "Medium"
         )
@@ -228,7 +230,7 @@ def _ticket_candidates(user: str, horizon) -> list[dict]:
             {
                 "source_doctype": "HD Ticket",
                 "source_name": row.name,
-                "title": f"{risk or 'SLA due'}: {(row.subject or row.name)[:120]}",
+                "title": f"{risk}: {(row.subject or row.name)[:120]}",
                 "due_at": due,
                 "priority": priority,
                 "outcome": "Pending",
