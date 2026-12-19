@@ -11,3 +11,20 @@ class TestShowcaseConfig(TestCase):
 			with self.subTest(value=value):
 				framework.conf = {"mcx_showcase_enabled": value}
 				self.assertIs(showcase_config.showcase_enabled(), value is True)
+
+
+class TestAgentWalkthrough(TestCase):
+	@patch("mcx_helpdesk.api.showcase._", str)
+	def test_steps_match_enabled_features(self):
+		from mcx_helpdesk.api.showcase import _agent_step
+
+		for reply, summary, title in (
+			(False, False, "Triage the member request"),
+			(True, False, "Draft a reply"),
+			(False, True, "Summarize the ticket"),
+			(True, True, "Try AI Assist"),
+		):
+			with self.subTest(reply=reply, summary=summary):
+				step = _agent_step(None, reply, summary)
+				self.assertEqual(step["title"], title)
+				self.assertIsNone(step["href"])

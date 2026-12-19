@@ -115,7 +115,7 @@ frappe.pages["mcx-demo-walkthrough"].on_page_load = function (wrapper) {
 				args: { expected_run: current.run },
 				freeze: true,
 				callback: ({ message }) => {
-					frappe.show_alert({ message: message.created ? __("New demo run ready.") : __("The active run was refreshed."), indicator: "green" });
+					frappe.show_alert({ message: message.created ? __("New demo run ready.") : __("The active run was refreshed."), indicator: "blue" });
 					load();
 				},
 				always: () => { busy = false; },

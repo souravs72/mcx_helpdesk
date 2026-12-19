@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 
 from mcx_helpdesk.api.role_hub import INTERNAL_ROLES
+from mcx_helpdesk.mcx_helpdesk.ai_assist import is_ai_enabled
 from mcx_helpdesk.showcase_config import showcase_enabled
 from mcx_helpdesk.setup.showcase import ISSUE, MEMBER, PREFIX, _ticket, address, stage_governance_scenarios
 
@@ -52,6 +53,16 @@ def _step(title, description, href):
 	return {"title": _(title), "description": _(description), "href": href}
 
 
+def _agent_step(href: str | None, reply: bool, summary: bool) -> dict:
+	if reply and summary:
+		return _step("Try AI Assist", "Summarize the ticket, suggest a reply and use it in the editor.", href)
+	if reply:
+		return _step("Draft a reply", "Choose Suggest reply and review the draft before using it in the editor.", href)
+	if summary:
+		return _step("Summarize the ticket", "Choose Summarize and review the next steps with the supervisor.", href)
+	return _step("Triage the member request", "Review the assignment and SLA deadlines. Draft a response without sending it.", href)
+
+
 @frappe.whitelist(methods=["GET"])
 def walkthrough():
 	_require_site()
@@ -67,9 +78,11 @@ def walkthrough():
 	hold = frappe.db.get_value("MCX Legal Hold", {"ticket": tickets["hold"]}, "name") if tickets["hold"] else None
 	policy = frappe.db.get_value("MCX Retention Policy", {"ticket_type": ISSUE}, "name")
 	member_param = quote(MEMBER, safe="")
+	reply = is_ai_enabled("suggest_reply") if presenter or "Agent" in roles else False
+	summary = is_ai_enabled("summarize_ticket") if presenter or "Agent" in roles else False
 	sections = [
 		("Agent", "agent", [
-			_step("Try AI Assist", "Summarize the ticket, suggest a reply and use it in the editor.", _ticket_link(tickets["ai"], preview=presenter)),
+			_agent_step(_ticket_link(tickets["ai"], preview=presenter), reply, summary),
 			_step("Explore support reports", "Review SLA, backlog and ticket trends.", "/helpdesk/reports"),
 		]),
 		("Agent Manager", "supervisor", [
@@ -98,7 +111,9 @@ def walkthrough():
 			_step("Inspect the archive", "Review the protected ticket snapshot and checksum.", _doc_link("MCX Ticket Archive", tickets["archive"])),
 			_step("Review the active hold", "Inspect the reason and the release controls.", _doc_link("MCX Legal Hold", hold)),
 			_step("Review the retention policy", "Show the archive age and queue controls.", _doc_link("MCX Retention Policy", policy)),
-			_step("Review AI outcomes", "Show recorded classification and draft outcomes.", "/app/query-report/AI%20Effectiveness"),
+			_step("Review AI outcomes", "Show recorded classification and draft outcomes.", "/app/query-report/AI%20Effectiveness")
+			if reply or summary or (presenter and is_ai_enabled("classify_on_create"))
+			else _step("Configure AI Assist", "AI is optional. Configure the provider and enable the features you want to demonstrate.", "/app/mcx-ai-settings"),
 		]),
 	]
 	readiness = []
