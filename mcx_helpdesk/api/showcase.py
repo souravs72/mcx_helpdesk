@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 
 from mcx_helpdesk.api.role_hub import INTERNAL_ROLES
+from mcx_helpdesk.showcase_config import showcase_enabled
 from mcx_helpdesk.setup.showcase import ISSUE, MEMBER, PREFIX, _ticket, address, stage_governance_scenarios
 
 RUN_KEY = "mcx_showcase_active_run"
@@ -31,7 +32,7 @@ def _current():
 
 
 def _require_site():
-	if frappe.local.site != "mcx.site":
+	if not showcase_enabled():
 		frappe.throw(_("This walkthrough is available on the MCX demo site."), frappe.PermissionError)
 
 

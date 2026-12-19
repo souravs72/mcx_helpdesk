@@ -6,6 +6,7 @@ import frappe
 from frappe.utils import add_days, now_datetime
 
 from mcx_helpdesk.mcx_helpdesk.governance import archive_ticket
+from mcx_helpdesk.showcase_config import showcase_enabled
 from mcx_helpdesk.setup.install import ensure_agent
 
 PREFIX = "[MCX SHOWCASE]"
@@ -82,8 +83,8 @@ def _ticket(label, description, customer, contact, *, live_ai=False):
 
 
 def setup_showcase():
-	if frappe.local.site != "mcx.site":
-		frappe.throw(frappe._("The showcase seed targets mcx.site."))
+	if not showcase_enabled():
+		frappe.throw(frappe._("Enable the showcase on this demo site before seeding."))
 	frappe.only_for("System Manager")
 	frappe.flags.initial_sync = True
 	frappe.flags.mute_emails = True
@@ -107,7 +108,9 @@ def setup_showcase():
 	stage_governance_scenarios(tickets, policy)
 
 	ai_ticket = tickets["ai"].name
-	if not frappe.db.exists("MCX AI Outcome", {"ticket": ai_ticket, "kind": "Reply Generated"}):
+	from mcx_helpdesk.mcx_helpdesk.ai_assist import is_ai_enabled
+
+	if is_ai_enabled("suggest_reply") and not frappe.db.exists("MCX AI Outcome", {"ticket": ai_ticket, "kind": "Reply Generated"}):
 		from mcx_helpdesk.api.ai import get_suggested_reply
 
 		get_suggested_reply(ai_ticket)

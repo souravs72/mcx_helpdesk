@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import frappe
 
+from mcx_helpdesk.showcase_config import showcase_enabled
+
 
 _DEFAULTS = [
     {
@@ -280,7 +282,7 @@ def ensure_helpdesk_shortcuts():
 		{"label": "Reports", "type": "URL", "url": "/helpdesk/reports"},
 		{"label": "Sales Workspace", "type": "Page", "link_to": "mcx-sales-workspace"},
 	]
-	if frappe.local.site == "mcx.site":
+	if showcase_enabled():
 		shortcuts.append({"label": "Demo Walkthrough", "type": "Page", "link_to": "mcx-demo-walkthrough"})
 	existing = {row.label for row in workspace.shortcuts}
 	additions = [shortcut for shortcut in shortcuts if shortcut["label"] not in existing]

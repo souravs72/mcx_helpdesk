@@ -10,6 +10,8 @@ import frappe
 from frappe import _
 from helpdesk.utils import is_agent, is_agent_manager
 
+from mcx_helpdesk.showcase_config import showcase_enabled
+
 INTERNAL_ROLES = {
 	"Agent",
 	"Agent Manager",
@@ -130,7 +132,7 @@ def get_role_hub() -> dict:
 			"Every link is backed by the same server-side permissions as the destination."
 		),
 		"sections": sections,
-		"walkthrough": "/app/mcx-demo-walkthrough" if frappe.local.site == "mcx.site" else None,
+		"walkthrough": "/app/mcx-demo-walkthrough" if showcase_enabled() else None,
 	}
 
 
