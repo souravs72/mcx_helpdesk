@@ -1,0 +1,2 @@
+# MCX presentation
+Use native Website, Navbar, System, HD and CRM settings on the selected site. Preserve client-supplied values and technical names. Update exact legacy navigation defaults only. Keep reports, Helpdesk labels and optional integrations free of vendor branding without modifying customer text, upstream sources, permissions or licensing. Verify guest and authenticated surfaces on the public alias.

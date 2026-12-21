@@ -41,7 +41,7 @@ def _execute(category, filters, native_sources=()):
 			for key, value in native_filters.items()]
 		native_filters.append(["creation", "<", add_days(filters.to_date, 1)])
 		for record in _rows(doctype, list(dict.fromkeys(["creation", reference, outcome, actor])), native_filters):
-			rows.append(dict(observed_on=record.creation, source=doctype, metric=doctype, origin=_("Frappe"),
+			rows.append(dict(observed_on=record.creation, source=doctype, metric=doctype, origin=_("System"),
 				reference=record.get(reference), outcome=record.get(outcome), actor=record.get(actor),
 				retention_class=record.get(outcome) if doctype == "MCX Ticket Archive" else None,
 				legal_hold=record.get(outcome) if doctype == "MCX Legal Hold" else None))
@@ -95,7 +95,7 @@ def ai_quality(filters=None):
 		by_kind = {row.kind: row for row in counts}
 		if summaries := by_kind.get("Summary Generated"):
 			rows.insert(0, dict(
-				origin=_("Frappe"), source="MCX AI Outcome", metric=_("Summaries generated"),
+				origin=_("System"), source="MCX AI Outcome", metric=_("Summaries generated"),
 				sample_count=summaries.total, details=_("Generation count only. Accuracy is not rated."),
 			))
 		for kind, label in (
@@ -114,7 +114,7 @@ def ai_quality(filters=None):
 				enforce_detail_limit(applied, _("AI classification cohort"))
 				success = frappe.db.count("MCX AI Outcome", {"ticket": ["in", applied], "kind": "Classification Corrected",
 					"creation": ["<", add_days(filters.to_date, 1)]})
-			rows.insert(0, dict(origin=_("Frappe"), source="MCX AI Outcome", metric=label,
+			rows.insert(0, dict(origin=_("System"), source="MCX AI Outcome", metric=label,
 				sample_count=row.total, success_count=success, rate=100 * success / row.total))
 	return columns, rows, message
 
@@ -130,7 +130,7 @@ def incident(filters=None):
 		counts = run_ticket_volume({**filters, "group_by": "Channel"})[1]
 		for count in counts:
 			if not filters.source or count["bucket"] == filters.source:
-				rows.insert(0, dict(origin=_("Frappe"), source=count["bucket"], metric=_("Tickets received"),
+				rows.insert(0, dict(origin=_("System"), source=count["bucket"], metric=_("Tickets received"),
 					sample_count=count["tickets"], outcome=_("Selected date range")))
 	return columns, rows, message
 

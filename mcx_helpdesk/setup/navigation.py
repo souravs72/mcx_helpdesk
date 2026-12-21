@@ -153,7 +153,7 @@ _DEFAULTS = [
 	{
 		"label": "Report Builder",
 		"section": "Reporting and delivery",
-		"description": "Create no-code reports using Frappe's native builder.",
+		"description": "Create reports without writing code.",
 		"activity": "Design reusable views where the referenced DocType permissions allow it.",
 		"target_type": "DocType List",
 		"target": "Report",
@@ -190,7 +190,7 @@ _DEFAULTS = [
 _CONFIGURATION_DEFAULTS = [
     {
         "label": label, "section": "Configuration", "description": description,
-        "activity": "Manage the configured service process using standard Frappe forms.",
+        "activity": "Review and update service settings.",
         "target_type": "DocType List", "target": target, "action_label": "Configure",
         "sequence": 200 + index, "roles": roles,
     }

@@ -118,6 +118,7 @@ module.exports = async (env) => {
 	};
 
 	config.plugins = [
+		require("./branding.cjs")(HELPDESK_SRC),
 		...(config.plugins || []),
 		{
 			name: "mcx-resolve-app-entry",

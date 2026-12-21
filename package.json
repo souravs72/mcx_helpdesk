@@ -4,6 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "node desk/build.mjs",
+		"build:crm": "node desk/build-crm.mjs",
 		"dev": "node desk/dev.mjs"
 	}
 }
