@@ -1,0 +1,7 @@
+<h3>{{ _("Welcome to {0}").format(frappe.db.get_single_value("HD Settings", "brand_name") or _("Helpdesk")) | e }}</h3>
+<p>{{ _("This sample ticket is a place to practise handling a member request.") }}</p>
+<ol>
+	<li>{{ _("Review the priority, department and assignee.") }}</li>
+	<li>{{ _("Add an internal comment to share context with your team.") }}</li>
+	<li>{{ _("Use Reply for a message the member can see.") }}</li>
+</ol>

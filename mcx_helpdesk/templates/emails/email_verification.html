@@ -1,0 +1,11 @@
+{% import "helpdesk/templates/emails/macros.html" as utils %}
+{% set brand = frappe.db.get_single_value("HD Settings", "brand_name") or _("Helpdesk") %}
+<td class="text-base leading-6 text-gray-900">
+	<div class="from-markdown bg-white p-8">
+		<p>{{ _("Hello,") }}</p>
+		<p>{{ _("Please confirm your email address by clicking the button below.") }}</p>
+		{{ utils.button(_("Verify Account"), link | e, true) }}
+		{{ utils.separator() }}
+		<p class="m-0">{{ _("Thanks,") }}<br>{{ brand | e }}</p>
+	</div>
+</td>
