@@ -45,6 +45,7 @@ def brand_desk(bootinfo: dict) -> None:
 	"""Use the site mark for the administration launcher without changing access or routing."""
 	if not frappe.conf.get("mcx_brand_desk"):
 		return
+	bootinfo["mcx_brand_desk"] = True
 	logo = frappe.get_website_settings("app_logo")
 	for app in bootinfo.get("app_data", []):
 		if app.get("app_name") == "frappe":

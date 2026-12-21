@@ -8,6 +8,11 @@ app_license = "mit"
 required_apps = ["helpdesk"]
 app_include_css = ["/assets/mcx_helpdesk/css/showcase.css"]
 extend_bootinfo = "mcx_helpdesk.setup.branding.brand_desk"
+doctype_js = {
+	"Navbar Settings": "public/js/navbar_branding.js",
+	"Installed Applications": "public/js/app_labels.js",
+	"Website Settings": "public/js/website_branding.js",
+}
 update_website_context = "mcx_helpdesk.website.update_context"
 
 fixtures = [
