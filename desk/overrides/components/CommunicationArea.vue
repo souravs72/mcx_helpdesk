@@ -1,5 +1,7 @@
 <template>
-  <div class="comm-area" resizable="true">
+  <!-- Keep the composer inside the ticket pane. Long AI drafts and optional
+       CC/BCC fields must scroll here so the action row remains reachable. -->
+  <div class="comm-area min-h-0 overflow-y-auto" resizable="true">
     <div
       class="flex justify-between gap-3 border-t px-6 md:px-5 py-4 md:py-2.5"
     >

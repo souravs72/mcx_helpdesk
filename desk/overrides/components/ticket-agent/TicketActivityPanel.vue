@@ -2,7 +2,7 @@
   <Tabs
     :modelValue="activeTab"
     @update:modelValue="changeTabTo"
-    class="mcx-ticket-activity flex flex-1 flex-col overflow-hidden"
+    class="mcx-ticket-activity min-h-0 flex flex-1 flex-col overflow-hidden"
   >
     <div
       class="mcx-ticket-tabs flex shrink-0 items-center gap-2 border-b border-outline-gray-1 px-5"
