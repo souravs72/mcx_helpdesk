@@ -27,6 +27,17 @@ def validate_ticket_status_change(doc, _method=None):
 	if not action:
 		return
 
+	# Studio's requester confirmation and feedback submit the native Closed status.
+	user = frappe.session.user
+	if (
+		doc.status == "Closed"
+		and user != "Guest"
+		and user == previous.raised_by
+		and not previous.get("parent_ticket")
+		and not (is_agent(user) or is_agent_manager(user))
+	):
+		return
+
 	reason = _clean_reason(doc.flags.get("mcx_status_reason") or doc.get("mcx_status_reason"))
 	if not reason:
 		frappe.throw(_("Use the MCX lifecycle action to provide a reason."))

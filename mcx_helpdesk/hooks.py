@@ -181,6 +181,7 @@ doc_events = {
 			"mcx_helpdesk.mcx_helpdesk.escalation.on_ticket_update",
 			"mcx_helpdesk.mcx_helpdesk.workflow_engine.on_ticket_updated",
 			"mcx_helpdesk.mcx_helpdesk.sla_alerts.reset_risk_on_ticket_close",
+			"mcx_helpdesk.mcx_helpdesk.ticket_status.queue_requester_status_email",
 		],
 	},
 	"HD Customer": {

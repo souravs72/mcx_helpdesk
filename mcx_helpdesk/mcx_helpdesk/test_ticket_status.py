@@ -128,6 +128,32 @@ class TestTicketStatusReason(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			ticket.save()
 
+	def test_requester_can_confirm_portal_close_with_agent_approval_enabled(self):
+		from frappe.client import set_value
+
+		self._ensure_portal_user()
+		ticket = self._make_ticket(raised_by=PORTAL_EMAIL, via_customer_portal=1)
+		frappe.set_user(PORTAL_EMAIL)
+		with patch(
+			"mcx_helpdesk.mcx_helpdesk.lifecycle_approval._approval_required", return_value=True
+		), patch("mcx_helpdesk.mcx_helpdesk.ticket_status.frappe.enqueue") as enqueue:
+			set_value("HD Ticket", ticket.name, "status", "Closed")
+
+		self.assertEqual(frappe.db.get_value("HD Ticket", ticket.name, "status"), "Closed")
+		mail_jobs = [job for job in enqueue.call_args_list if job.args == ("frappe.sendmail",)]
+		self.assertEqual(len(mail_jobs), 1)
+		self.assertEqual(mail_jobs[0].kwargs["recipients"], [PORTAL_EMAIL])
+		self.assertTrue(mail_jobs[0].kwargs["enqueue_after_commit"])
+
+	def test_portal_user_cannot_close_another_requesters_ticket(self):
+		from frappe.client import set_value
+
+		self._ensure_portal_user()
+		ticket = self._make_ticket()
+		frappe.set_user(PORTAL_EMAIL)
+		with self.assertRaises(frappe.PermissionError):
+			set_value("HD Ticket", ticket.name, "status", "Closed")
+
 	def test_portal_user_cannot_revoke(self):
 		from mcx_helpdesk.api.ticket_status import apply_status
 
