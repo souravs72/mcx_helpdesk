@@ -58,7 +58,7 @@
                 showEmailBox = false;
               }
             "
-            @submit="() => emit('update')"
+            @submit="handleEmailSubmit"
             @restore="
               () => {
                 showEmailBox = true;
@@ -137,6 +137,17 @@ const emailEditorRef = ref(null);
 const commentTextEditorRef = ref(null);
 const emailBoxRef = ref(null);
 const commentBoxRef = ref(null);
+const replySentListeners = new Set<() => void>();
+
+function handleEmailSubmit() {
+  replySentListeners.forEach((listener) => listener());
+  emit("update");
+}
+
+function onReplySent(listener: () => void) {
+  replySentListeners.add(listener);
+  return () => replySentListeners.delete(listener);
+}
 
 function toggleEmailBox() {
   if (showCommentBox.value) {
@@ -262,6 +273,7 @@ defineExpose({
   toggleEmailBox,
   toggleCommentBox,
   insertDraftReply,
+  onReplySent,
   editor: emailEditorRef,
 });
 

@@ -7,6 +7,15 @@
       </div>
       <div class="flex gap-1">
         <Button
+          v-if="suggestion?.reply || summary"
+          size="sm"
+          variant="ghost"
+          icon="lucide-x"
+          :aria-label="__('Dismiss AI Assist result')"
+          :tooltip="__('Dismiss')"
+          @click="dismissResult"
+        />
+        <Button
           v-if="aiStatus.data?.suggest_reply"
           size="sm"
           variant="subtle"
@@ -71,6 +80,7 @@ const suggestion = ref<{ reply?: string; suggestion_id?: string } | null>(null);
 const summary = ref<{ status: string; summary: string; next_steps: string[] } | null>(null);
 const suggestLoading = ref(false);
 const summaryLoading = ref(false);
+let stopReplySentListener: (() => void) | undefined;
 
 const aiStatus = createResource({
   url: "mcx_helpdesk.api.ai.get_ai_status",
@@ -81,6 +91,23 @@ watch(() => ticket.value.doc?.name, () => {
   suggestion.value = null;
   summary.value = null;
 });
+
+watch(
+  () => communicationArea?.value,
+  (area) => {
+    stopReplySentListener?.();
+    stopReplySentListener = area?.onReplySent?.(() => {
+      suggestion.value = null;
+      summary.value = null;
+    });
+  },
+  { immediate: true }
+);
+
+function dismissResult() {
+  suggestion.value = null;
+  summary.value = null;
+}
 
 async function loadSuggestion() {
   if (suggestLoading.value || summaryLoading.value) return;
